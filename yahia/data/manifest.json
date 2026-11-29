@@ -127,6 +127,61 @@
        ]
       }
      ]
+    },
+    {
+     "id": "b3",
+     "title": "البلوك الثالث",
+     "units": [
+      {
+       "id": "u3",
+       "title": "الوحدة الثالثة: العلماء العرب",
+       "ico": "🔬",
+       "lessons": [
+        {
+         "id": "ar-b3-u3-l1",
+         "title": "العالم أحمد زويل",
+         "ico": "🏆",
+         "file": "lessons/ar-b3-u3-l1.json"
+        },
+        {
+         "id": "ar-b3-u3-l2",
+         "title": "جابر بن حيان وسميرة موسى",
+         "ico": "⚗️",
+         "file": "lessons/ar-b3-u3-l2.json"
+        },
+        {
+         "id": "ar-b3-u3-l3",
+         "title": "الخوارزمي والفارابي",
+         "ico": "🧮",
+         "file": "lessons/ar-b3-u3-l3.json"
+        },
+        {
+         "id": "ar-b3-u3-l4",
+         "title": "مجدي يعقوب وعقول مصر",
+         "ico": "🫀",
+         "file": "lessons/ar-b3-u3-l4.json"
+        },
+        {
+         "id": "ar-b3-u3-l5",
+         "title": "كان وأخواتها وأدوات النفي",
+         "ico": "✏️",
+         "file": "lessons/ar-b3-u3-l5.json"
+        },
+        {
+         "id": "ar-b3-u3-l6",
+         "title": "الجملة والجموع والأفعال",
+         "ico": "🧩",
+         "file": "lessons/ar-b3-u3-l6.json"
+        },
+        {
+         "id": "ar-b3-u3-l7",
+         "title": "علامات الترقيم وأدوات الربط",
+         "ico": "🚦",
+         "file": "lessons/ar-b3-u3-l7.json"
+        }
+       ]
+      }
+     ]
     }
    ]
   },
@@ -287,6 +342,74 @@
          "title": "🏆 Test Practice 3",
          "ico": "🏆",
          "file": "lessons/en-b2-t3.json"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "b3",
+     "title": "Block 3",
+     "units": [
+      {
+       "id": "u3",
+       "title": "Unit 3: Health Matters",
+       "ico": "🏥",
+       "lessons": [
+        {
+         "id": "en-b3-l1",
+         "title": "At the Hospital",
+         "ico": "🤒",
+         "file": "lessons/en-b3-l1.json"
+        },
+        {
+         "id": "en-b3-l2",
+         "title": "Because!",
+         "ico": "🔗",
+         "file": "lessons/en-b3-l2.json"
+        },
+        {
+         "id": "en-b3-l3",
+         "title": "Past Simple: Irregular Verbs",
+         "ico": "⏪",
+         "file": "lessons/en-b3-l3.json"
+        },
+        {
+         "id": "en-b3-l4",
+         "title": "Albert Einstein",
+         "ico": "💡",
+         "file": "lessons/en-b3-l4.json"
+        }
+       ]
+      },
+      {
+       "id": "u4",
+       "title": "Unit 4: After School Club",
+       "ico": "🎨",
+       "lessons": [
+        {
+         "id": "en-b3-l5",
+         "title": "Tom and Lucky",
+         "ico": "🐱",
+         "file": "lessons/en-b3-l5.json"
+        },
+        {
+         "id": "en-b3-l6",
+         "title": "After School Clubs",
+         "ico": "🏫",
+         "file": "lessons/en-b3-l6.json"
+        },
+        {
+         "id": "en-b3-l7",
+         "title": "Do or Make?",
+         "ico": "🛏️",
+         "file": "lessons/en-b3-l7.json"
+        },
+        {
+         "id": "en-b3-l8",
+         "title": "Ordinal Numbers & -ed Spelling",
+         "ico": "🥇",
+         "file": "lessons/en-b3-l8.json"
         }
        ]
       }
@@ -507,6 +630,63 @@
        ]
       }
      ]
+    },
+    {
+     "id": "b3",
+     "title": "Période 3",
+     "units": [
+      {
+       "id": "u1",
+       "title": "Leçon 1 : Comment se passe ta journée ?",
+       "ico": "⏰",
+       "lessons": [
+        {
+         "id": "fr-b3-l1",
+         "title": "Les nombres et l'heure",
+         "ico": "🔢",
+         "file": "lessons/fr-b3-l1.json"
+        },
+        {
+         "id": "fr-b3-l2",
+         "title": "Ma journée",
+         "ico": "🌅",
+         "file": "lessons/fr-b3-l2.json"
+        },
+        {
+         "id": "fr-b3-l3",
+         "title": "Être, avoir, aller",
+         "ico": "⭐",
+         "file": "lessons/fr-b3-l3.json"
+        }
+       ]
+      },
+      {
+       "id": "u2",
+       "title": "Leçon 2 : Comment tu vas à l'école ?",
+       "ico": "🚌",
+       "lessons": [
+        {
+         "id": "fr-b3-l4",
+         "title": "Les moyens de transport",
+         "ico": "🚲",
+         "file": "lessons/fr-b3-l4.json"
+        }
+       ]
+      },
+      {
+       "id": "ex",
+       "title": "🏆 Révision",
+       "ico": "🏆",
+       "lessons": [
+        {
+         "id": "fr-b3-ex-1",
+         "title": "Révision de la période 3",
+         "ico": "📝",
+         "file": "lessons/fr-b3-ex-1.json"
+        }
+       ]
+      }
+     ]
     }
    ]
   },
@@ -658,6 +838,68 @@
          "ico": "🧊",
          "file": "lessons/sc-b2-u4-l2.json",
          "vq": "states of matter for kids"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "b3",
+     "title": "Block 3",
+     "units": [
+      {
+       "id": "u5",
+       "title": "Unit 5: Humans and Health",
+       "ico": "🍎",
+       "lessons": [
+        {
+         "id": "sc-b3-u5-l1",
+         "title": "Healthy Food & the Food Pyramid",
+         "ico": "🥗",
+         "file": "lessons/sc-b3-u5-l1.json",
+         "vq": "food pyramid for kids"
+        },
+        {
+         "id": "sc-b3-u5-l2",
+         "title": "Sleep, Exercise & Hygiene",
+         "ico": "😴",
+         "file": "lessons/sc-b3-u5-l2.json",
+         "vq": "importance of sleep and exercise for kids"
+        },
+        {
+         "id": "sc-b3-u5-l3",
+         "title": "Our Teeth",
+         "ico": "🦷",
+         "file": "lessons/sc-b3-u5-l3.json",
+         "vq": "types of teeth incisors canines molars for kids"
+        },
+        {
+         "id": "sc-b3-u5-l4",
+         "title": "Our Skeleton & Muscles",
+         "ico": "🦴",
+         "file": "lessons/sc-b3-u5-l4.json",
+         "vq": "human skeleton for kids"
+        }
+       ]
+      },
+      {
+       "id": "u6",
+       "title": "Unit 6: Dissolving",
+       "ico": "🧂",
+       "lessons": [
+        {
+         "id": "sc-b3-u6-l1",
+         "title": "Matter & Dissolving",
+         "ico": "🧪",
+         "file": "lessons/sc-b3-u6-l1.json",
+         "vq": "soluble and insoluble for kids"
+        },
+        {
+         "id": "sc-b3-u6-l2",
+         "title": "Mixtures & Separating Them",
+         "ico": "🥗",
+         "file": "lessons/sc-b3-u6-l2.json",
+         "vq": "sieving filtration evaporation for kids"
         }
        ]
       }
