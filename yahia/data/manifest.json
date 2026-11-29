@@ -1051,6 +1051,67 @@
        ]
       }
      ]
+    },
+    {
+     "id": "b3",
+     "title": "Block 3: Scratch, Inkscape & GeoGebra",
+     "units": [
+      {
+       "id": "u3",
+       "title": "Unit 3: Programming & Graphics",
+       "ico": "🧩",
+       "lessons": [
+        {
+         "id": "ict-b3-l1",
+         "title": "Scratch: Sprites, Scripts & Blocks",
+         "file": "lessons/ict-b3-l1.json",
+         "ico": "🐱"
+        },
+        {
+         "id": "ict-b3-l2",
+         "title": "Loops, Looks & Pen Blocks",
+         "file": "lessons/ict-b3-l2.json",
+         "ico": "🔁"
+        },
+        {
+         "id": "ict-b3-l3",
+         "title": "Cloning & Broadcast in Scratch",
+         "file": "lessons/ict-b3-l3.json",
+         "ico": "🦋"
+        },
+        {
+         "id": "ict-b3-l4",
+         "title": "Drawing Shapes & Patterns in Scratch",
+         "file": "lessons/ict-b3-l4.json",
+         "ico": "🔶"
+        },
+        {
+         "id": "ict-b3-l5",
+         "title": "Inkscape: Canvas, Toolbox & Layers",
+         "file": "lessons/ict-b3-l5.json",
+         "ico": "🎨"
+        },
+        {
+         "id": "ict-b3-l6",
+         "title": "Inkscape: Shapes, Resize, Bezier & Export",
+         "file": "lessons/ict-b3-l6.json",
+         "ico": "✒️"
+        },
+        {
+         "id": "ict-b3-l7",
+         "title": "GeoGebra: Drawing a Snowflake",
+         "file": "lessons/ict-b3-l7.json",
+         "ico": "❄️"
+        },
+        {
+         "id": "ict-b3-l8",
+         "title": "Block 3 Revision",
+         "file": "lessons/ict-b3-l8.json",
+         "ico": "🏆"
+        }
+       ]
+      }
+     ]
     }
    ]
   },
