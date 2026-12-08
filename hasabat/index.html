@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>حاسبة الدواجن</title>
+<meta name="description" content="حسابات العنبر: اللحم في العنبر، التهوية الدنيا، المراوح، هوا الصيف، العلف والمياه.">
+<meta name="theme-color" content="#17663a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="حاسبة الدواجن">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<style>
+:root{
+  --g:#17663a; --g2:#1f7a45; --ink:#0f1f10; --mut:#5d6b57;
+  --line:#dde6d8; --bg:#f2f5ef; --card:#ffffff;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"Noto Kufi Arabic","SF Arabic",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,"Noto Sans Arabic","Noto Naskh Arabic",Tahoma,sans-serif;
+  -webkit-text-size-adjust:100%; -webkit-tap-highlight-color:transparent;
+}
+.wrap{max-width:520px;margin:0 auto;padding:12px 12px calc(14px + env(safe-area-inset-bottom));}
+.head{display:flex;align-items:center;gap:10px;margin:2px 0 12px}
+.head .mark{width:38px;height:38px;flex:0 0 38px;border-radius:11px;background:var(--g);display:flex;align-items:center;justify-content:center}
+.head h1{margin:0;font-size:19px;font-weight:800;letter-spacing:-.2px}
+.head .sub{margin:1px 0 0;font-size:11.5px;color:var(--mut)}
+.inputs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.fld{display:block;background:var(--card);border:1px solid var(--line);border-radius:13px;padding:7px 10px 6px}
+.fld span{display:block;font-size:11.5px;color:var(--mut);line-height:1.5;margin-bottom:1px}
+.fld input{
+  width:100%;border:0;outline:0;background:transparent;padding:0;margin:0;
+  font:inherit;font-size:21px;font-weight:800;color:var(--ink);
+  direction:ltr;text-align:right;font-variant-numeric:tabular-nums;
+}
+.fld.wide{grid-column:1 / -1}
+.fld:focus-within{border-color:var(--g2);box-shadow:0 0 0 3px rgba(31,122,69,.12)}
+.out{display:grid;gap:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:10px 12px}
+.card .lbl{font-size:12px;color:var(--mut);line-height:1.4}
+.card .val{display:flex;align-items:baseline;gap:6px;margin-top:1px}
+.card .n{font-size:26px;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums;line-height:1.25}
+.card .u{font-size:12.5px;font-weight:700;color:var(--mut)}
+.card .note{font-size:11.5px;color:var(--mut);margin-top:2px;line-height:1.4;font-variant-numeric:tabular-nums}
+.hero{background:var(--g);border-color:var(--g);color:#fff;padding:11px 13px}
+.hero .lbl{color:rgba(255,255,255,.8);font-size:12px}
+.hero .n{font-size:clamp(38px,11.5vw,46px);font-weight:800;letter-spacing:-1px}
+.hero .u{color:rgba(255,255,255,.85);font-size:14px;font-weight:700}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fans .txt{font-size:19px;font-weight:800;line-height:1.45;margin-top:3px}
+.fans .txt b{color:var(--g);font-variant-numeric:tabular-nums}
+.note{font-size:11px;color:var(--mut);line-height:1.6;margin:10px 2px 0}
+@media (min-width:420px){ .wrap{padding-left:16px;padding-right:16px} }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="head">
+    <div class="mark" aria-hidden="true">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><ellipse cx="12" cy="13" rx="7" ry="8.6" fill="#fff"/><circle cx="9.6" cy="11" r="1.15" fill="#17663a"/><circle cx="14.4" cy="11" r="1.15" fill="#17663a"/><path d="M12 13.4l2.1 1.6h-4.2L12 13.4z" fill="#f59e0b"/></svg>
+    </div>
+    <div>
+      <h1>حاسبة الدواجن</h1>
+      <p class="sub">حسابات العنبر — شغالة أوفلاين</p>
+    </div>
+  </header>
+
+  <section class="inputs" aria-label="المدخلات">
+    <label class="fld"><span>عدد الطيور</span><input id="birds" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="20000"></label>
+    <label class="fld"><span>متوسط الوزن (جم)</span><input id="wg" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="400"></label>
+    <label class="fld"><span>العمر (يوم)</span><input id="age" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="13"></label>
+    <label class="fld"><span>وزن التسويق (كجم)</span><input id="mw" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="2.3"></label>
+    <label class="fld wide"><span>قوة المروحة (م³/ساعة)</span><input id="fan" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="42000"></label>
+  </section>
+
+  <section class="out" aria-live="polite">
+    <div class="card hero">
+      <div class="lbl">اللحم في العنبر</div>
+      <div class="val"><span class="n" id="meat">—</span><span class="u">كجم</span></div>
+    </div>
+
+    <div class="row2">
+      <div class="card">
+        <div class="lbl">التهوية الدنيا</div>
+        <div class="val"><span class="n" id="minvent">—</span><span class="u">م³/دقيقة</span></div>
+      </div>
+      <div class="card">
+        <div class="lbl">هوا الصيف</div>
+        <div class="val"><span class="n" id="sumfans">—</span><span class="u">مروحة</span></div>
+        <div class="note"><span id="sumair">—</span> م³/ساعة</div>
+      </div>
+    </div>
+
+    <div class="card fans">
+      <div class="lbl">المراوح (التهوية الدنيا)</div>
+      <div class="txt" id="fanstxt">—</div>
+    </div>
+
+    <div class="row2">
+      <div class="card">
+        <div class="lbl">العلف اليومي</div>
+        <div class="val"><span class="n" id="feed">—</span><span class="u">كجم</span></div>
+      </div>
+      <div class="card">
+        <div class="lbl">المياه اليومية</div>
+        <div class="val"><span class="n" id="water">—</span><span class="u">لتر</span></div>
+      </div>
+    </div>
+  </section>
+
+  <p class="note">المعادلات من ملف «معادلات الدواجن» لم/ رفاعي حسين محمود. التهوية الدنيا 1.5 م³ لكل كجم وزن حي في الساعة، هوا الصيف 8 م³ لكل كجم على وزن التسويق + احتياطي 10%، العلف 4.5 جم للطير لكل يوم عمر، والمياه = العلف × 2.</p>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var ids = ["birds","wg","age","mw","fan"];
+  var el = {};
+  ids.forEach(function(k){ el[k] = document.getElementById(k); });
+  var out = {
+    meat: document.getElementById("meat"),
+    minvent: document.getElementById("minvent"),
+    sumfans: document.getElementById("sumfans"),
+    sumair: document.getElementById("sumair"),
+    fanstxt: document.getElementById("fanstxt"),
+    feed: document.getElementById("feed"),
+    water: document.getElementById("water")
+  };
+  var nf = new Intl.NumberFormat("en-US", {maximumFractionDigits:0});
+
+  function norm(s){
+    if(!s) return "";
+    return String(s)
+      .replace(/[\u0660-\u0669]/g, function(d){ return String(d.charCodeAt(0)-0x0660); })
+      .replace(/[\u06F0-\u06F9]/g, function(d){ return String(d.charCodeAt(0)-0x06F0); })
+      .replace(/[\u066B\u060C,]/g, ".")
+      .replace(/[^\d.]/g, "");
+  }
+  function val(k){
+    var v = parseFloat(norm(el[k].value));
+    return isFinite(v) && v > 0 ? v : 0;
+  }
+  function fmt(x){
+    if(!isFinite(x)) return "—";
+    return nf.format(Math.round(x));
+  }
+  function calc(){
+    var birds = val("birds"), wg = val("wg"), age = val("age"), mw = val("mw"), fan = val("fan");
+    var liveKg = birds * wg / 1000;
+    var minVent = liveKg * 1.5 / 60;
+    var fanPerMin = fan / 60;
+    var summerKg = birds * mw;
+    var summerAir = summerKg * 8 * 1.1;
+    var feedKg = age * birds * 4.5 / 1000;
+    var waterL = feedKg * 2;
+
+    out.meat.textContent = fmt(liveKg);
+    out.minvent.textContent = fmt(minVent);
+    out.sumair.textContent = fmt(summerAir);
+    out.sumfans.textContent = fan > 0 ? fmt(Math.ceil(summerAir / fan)) : "—";
+    out.feed.textContent = fmt(feedKg);
+    out.water.textContent = fmt(waterL);
+
+    if(liveKg <= 0 || fanPerMin <= 0){
+      out.fanstxt.textContent = "—";
+    } else if(minVent < fanPerMin){
+      var on = Math.floor(300 * minVent / fanPerMin);
+      if(on < 1) on = 1;
+      if(on > 299) on = 299;
+      var off = 300 - on;
+      out.fanstxt.innerHTML = "مروحة واحدة تشتغل <b>" + on + "</b> ثانية وتقف <b>" + off + "</b> ثانية كل 5 دقايق";
+    } else {
+      out.fanstxt.innerHTML = "شغّل <b>" + Math.ceil(minVent / fanPerMin) + "</b> مروحة";
+    }
+    save();
+  }
+  function save(){
+    try{
+      var o = {};
+      ids.forEach(function(k){ o[k] = el[k].value; });
+      localStorage.setItem("hasaba-dawagen", JSON.stringify(o));
+    }catch(e){}
+  }
+  function load(){
+    try{
+      var raw = localStorage.getItem("hasaba-dawagen");
+      if(!raw) return;
+      var o = JSON.parse(raw);
+      ids.forEach(function(k){ if(o[k] !== undefined && o[k] !== null) el[k].value = o[k]; });
+    }catch(e){}
+  }
+  ids.forEach(function(k){
+    el[k].addEventListener("input", calc);
+    el[k].addEventListener("change", calc);
+  });
+  load();
+  calc();
+  if("serviceWorker" in navigator){
+    window.addEventListener("load", function(){
+      navigator.serviceWorker.register("sw.js").catch(function(){});
+    });
+  }
+})();
+</script>
+</body>
+</html>
