@@ -26,11 +26,11 @@ body{
   -webkit-text-size-adjust:100%; -webkit-tap-highlight-color:transparent;
 }
 .wrap{max-width:520px;margin:0 auto;padding:12px 12px calc(14px + env(safe-area-inset-bottom));}
-.head{display:flex;align-items:center;gap:10px;margin:2px 0 12px}
+.head{display:flex;align-items:center;gap:10px;margin:2px 0 9px}
 .head .mark{width:38px;height:38px;flex:0 0 38px;border-radius:11px;background:var(--g);display:flex;align-items:center;justify-content:center}
 .head h1{margin:0;font-size:19px;font-weight:800;letter-spacing:-.2px}
 .head .sub{margin:1px 0 0;font-size:11.5px;color:var(--mut)}
-.inputs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.inputs{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:8px}
 .fld{display:block;background:var(--card);border:1px solid var(--line);border-radius:13px;padding:7px 10px 6px}
 .fld span{display:block;font-size:11.5px;color:var(--mut);line-height:1.5;margin-bottom:1px}
 .fld input{
@@ -39,9 +39,10 @@ body{
   direction:ltr;text-align:right;font-variant-numeric:tabular-nums;
 }
 .fld.wide{grid-column:1 / -1}
+.fld small{display:block;font-size:10.5px;color:var(--mut);line-height:1.5;margin-top:3px}
 .fld:focus-within{border-color:var(--g2);box-shadow:0 0 0 3px rgba(31,122,69,.12)}
-.out{display:grid;gap:8px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:10px 12px}
+.out{display:grid;gap:7px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:9px 12px}
 .card .lbl{font-size:12px;color:var(--mut);line-height:1.4}
 .card .val{display:flex;align-items:baseline;gap:6px;margin-top:1px}
 .card .n{font-size:26px;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums;line-height:1.25}
@@ -51,10 +52,11 @@ body{
 .hero .lbl{color:rgba(255,255,255,.8);font-size:12px}
 .hero .n{font-size:clamp(38px,11.5vw,46px);font-weight:800;letter-spacing:-1px}
 .hero .u{color:rgba(255,255,255,.85);font-size:14px;font-weight:700}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 .fans .txt{font-size:19px;font-weight:800;line-height:1.45;margin-top:3px}
 .fans .txt b{color:var(--g);font-variant-numeric:tabular-nums}
-.note{font-size:11px;color:var(--mut);line-height:1.6;margin:10px 2px 0}
+.caution{background:#fffaf0;border-color:#efe0bd;color:#6a5417;font-size:11.5px;line-height:1.6;padding:8px 11px}
+.note{font-size:11px;color:var(--mut);line-height:1.6;margin:9px 2px 0}
 @media (min-width:420px){ .wrap{padding-left:16px;padding-right:16px} }
 </style>
 </head>
@@ -75,7 +77,7 @@ body{
     <label class="fld"><span>متوسط الوزن (جم)</span><input id="wg" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="400"></label>
     <label class="fld"><span>العمر (يوم)</span><input id="age" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="13"></label>
     <label class="fld"><span>وزن التسويق (كجم)</span><input id="mw" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="2.3"></label>
-    <label class="fld wide"><span>قوة المروحة (م³/ساعة)</span><input id="fan" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="42000"></label>
+    <label class="fld wide"><span>قوة المروحة الفعلية في العنبر (م³/ساعة)</span><input id="fan" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="42000"><small>السعة عند ضغط تشغيل العنبر، مش السعة المكتوبة على كتالوج المروحة</small></label>
   </section>
 
   <section class="out" aria-live="polite">
@@ -95,6 +97,8 @@ body{
         <div class="note"><span id="sumair">—</span> م³/ساعة</div>
       </div>
     </div>
+
+    <div class="card caution">أرقام التهوية والمراوح دي تقدير من معادلات الوزن الحي (1.5 م³ لكل كجم في الساعة للدنيا، و8 للصيف). المهندس لازم يراجعها على أرض العنبر قبل ما تتحول لجدول تشغيل.</div>
 
     <div class="card fans">
       <div class="lbl">المراوح (التهوية الدنيا)</div>

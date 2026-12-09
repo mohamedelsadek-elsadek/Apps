@@ -1,4 +1,4 @@
-const CACHE = "hasaba-dawagen-v1";
+const CACHE = "hasaba-dawagen-v2";
 const ASSETS = [
   "./",
   "./index.html",
