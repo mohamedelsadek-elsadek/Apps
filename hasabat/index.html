@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>حاسبة الدواجن</title>
-<meta name="description" content="حسابات العنبر: اللحم في العنبر، التهوية الدنيا، المراوح، هوا الصيف، العلف والمياه.">
+<meta name="description" content="حسابات العنبر كاملة: التهوية، العلف والمياه، التبريد، التجهيزات، التطهير، التحصين، الرعاية، والنتائج.">
 <meta name="theme-color" content="#17663a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -14,50 +14,55 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <style>
-:root{
-  --g:#17663a; --g2:#1f7a45; --ink:#0f1f10; --mut:#5d6b57;
-  --line:#dde6d8; --bg:#f2f5ef; --card:#ffffff;
-}
+:root{--g:#17663a;--g2:#1f7a45;--ink:#0f1f10;--mut:#5d6b57;--line:#dde6d8;--bg:#f2f5ef;--card:#fff}
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
-body{
-  background:var(--bg); color:var(--ink);
-  font-family:"Noto Kufi Arabic","SF Arabic",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,"Noto Sans Arabic","Noto Naskh Arabic",Tahoma,sans-serif;
-  -webkit-text-size-adjust:100%; -webkit-tap-highlight-color:transparent;
-}
-.wrap{max-width:520px;margin:0 auto;padding:12px 12px calc(14px + env(safe-area-inset-bottom));}
-.head{display:flex;align-items:center;gap:10px;margin:2px 0 9px}
+body{background:var(--bg);color:var(--ink);font-family:"Noto Kufi Arabic","SF Arabic",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,"Noto Sans Arabic","Noto Naskh Arabic",Tahoma,sans-serif;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:520px;margin:0 auto;padding:12px 12px calc(16px + env(safe-area-inset-bottom))}
+.head{display:flex;align-items:center;gap:10px;margin:2px 0 8px}
 .head .mark{width:38px;height:38px;flex:0 0 38px;border-radius:11px;background:var(--g);display:flex;align-items:center;justify-content:center}
 .head h1{margin:0;font-size:19px;font-weight:800;letter-spacing:-.2px}
 .head .sub{margin:1px 0 0;font-size:11.5px;color:var(--mut)}
-.inputs{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:8px}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:0 -12px 9px;padding:0 12px 2px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;border:1px solid var(--line);background:#fff;color:#2b3a26;border-radius:999px;padding:7px 13px;font:inherit;font-size:13px;font-weight:700;white-space:nowrap}
+.tab.on{background:var(--g);border-color:var(--g);color:#fff}
+.panel{display:none}
+.panel.on{display:grid;gap:8px}
+.inputs{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 .fld{display:block;background:var(--card);border:1px solid var(--line);border-radius:13px;padding:7px 10px 6px}
-.fld span{display:block;font-size:11.5px;color:var(--mut);line-height:1.5;margin-bottom:1px}
-.fld input{
-  width:100%;border:0;outline:0;background:transparent;padding:0;margin:0;
-  font:inherit;font-size:21px;font-weight:800;color:var(--ink);
-  direction:ltr;text-align:right;font-variant-numeric:tabular-nums;
-}
-.fld.wide{grid-column:1 / -1}
-.fld small{display:block;font-size:10.5px;color:var(--mut);line-height:1.5;margin-top:3px}
+.fld span{display:block;font-size:11px;color:var(--mut);line-height:1.45;margin-bottom:1px}
+.fld input{width:100%;border:0;outline:0;background:transparent;padding:0;margin:0;font:inherit;font-size:19px;font-weight:800;color:var(--ink);direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
+.inputs>.fld:last-child:nth-child(odd){grid-column:1 / -1}
+.fld small{display:block;font-size:10px;color:var(--mut);line-height:1.45;margin-top:2px}
 .fld:focus-within{border-color:var(--g2);box-shadow:0 0 0 3px rgba(31,122,69,.12)}
-.out{display:grid;gap:7px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:9px 12px}
-.card .lbl{font-size:12px;color:var(--mut);line-height:1.4}
-.card .val{display:flex;align-items:baseline;gap:6px;margin-top:1px}
-.card .n{font-size:26px;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums;line-height:1.25}
-.card .u{font-size:12.5px;font-weight:700;color:var(--mut)}
-.card .note{font-size:11.5px;color:var(--mut);margin-top:2px;line-height:1.4;font-variant-numeric:tabular-nums}
-.hero{background:var(--g);border-color:var(--g);color:#fff;padding:11px 13px}
-.hero .lbl{color:rgba(255,255,255,.8);font-size:12px}
-.hero .n{font-size:clamp(38px,11.5vw,46px);font-weight:800;letter-spacing:-1px}
-.hero .u{color:rgba(255,255,255,.85);font-size:14px;font-weight:700}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:7px}
-.fans .txt{font-size:19px;font-weight:800;line-height:1.45;margin-top:3px}
-.fans .txt b{color:var(--g);font-variant-numeric:tabular-nums}
+.hero{background:var(--g);border-color:var(--g);color:#fff;padding:10px 13px}
+.hero .lbl{color:rgba(255,255,255,.82);font-size:11.5px}
+.hero .val{display:flex;align-items:baseline;gap:6px}
+.hero .n{font-size:clamp(32px,10vw,42px);font-weight:800;letter-spacing:-1px;font-variant-numeric:tabular-nums;line-height:1.2}
+.hero .u{color:rgba(255,255,255,.88);font-size:13.5px;font-weight:700}
+.hero .sub{color:rgba(255,255,255,.82);font-size:11px;line-height:1.5;margin-top:2px}
+.list{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:1px 12px}
+.res{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 0;border-bottom:1px solid #eef2ea}
+.res:last-child{border-bottom:0}
+.res .k{font-size:12.5px;color:#2f3d2a;line-height:1.45}
+.res .sub{display:block;font-size:10.5px;color:var(--mut);line-height:1.45;margin-top:1px}
+.res .vwrap{text-align:left;white-space:nowrap}
+.res .v{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.3px}
+.res .u{font-size:11px;font-weight:700;color:var(--mut);margin-inline-start:3px}
+.rev{display:inline-block;font-size:9.5px;font-weight:700;color:#8a5a00;background:#fff3d6;border:1px solid #f0dcae;border-radius:6px;padding:0 5px;margin-inline-start:5px;vertical-align:1px}
 .caution{background:#fffaf0;border-color:#efe0bd;color:#6a5417;font-size:11.5px;line-height:1.6;padding:8px 11px}
-.note{font-size:11px;color:var(--mut);line-height:1.6;margin:9px 2px 0}
-@media (min-width:420px){ .wrap{padding-left:16px;padding-right:16px} }
+.sent{font-size:17px;font-weight:800;line-height:1.45;margin-top:3px}
+.sent b{color:var(--g);font-variant-numeric:tabular-nums}
+.more{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:0 12px}
+.more>summary{list-style:none;cursor:pointer;font-size:12.5px;font-weight:800;color:#2f3d2a;padding:10px 0;display:flex;justify-content:space-between;align-items:center}
+.more>summary::-webkit-details-marker{display:none}
+.more>summary:after{content:"▾";font-size:11px;color:var(--mut)}
+.more[open]>summary:after{content:"▴"}
+.more .inner{display:grid;gap:7px;padding-bottom:10px}
+.note{font-size:11px;color:var(--mut);line-height:1.65;margin:9px 2px 0}
+@media (min-width:420px){.wrap{padding-left:16px;padding-right:16px}.tabs{margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px}}
 </style>
 </head>
 <body>
@@ -71,144 +76,348 @@ body{
       <p class="sub">حسابات العنبر — شغالة أوفلاين</p>
     </div>
   </header>
-
-  <section class="inputs" aria-label="المدخلات">
-    <label class="fld"><span>عدد الطيور</span><input id="birds" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="20000"></label>
-    <label class="fld"><span>متوسط الوزن (جم)</span><input id="wg" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="400"></label>
-    <label class="fld"><span>العمر (يوم)</span><input id="age" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="13"></label>
-    <label class="fld"><span>وزن التسويق (كجم)</span><input id="mw" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="2.3"></label>
-    <label class="fld wide"><span>قوة المروحة الفعلية في العنبر (م³/ساعة)</span><input id="fan" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="42000"><small>السعة عند ضغط تشغيل العنبر، مش السعة المكتوبة على كتالوج المروحة</small></label>
-  </section>
-
-  <section class="out" aria-live="polite">
-    <div class="card hero">
-      <div class="lbl">اللحم في العنبر</div>
-      <div class="val"><span class="n" id="meat">—</span><span class="u">كجم</span></div>
-    </div>
-
-    <div class="row2">
-      <div class="card">
-        <div class="lbl">التهوية الدنيا</div>
-        <div class="val"><span class="n" id="minvent">—</span><span class="u">م³/دقيقة</span></div>
-      </div>
-      <div class="card">
-        <div class="lbl">هوا الصيف</div>
-        <div class="val"><span class="n" id="sumfans">—</span><span class="u">مروحة</span></div>
-        <div class="note"><span id="sumair">—</span> م³/ساعة</div>
-      </div>
-    </div>
-
-    <div class="card caution">أرقام التهوية والمراوح دي تقدير من معادلات الوزن الحي (1.5 م³ لكل كجم في الساعة للدنيا، و8 للصيف). المهندس لازم يراجعها على أرض العنبر قبل ما تتحول لجدول تشغيل.</div>
-
-    <div class="card fans">
-      <div class="lbl">المراوح (التهوية الدنيا)</div>
-      <div class="txt" id="fanstxt">—</div>
-    </div>
-
-    <div class="row2">
-      <div class="card">
-        <div class="lbl">العلف اليومي</div>
-        <div class="val"><span class="n" id="feed">—</span><span class="u">كجم</span></div>
-      </div>
-      <div class="card">
-        <div class="lbl">المياه اليومية</div>
-        <div class="val"><span class="n" id="water">—</span><span class="u">لتر</span></div>
-      </div>
-    </div>
-  </section>
-
-  <p class="note">المعادلات من ملف «معادلات الدواجن» لم/ رفاعي حسين محمود. التهوية الدنيا 1.5 م³ لكل كجم وزن حي في الساعة، هوا الصيف 8 م³ لكل كجم على وزن التسويق + احتياطي 10%، العلف 4.5 جم للطير لكل يوم عمر، والمياه = العلف × 2.</p>
+  <nav class="tabs" id="tabs" aria-label="التبويبات"></nav>
+  <div id="panels"></div>
+  <p class="note">المعادلات من ملف «معادلات الدواجن» لم/ رفاعي حسين محمود. أرقامك هي المرجع والملف مرجع. أي رقم جنبه «مراجعة المهندس» معناه إن المعادلة في الملف ملتبسة أو متعارضة — راجعها على أرض العنبر قبل التنفيذ.</p>
 </main>
-
 <script>
 (function(){
-  "use strict";
-  var ids = ["birds","wg","age","mw","fan"];
-  var el = {};
-  ids.forEach(function(k){ el[k] = document.getElementById(k); });
-  var out = {
-    meat: document.getElementById("meat"),
-    minvent: document.getElementById("minvent"),
-    sumfans: document.getElementById("sumfans"),
-    sumair: document.getElementById("sumair"),
-    fanstxt: document.getElementById("fanstxt"),
-    feed: document.getElementById("feed"),
-    water: document.getElementById("water")
-  };
-  var nf = new Intl.NumberFormat("en-US", {maximumFractionDigits:0});
+"use strict";
 
-  function norm(s){
-    if(!s) return "";
-    return String(s)
-      .replace(/[\u0660-\u0669]/g, function(d){ return String(d.charCodeAt(0)-0x0660); })
-      .replace(/[\u06F0-\u06F9]/g, function(d){ return String(d.charCodeAt(0)-0x06F0); })
-      .replace(/[\u066B\u060C,]/g, ".")
-      .replace(/[^\d.]/g, "");
-  }
-  function val(k){
-    var v = parseFloat(norm(el[k].value));
-    return isFinite(v) && v > 0 ? v : 0;
-  }
-  function fmt(x){
-    if(!isFinite(x)) return "—";
-    return nf.format(Math.round(x));
-  }
-  function calc(){
-    var birds = val("birds"), wg = val("wg"), age = val("age"), mw = val("mw"), fan = val("fan");
-    var liveKg = birds * wg / 1000;
-    var minVent = liveKg * 1.5 / 60;
-    var fanPerMin = fan / 60;
-    var summerKg = birds * mw;
-    var summerAir = summerKg * 8 * 1.1;
-    var feedKg = age * birds * 4.5 / 1000;
-    var waterL = feedKg * 2;
+/* ---------- المدخلات ---------- */
+var IN = {
+  L:{l:'طول العنبر',u:'متر',d:120},
+  Wd:{l:'عرض العنبر',u:'متر',d:14},
+  hLow:{l:'أقل ارتفاع للسقف',u:'متر',d:2.7},
+  hHigh:{l:'أعلى ارتفاع للسقف',u:'متر',d:3.3},
+  density:{l:'كثافة التسكين',u:'طائر/م²',d:12},
+  birds:{l:'عدد الطيور',u:'طائر',d:20000},
+  age:{l:'العمر',u:'يوم',d:13},
+  wg:{l:'متوسط الوزن الحالي',u:'جم',d:400},
+  mw:{l:'وزن التسويق',u:'كجم',d:2.3},
+  remaining:{l:'العدد المتبقي عند البيع',u:'طائر',d:18700},
+  marketAge:{l:'عمر التسويق',u:'يوم',d:35},
+  gPerBird:{l:'علف للطير لكل يوم عمر',u:'جم',d:4.5},
+  waterRatio:{l:'معامل المياه للعلف',u:'لتر/كجم',d:2},
+  starterG:{l:'العلف البادي للطائر',u:'جم',d:450},
+  growerG:{l:'العلف النامي للطائر',u:'جم',d:1500},
+  cumFeed:{l:'العلف التراكمي المستهلك',u:'كجم',d:65000},
+  fan:{l:'قوة المروحة الفعلية',u:'م³/ساعة',d:42000,hint:'السعة عند ضغط تشغيل العنبر، مش السعة المكتوبة على كتالوج المروحة'},
+  minPerKg:{l:'الحد الأدنى للتهوية',u:'م³/كجم/ساعة',d:1.5},
+  maxPerKg:{l:'الحد الأقصى للتهوية',u:'م³/كجم/ساعة',d:8},
+  reserve:{l:'احتياطي المراوح',u:'%',d:10},
+  airChangeMin:{l:'تغيير هواء العنبر كل',u:'دقيقة',d:8},
+  minFeedPerTon:{l:'الحد الأدنى بالعلف',u:'م³/دقيقة/طن',d:120},
+  padSpeed:{l:'سرعة الهواء في الخلايا',u:'م/دقيقة',d:100},
+  inletSpeed:{l:'سرعة الهواء في فتحة التبريد',u:'م/ث',d:1.5},
+  padHeight:{l:'ارتفاع ورق التبريد المتاح',u:'متر',d:1.5},
+  padLengthAvail:{l:'طول خلايا التبريد المتاح',u:'متر',d:30},
+  evapPerM2:{l:'تغطية م² إيراينليت',u:'م³/ث/م²',d:4.5},
+  trayPer:{l:'كتكوت لكل طبق تحضين',u:'',d:50},
+  jumboPer:{l:'كتكوت لكل عالفة جامبو',u:'',d:50},
+  panPer:{l:'كتكوت لكل بان فيدر',u:'',d:50},
+  chainPer:{l:'طائر لكل متر جنزير',u:'',d:80},
+  nipplePer:{l:'طائر لكل حلمة نبل',u:'',d:12},
+  drinkPer:{l:'كتكوت لكل مسقي',u:'',d:80},
+  lux:{l:'اللوكس المطلوب',u:'لوكس',d:30},
+  lampW:{l:'قوة اللمبة',u:'وات',d:40},
+  lampFactor:{l:'معامل إضاءة اللمبة',u:'معامل',d:5},
+  innerFactor:{l:'معامل المسطح الداخلي',u:'معامل',d:2.5},
+  washPerM2:{l:'مياه غسيل للمتر',u:'لتر/م²',d:0.5},
+  disPerM2:{l:'مياه تطهير للمتر',u:'لتر/م²',d:0.3},
+  incubDays:{l:'حضانة المرض في الدورة السابقة',u:'يوم',d:2},
+  restFactor:{l:'معامل فترة الراحة',u:'معامل',d:3},
+  sprayMlPer1000:{l:'مياه رش لكل 1000 طائر',u:'مل',d:300},
+  dripMlPer1000:{l:'مياه تقطير لكل 1000 طائر',u:'مل',d:25},
+  injectMl:{l:'جرعة الحقن للطائر',u:'مل',d:0.3},
+  abDose:{l:'جرعة المضاد الحيوي',u:'ملجم/كجم',d:20},
+  abConc:{l:'تركيز المادة الفعالة',u:'نسبة',d:0.5},
+  vaccDose:{l:'الجرعة الموصى بها',u:'جرعة',d:1000},
+  vaccFactor:{l:'معامل التحصين',u:'معامل',d:1.25},
+  tempReception:{l:'حرارة الاستلام (الكتاب)',u:'°م',d:33.5},
+  tempDropDays:{l:'تنزل درجة كل',u:'يوم',d:3},
+  tempStart:{l:'حرارة اليوم الأول (أرقامك)',u:'°م',d:32.5},
+  tempDailyDrop:{l:'الانخفاض اليومي (أرقامك)',u:'°م/يوم',d:0.5},
+  humReception:{l:'الرطوبة عند الاستلام',u:'%',d:78},
+  humDropWeek:{l:'انخفاض الرطوبة أسبوعياً',u:'%',d:5},
+  tempNow:{l:'حرارة العنبر الآن',u:'°م',d:30},
+  humNow:{l:'الرطوبة الآن',u:'%',d:65},
+  stressLimit:{l:'حد الإجهاد الحراري',u:'مجموع',d:96},
+  bursaG:{l:'وزن البورشا',u:'جم',d:7.2},
+  bodyG:{l:'وزن الجسم في نفس العينة',u:'جم',d:1800}
+};
 
-    out.meat.textContent = fmt(liveKg);
-    out.minvent.textContent = fmt(minVent);
-    out.sumair.textContent = fmt(summerAir);
-    out.sumfans.textContent = fan > 0 ? fmt(Math.ceil(summerAir / fan)) : "—";
-    out.feed.textContent = fmt(feedKg);
-    out.water.textContent = fmt(waterL);
+/* ---------- الحسابات المشتركة ---------- */
+var area=function(v){return v.L*v.Wd;};
+var avgH=function(v){return (v.hLow+v.hHigh)/2;};
+var vol=function(v){return area(v)*avgH(v);};
+var liveKg=function(v){return v.birds*v.wg/1000;};
+var feedKg=function(v){return v.age*v.birds*v.gPerBird/1000;};
+var waterL=function(v){return feedKg(v)*v.waterRatio;};
+var summerAir=function(v){return v.birds*v.mw*v.maxPerKg*(1+v.reserve/100);};
+var fansNeeded=function(v){return v.fan>0?Math.ceil(summerAir(v)/v.fan):0;};
+var minVent=function(v){return liveKg(v)*v.minPerKg/60;};
+var padArea=function(v){return v.padSpeed>0?(v.fan*fansNeeded(v))/(v.padSpeed*60):0;};
+var inlet1=function(v){return v.inletSpeed>0?(summerAir(v)/3600)/v.inletSpeed:0;};
+var inlet2=function(v){return v.inletSpeed>0?((v.fan/3600)*fansNeeded(v))/v.inletSpeed:0;};
+var WEEKS=[0.5,1,1.7,2.5,4.5];
+var weekly=function(age){var w=Math.ceil(age/7);if(w<1)w=1;if(w>5)w=5;return WEEKS[w-1];};
+var WT=[[0.05,0.017],[0.1,0.125],[0.2,0.21],[0.3,0.285],[0.4,0.353],[0.5,0.417],[0.6,0.479],[0.7,0.537],[0.8,0.594],[0.9,0.649],[1,0.702],[1.2,0.805],[1.4,0.904],[1.6,0.999],[1.8,1.091],[2,1.181],[2.2,1.268],[2.4,1.345],[2.6,1.437],[2.8,1.52],[3,1.6]];
+function tableRate(wgKg){
+  if(wgKg<=WT[0][0])return WT[0][1];
+  if(wgKg>=WT[WT.length-1][0])return WT[WT.length-1][1];
+  for(var i=1;i<WT.length;i++){ if(wgKg<=WT[i][0]){ var a=WT[i-1],b=WT[i],t=(wgKg-a[0])/(b[0]-a[0]); return a[1]+t*(b[1]-a[1]); } }
+  return WT[WT.length-1][1];
+}
+function fanText(v){
+  var mv=minVent(v), fpm=v.fan/60;
+  if(liveKg(v)<=0||fpm<=0) return '—';
+  if(mv<fpm){ var on=Math.floor(300*mv/fpm); if(on<1)on=1; if(on>299)on=299;
+    return 'مروحة واحدة تشتغل <b>'+on+'</b> ثانية وتقف <b>'+(300-on)+'</b> ثانية كل 5 دقايق'; }
+  return 'شغّل <b>'+Math.ceil(mv/fpm)+'</b> مروحة';
+}
 
-    if(liveKg <= 0 || fanPerMin <= 0){
-      out.fanstxt.textContent = "—";
-    } else if(minVent < fanPerMin){
-      var on = Math.floor(300 * minVent / fanPerMin);
-      if(on < 1) on = 1;
-      if(on > 299) on = 299;
-      var off = 300 - on;
-      out.fanstxt.innerHTML = "مروحة واحدة تشتغل <b>" + on + "</b> ثانية وتقف <b>" + off + "</b> ثانية كل 5 دقايق";
-    } else {
-      out.fanstxt.innerHTML = "شغّل <b>" + Math.ceil(minVent / fanPerMin) + "</b> مروحة";
-    }
-    save();
-  }
-  function save(){
-    try{
-      var o = {};
-      ids.forEach(function(k){ o[k] = el[k].value; });
-      localStorage.setItem("hasaba-dawagen", JSON.stringify(o));
-    }catch(e){}
-  }
-  function load(){
-    try{
-      var raw = localStorage.getItem("hasaba-dawagen");
-      if(!raw) return;
-      var o = JSON.parse(raw);
-      ids.forEach(function(k){ if(o[k] !== undefined && o[k] !== null) el[k].value = o[k]; });
-    }catch(e){}
-  }
-  ids.forEach(function(k){
-    el[k].addEventListener("input", calc);
-    el[k].addEventListener("change", calc);
+/* ---------- التبويبات ---------- */
+var TABS=[
+{ t:'التهوية',
+  inputs:['birds','wg','fan','mw','minPerKg','maxPerKg','reserve'],
+  hero:{lbl:'التهوية الدنيا',unit:'م³/دقيقة',f:minVent},
+  rows:[
+    {lbl:'اللحم في العنبر',unit:'كجم',f:liveKg},
+    {sentence:fanText},
+    {lbl:'هوا الصيف',unit:'م³/ساعة',f:summerAir,note:'على وزن التسويق + احتياطي المراوح'},
+    {lbl:'عدد مراوح الصيف',unit:'مروحة',f:fansNeeded,int:true}
+  ],
+  caution:'أرقام التهوية والمراوح دي تقدير من معادلات الوزن الحي (الحد الأدنى '+(1.5)+' م³ لكل كجم في الساعة، والحد الأقصى 8 للصيف). المهندس لازم يراجعها على أرض العنبر قبل ما تتحول لجدول تشغيل.',
+  more:{t:'طرق تانية للحد الأدنى (من الملف)',inputs:['L','Wd','hLow','hHigh','airChangeMin','minFeedPerTon','age'],
+    rows:[
+      {lbl:'حسب العلف المأكول',unit:'م³/دقيقة',f:function(v){return feedKg(v)/1000*v.minFeedPerTon;},note:'كل طن علف مأكول = 120 م³/دقيقة'},
+      {lbl:'حسب العمر (جدول ص7)',unit:'م³/دقيقة',f:function(v){return v.birds*weekly(v.age)/60;},rev:true,note:'أسبوع 1: 0.5 · 2: 1 · 3: 1.7 · 4: 2.5 · 5: 4.5 م³/طائر/ساعة'},
+      {lbl:'تغيير هواء العنبر',unit:'م³/دقيقة',f:function(v){return vol(v)/v.airChangeMin;}},
+      {lbl:'حسب جدول الوزن (ص8)',unit:'م³/دقيقة',f:function(v){return v.birds*tableRate(v.wg/1000)/60;},rev:true,note:'الجدول يعطي حوالي نص قاعدة 1.5 م³/كجم/ساعة — تعارض في الملف نفسه'}
+    ]}
+},
+{ t:'العلف والمياه',
+  inputs:['birds','age','gPerBird','waterRatio','starterG','growerG'],
+  hero:{lbl:'العلف اليومي',unit:'كجم/يوم',f:feedKg},
+  rows:[
+    {lbl:'المياه اليومية',unit:'لتر/يوم',f:waterL},
+    {lbl:'العلف البادي للمزرعة',unit:'كجم',f:function(v){return v.birds*v.starterG/1000;}},
+    {lbl:'العلف النامي للمزرعة',unit:'كجم',f:function(v){return v.birds*v.growerG/1000;}},
+    {lbl:'إجمالي البادي والنامي',unit:'كجم',f:function(v){return v.birds*(v.starterG+v.growerG)/1000;}}
+  ],
+  note:'معادلة الملف: العمر × العدد × 0.09 × 50 = 4.5 جم للطير لكل يوم عمر، والمياه = العلف × 2. الملف فيه كمان «العمر × 5 جم» — فرق 10%، وده بيتحسب بالـ4.5 اللي في الخانة.'
+},
+{ t:'العنبر',
+  inputs:['L','Wd','hLow','hHigh','density'],
+  hero:{lbl:'طاقة العنبر (السعة)',unit:'طائر',f:function(v){return Math.floor(area(v)*v.density);},int:true},
+  rows:[
+    {lbl:'مساحة أرضية العنبر',unit:'م²',f:area,rev:true,note:'الملف كتبها «طول × ارتفاع»، والمثال 120×14=1680 يعني طول × عرض — حسبناها طول × عرض'},
+    {lbl:'متوسط ارتفاع العنبر',unit:'متر',f:avgH},
+    {lbl:'حجم العنبر',unit:'م³',f:vol},
+    {lbl:'مساحة مقطع العنبر',unit:'م²',f:function(v){return v.Wd*avgH(v);}}
+  ],
+  note:'كثافة التسكين في الملف 10-12 طائر/م² (بطاريات 15-17).'
+},
+{ t:'التبريد',
+  inputs:['birds','mw','fan','maxPerKg','reserve','padSpeed','inletSpeed','padHeight','padLengthAvail','evapPerM2'],
+  hero:{lbl:'مساحة خلايا التبريد',unit:'م²',f:padArea},
+  rows:[
+    {lbl:'الهوا المطلوب (الصيف)',unit:'م³/ساعة',f:summerAir},
+    {lbl:'عدد المراوح',unit:'مروحة',f:fansNeeded,int:true},
+    {lbl:'مساحة فتحة التبريد (طريقة 1)',unit:'م²',f:inlet1,rev:true,note:'الملف: (م³/دقيقة ÷ 60) ÷ 1.5 — الـ1.5 سرعة هواء بالمتر/ثانية'},
+    {lbl:'مساحة فتحة التبريد (طريقة 2)',unit:'م²',f:inlet2,rev:true,note:'المثال في الملف حسب بـ10 م³/ث للمروحة 140 سم بدل 11.67'},
+    {lbl:'طول الخلايا المطلوب',unit:'متر',f:function(v){return v.padHeight>0?padArea(v)/v.padHeight:0;},note:'عند الارتفاع المتاح'},
+    {lbl:'ارتفاع الفتحة المطلوب',unit:'متر',f:function(v){return v.padLengthAvail>0?inlet1(v)/v.padLengthAvail:0;},note:'عند الطول المتاح'},
+    {lbl:'مساحة فتحات الإيراينليت',unit:'م²',f:function(v){return v.evapPerM2>0?(summerAir(v)/3600)/v.evapPerM2:0;},rev:true,note:'الوحدة ناقصة في الملف — المقصود 4-5 م³/ث لكل م²'}
+  ]
+},
+{ t:'التجهيزات',
+  inputs:['birds','trayPer','jumboPer','panPer','chainPer','nipplePer','drinkPer','lux','lampW','lampFactor','L','Wd'],
+  hero:{lbl:'عدد اللمبات',unit:'لمبة',f:function(v){var d=v.lampW*v.lampFactor;return d>0?Math.ceil(area(v)*v.lux/d):0;},int:true,rev:true,note:'جدول الملف: 40 وات = معامل 5 (المثال استخدم 4.6)'},
+  rows:[
+    {lbl:'أطباق التحضين',unit:'طبق',f:function(v){return v.trayPer>0?Math.ceil(v.birds/v.trayPer):0;},int:true},
+    {lbl:'علافات يدوية (جامبو)',unit:'عالفة',f:function(v){return v.jumboPer>0?Math.ceil(v.birds/v.jumboPer):0;},int:true},
+    {lbl:'بان فيدر (أوتوماتك)',unit:'عالفة',f:function(v){return v.panPer>0?Math.ceil(v.birds/v.panPer):0;},int:true},
+    {lbl:'خطوط الجنزير',unit:'متر طولي',f:function(v){return v.chainPer>0?Math.ceil(v.birds/v.chainPer):0;},int:true},
+    {lbl:'حلمات النبل',unit:'حلمة',f:function(v){return v.nipplePer>0?Math.ceil(v.birds/v.nipplePer):0;},int:true},
+    {lbl:'مساقي (يدوي أو جامبو)',unit:'مسقي',f:function(v){return v.drinkPer>0?Math.ceil(v.birds/v.drinkPer):0;},int:true}
+  ]
+},
+{ t:'التطهير',
+  inputs:['L','Wd','innerFactor','washPerM2','disPerM2','incubDays','restFactor','birds'],
+  hero:{lbl:'فترة الراحة بين الدورات',unit:'يوم',f:function(v){return v.incubDays*v.restFactor;},int:true},
+  rows:[
+    {lbl:'المسطح الداخلي للعنبر',unit:'م²',f:function(v){return area(v)*v.innerFactor;},rev:true,note:'المعامل 2.5 في الملف مش مفسر (تقديري)'},
+    {lbl:'مياه الغسيل',unit:'لتر',f:function(v){return area(v)*v.innerFactor*v.washPerM2;}},
+    {lbl:'مياه التطهير',unit:'لتر',f:function(v){return area(v)*v.innerFactor*v.disPerM2;}},
+    {lbl:'مسافة عزل المزرعة',unit:'متر',f:function(v){return 27*Math.pow(Math.max(v.birds,1)/1000,0.54);},rev:true,note:'الملف: 27 × (عدد الطيور بالآلاف)^0.54'}
+  ],
+  note:'فترة الراحة = فترة حضانة المرض في الدورة السابقة × 3. الجمبورو 2-3 أيام، النيوكاسيل 3-15 يوم، الأنفلونزا 1-4 أيام.'
+},
+{ t:'التحصين والأدوية',
+  inputs:['birds','age','wg','waterRatio','gPerBird','sprayMlPer1000','dripMlPer1000','injectMl','abDose','abConc','vaccDose','vaccFactor'],
+  hero:{lbl:'مياه تحصين الشرب (حسب العمر)',unit:'لتر',f:function(v){return v.age*v.birds/1000;},rev:true,note:'الملف: العمر × العدد بالمل — الوحدة مش مكتوبة، والنتيجة لتر بعد ÷1000'},
+  rows:[
+    {lbl:'مياه الشرب (حسب الاستهلاك ÷ 8)',unit:'لتر',f:function(v){return waterL(v)/8;},note:'تعطيش 3 ساعات'},
+    {lbl:'مياه التحصين (رش)',unit:'لتر',f:function(v){return v.sprayMlPer1000*(v.birds/1000)/1000;}},
+    {lbl:'مياه التحصين (تقطير)',unit:'لتر',f:function(v){return v.dripMlPer1000*(v.birds/1000)/1000;}},
+    {lbl:'مياه التحصين (حقن)',unit:'لتر',f:function(v){return v.birds*v.injectMl/1000;}},
+    {lbl:'كمية المضاد الحيوي',unit:'جم',f:function(v){return v.abConc>0?(liveKg(v)*v.abDose)/(v.abConc*1000):0;}},
+    {lbl:'الجرعة الفعلية بعد معامل التحصين',unit:'جرعة',f:function(v){return v.vaccDose*v.vaccFactor;},int:true,rev:true,note:'الملف بلا مرجع علمي — الأفضل جرعة الشركة المصنعة'}
+  ]
+},
+{ t:'الرعاية',
+  inputs:['age','tempStart','tempDailyDrop','tempReception','tempDropDays','humReception','humDropWeek','tempNow','humNow','stressLimit','bursaG','bodyG'],
+  hero:{lbl:'حرارة العنبر المستهدفة (أرقامك)',unit:'°م',f:function(v){return v.tempStart-v.tempDailyDrop*v.age;}},
+  rows:[
+    {lbl:'حرارة العنبر (طريقة الملف)',unit:'°م',f:function(v){return v.tempDropDays>0?v.tempReception-Math.floor(v.age/v.tempDropDays):0;},rev:true,note:'الملف فيه طريقتين متعارضتين: نزول درجة كل 3 أيام، ودرجتين أسبوعياً'},
+    {lbl:'الرطوبة المستهدفة',unit:'%',f:function(v){return v.humReception-v.humDropWeek*Math.floor(v.age/7);}},
+    {lbl:'مؤشر الإجهاد الحراري',unit:'مجموع',f:function(v){return v.tempNow+v.humNow;},note:'الحد 96 — فوقه إجهاد'},
+    {lbl:'نسبة وزن البورشا',unit:'جم/كجم',f:function(v){return v.bodyG>0?v.bursaG/v.bodyG*1000:0;},rev:true,note:'الصيغة في الملف مقلوبة — الصح وزن البورشا ÷ وزن الجسم × 1000'}
+  ]
+},
+{ t:'النتائج',
+  inputs:['birds','wg','mw','remaining','marketAge','cumFeed','age'],
+  hero:{lbl:'اللحم في العنبر',unit:'كجم',f:liveKg},
+  rows:[
+    {lbl:'معامل التحويل',unit:'كجم علف/كجم لحم',f:function(v){return liveKg(v)>0?v.cumFeed/liveKg(v):0;},note:'العلف التراكمي ومتوسط الوزن لازم من نفس اليوم'},
+    {lbl:'نسبة التوريد',unit:'%',f:function(v){return v.birds>0?v.remaining/v.birds*100:0;},rev:true,note:'الملف ناسي × 100'},
+    {lbl:'معامل الكفاءة الأوروبي',unit:'معامل',f:function(v){var f=v.cumFeed/liveKg(v);return (f>0&&v.marketAge>0)?((v.remaining/v.birds*100)*v.mw*100)/(f*v.marketAge):0;},note:'فوق 400 = أداء جيد'},
+    {lbl:'كفاءة التحويل المتوقعة',unit:'كجم علف/كجم لحم',f:function(v){return v.age*0.016+1;},note:'مرجع تقريبي'},
+    {lbl:'كمية السبلة',unit:'كجم',f:function(v){return liveKg(v)*0.003;},note:'تقديري'}
+  ]
+}
+];
+
+/* ---------- العرض ---------- */
+var state={}, raw={}, updaters=[];
+Object.keys(IN).forEach(function(k){ state[k]=IN[k].d; raw[k]=String(IN[k].d); });
+
+function norm(s){ if(!s) return ''; return String(s)
+  .replace(/[\u0660-\u0669]/g,function(d){return String(d.charCodeAt(0)-0x0660);})
+  .replace(/[\u06F0-\u06F9]/g,function(d){return String(d.charCodeAt(0)-0x06F0);})
+  .replace(/[\u066B\u060C,]/g,'.').replace(/[^\d.]/g,''); }
+function parseNum(s){ var v=parseFloat(norm(s)); return isFinite(v)&&v>0?v:0; }
+function sep(s){ var p=s.split('.'); p[0]=p[0].replace(/\B(?=(\d{3})+(?!\d))/g,','); return p.join('.'); }
+function fmt(x,int){
+  if(!isFinite(x)) return '—';
+  var a=Math.abs(x);
+  if(int) return sep(String(Math.round(x)));
+  var d=a>=100?0:a>=10?1:a>=1?2:3;
+  var s=x.toFixed(d);
+  if(s.indexOf('.')>=0) s=s.replace(/0+$/,'').replace(/\.$/,'');
+  return sep(s);
+}
+function el(tag,cls,txt){ var e=document.createElement(tag); if(cls) e.className=cls; if(txt!==undefined) e.textContent=txt; return e; }
+
+function inputGrid(keys){
+  var g=el('div','inputs');
+  keys.forEach(function(k){
+    var d=IN[k], lab=el('label','fld');
+    lab.appendChild(el('span','',d.l+(d.u?' ('+d.u+')':'')));
+    var inp=document.createElement('input');
+    inp.type='text'; inp.setAttribute('inputmode','decimal'); inp.setAttribute('autocomplete','off'); inp.spellcheck=false;
+    inp.dataset.k=k; inp.value=raw[k];
+    inp.addEventListener('input',function(){ onInput(k,inp); });
+    lab.appendChild(inp);
+    if(d.hint) lab.appendChild(el('small','',d.hint));
+    g.appendChild(lab);
   });
-  load();
-  calc();
-  if("serviceWorker" in navigator){
-    window.addEventListener("load", function(){
-      navigator.serviceWorker.register("sw.js").catch(function(){});
-    });
+  return g;
+}
+function onInput(k,inp){
+  raw[k]=inp.value; state[k]=parseNum(inp.value);
+  var all=document.querySelectorAll('input[data-k="'+k+'"]');
+  for(var i=0;i<all.length;i++){ if(all[i]!==inp) all[i].value=inp.value; }
+  save(); recalc();
+}
+function heroCard(h){
+  var c=el('div','card hero');
+  var lb=el('div','lbl',h.lbl);
+  if(h.rev) lb.appendChild(el('span','rev','مراجعة المهندس'));
+  var val=el('div','val'), n=el('span','n','—'), u=el('span','u',h.unit||'');
+  val.appendChild(n); val.appendChild(u);
+  c.appendChild(lb); c.appendChild(val);
+  if(h.note) c.appendChild(el('div','sub',h.note));
+  updaters.push(function(){ n.textContent=fmt(h.f(state),h.int); });
+  return c;
+}
+function rowsCard(rows){
+  var l=el('div','list');
+  rows.forEach(function(r){
+    if(r.sentence){
+      var d=el('div','res'); d.style.display='block';
+      var s=el('div','sent');
+      d.appendChild(s); l.appendChild(d);
+      updaters.push(function(){ s.innerHTML=r.sentence(state); });
+      return;
+    }
+    var row=el('div','res'), k=el('div','k');
+    k.appendChild(document.createTextNode(r.lbl));
+    if(r.rev) k.appendChild(el('span','rev','مراجعة المهندس'));
+    if(r.note) k.appendChild(el('span','sub',r.note));
+    var vw=el('div','vwrap'), v=el('span','v','—');
+    vw.appendChild(v);
+    if(r.unit) vw.appendChild(el('span','u',r.unit));
+    row.appendChild(k); row.appendChild(vw); l.appendChild(row);
+    updaters.push(function(){ v.textContent=fmt(r.f(state),r.int); });
+  });
+  return l;
+}
+function moreBlock(m){
+  var det=document.createElement('details'); det.className='more';
+  det.appendChild(el('summary','',m.t));
+  var inner=el('div','inner');
+  if(m.inputs&&m.inputs.length) inner.appendChild(inputGrid(m.inputs));
+  inner.appendChild(rowsCard(m.rows));
+  det.appendChild(inner);
+  return det;
+}
+
+var tabsEl=document.getElementById('tabs'), panelsEl=document.getElementById('panels');
+function build(){
+  TABS.forEach(function(t,i){
+    var b=document.createElement('button');
+    b.type='button'; b.className='tab'+(i?'':' on'); b.textContent=t.t;
+    b.addEventListener('click',function(){ select(i); });
+    tabsEl.appendChild(b);
+    var p=el('section','panel'+(i?'':' on'));
+    if(t.inputs&&t.inputs.length) p.appendChild(inputGrid(t.inputs));
+    if(t.hero) p.appendChild(heroCard(t.hero));
+    if(t.rows&&t.rows.length) p.appendChild(rowsCard(t.rows));
+    if(t.caution) p.appendChild(el('div','card caution',t.caution));
+    if(t.more) p.appendChild(moreBlock(t.more));
+    if(t.note) p.appendChild(el('p','note',t.note));
+    panelsEl.appendChild(p);
+  });
+}
+function select(i){
+  var tabs=tabsEl.children, panels=panelsEl.children;
+  for(var j=0;j<tabs.length;j++){
+    tabs[j].classList.toggle('on',j===i);
+    panels[j].classList.toggle('on',j===i);
   }
+  if(tabs[i]&&tabs[i].scrollIntoView) tabs[i].scrollIntoView({block:'nearest',inline:'center'});
+  try{ localStorage.setItem('hasaba-tab',String(i)); }catch(e){}
+}
+function recalc(){ for(var i=0;i<updaters.length;i++) updaters[i](); }
+function save(){
+  try{
+    var o={}; Object.keys(IN).forEach(function(k){ o[k]=raw[k]; });
+    localStorage.setItem('hasaba-dawagen',JSON.stringify(o));
+  }catch(e){}
+}
+function load(){
+  try{
+    var r=localStorage.getItem('hasaba-dawagen');
+    if(r){ var o=JSON.parse(r); Object.keys(IN).forEach(function(k){ if(o[k]!==undefined&&o[k]!==null) raw[k]=String(o[k]); }); }
+  }catch(e){}
+  Object.keys(IN).forEach(function(k){ state[k]=parseNum(raw[k]); });
+}
+load(); build(); recalc();
+try{ var st=parseInt(localStorage.getItem('hasaba-tab')||'0',10); if(st>0&&st<TABS.length) select(st); }catch(e){}
+if('serviceWorker' in navigator){ window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }); }
 })();
 </script>
 </body>
