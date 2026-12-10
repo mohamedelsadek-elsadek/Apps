@@ -374,6 +374,7 @@ function sharedLoad(){
     if(house.length){S.items={};house.forEach(function(x){var m=x.meta||{};if(m.id)S.items[m.id]=m;});}
     fd.doc.filter(function(x){return !x.deleted&&(x.kind==='car-fuel'||x.kind==='car-maint');}).forEach(function(x){
       var m=x.meta||{};
+      if(m.del||m.t==='trip'||!(Number(x.total)>0)||!(x.date||m.d))return;   /* الرحلات والسطور الفاضية مش مصاريف */
       S.items['car:'+x.id]={id:'car:'+x.id,d:x.date||m.d||'',a:Number(x.total)||0,
         c:(x.kind==='car-fuel'?'بنزين ومواصلات':'صيانة العربية'),p:m.p||'العربية',
         n:(m.n||m.title||''),u:Number(x.u)||1,from:'car'};
@@ -848,8 +849,8 @@ function mergeMetaMap(kind,incoming){
 }
 function mergeCloud(c){
   var ci=c.items||{}, before=JSON.stringify(S.meta), changed=false, toPush={};
-  for(var k in ci){var it=ci[k],l=S.items[k]; if(!validItem(k,it)) continue; if(!l||it.u>l.u){S.items[k]=it;changed=true}}
-  for(var k2 in S.items){var li=S.items[k2],cl=ci[k2]; if(!cl||li.u>(cl.u||0)) toPush['items/'+k2]=li}
+  for(var k in ci){var it=ci[k],l=S.items[k]; if(k.indexOf('car:')===0) continue; if(!validItem(k,it)) continue; if(!l||it.u>l.u){S.items[k]=it;changed=true}}
+  for(var k2 in S.items){var li=S.items[k2],cl=ci[k2]; if(li&&li.from==='car') continue; if(!cl||li.u>(cl.u||0)) toPush['items/'+k2]=li}
   var cs=c.safe||{};
   for(var s1 in cs){var sx=cs[s1],sl=S.safe[s1]; if(!validSafe(s1,sx)) continue; if(!sl||sx.u>sl.u){S.safe[s1]=sx;changed=true}}
   for(var s2 in S.safe){var ls=S.safe[s2],cl2=cs[s2]; if(!cl2||ls.u>(cl2.u||0)) toPush['safe/'+s2]=ls}

@@ -292,7 +292,7 @@ function load(){
 function toShared(){
   if(!window.FData)return;
   var doc=[];
-  Object.keys(S.docs).forEach(function(id){var r=S.docs[id];if(!r||!r.id)return;
+  Object.keys(S.docs).forEach(function(id){var r=S.docs[id];if(!r||!r.id||r.del||(r.t!=='fuel'&&r.t!=='maint'))return;   /* الرحلات مش مصاريف */
     var kind=(r.t==='fuel')?'car-fuel':'car-maint';
     var amt=(r.t==='fuel')?Number(r.amt||0):Number(r.cost||0);
     doc.push({id:'car:'+r.id,kind:kind,date:r.date||r.d||'',total:amt,paid:0,meta:r});});
