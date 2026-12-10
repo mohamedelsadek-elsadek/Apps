@@ -230,6 +230,7 @@
 <meta name="twitter:description" content="رصيد حالي، وارد ومنصرف يومي، حساب المطلوب والنقص، أمر شراء لكل مورد.">
 <meta name="twitter:image" content="https://mohamedelsadek-elsadek.github.io/Apps/og/feed-stock.png">
 <title>مخزون ومشتريات العلف</title>
+<script src="shared/data.js"></script>
 <style>
   :root{
     --navy:#1e3a5f; --navy-d:#16294a; --green:#5a9b5e; --green-d:#4a8550;
@@ -694,10 +695,41 @@ function load(){
   if(!DB.movs)DB.movs=[];
   if(!DB.users||!DB.users.length)DB.users=[{id:uid(),name:'المدير',pin:'1234',role:'admin'}];
   if(!DB.fbUrl)DB.fbUrl=DEFAULT_FB_URL;
+  try{fsMergeShared()}catch(e){}
+}
+/* ===== الطبقة المشتركة (shared/data.js) ===== */
+var FS_MIG='feedstock2.migrated.v1', FS_BK='feedstock2.pre-migration';
+function fsToShared(){
+  if(!window.FData)return 0;
+  var it=[],pa=[],dc=[];
+  (DB.items||[]).forEach(function(x){if(!x||!x.name)return;
+    it.push({id:'fs-item:'+(x.id||x.name),kind:'fs-item',name:x.name,unit:x.unit||'',meta:x});});
+  (DB.sups||[]).forEach(function(s){if(!s)return;
+    pa.push({id:'fs-sup:'+norm(s).replace(/\s+/g,'-'),kind:'supplier',name:s});});
+  (DB.movs||[]).forEach(function(m){if(!m)return;
+    dc.push({id:'fs-move:'+(m.id||''),kind:'fs-move',date:m.date||'',partyId:null,total:n2(m.qty)||0,paid:0,meta:m});});
+  try{FData.replaceKind('item',['fs-item'],it);FData.replaceKind('party',['supplier'],pa);FData.replaceKind('doc',['fs-move'],dc);
+    return it.length+pa.length+dc.length;}catch(e){return 0;}
+}
+function fsMergeShared(){
+  var added=0;
+  if(window.FData){
+    try{
+      FData.dump().item.forEach(function(x){if(x.deleted||x.kind!=='fs-item')return;var m=x.meta||{};if(!m.id&&!m.name)return;
+        var id=m.id||m.name;var hit=(DB.items||[]).filter(function(y){return y&&(y.id===id||norm(y.name)===norm(m.name))})[0];
+        if(!hit){DB.items.push(m);added++;}});
+      FData.dump().party.forEach(function(x){if(x.deleted||x.kind!=='supplier')return;if(x.name&&(DB.sups||[]).indexOf(x.name)<0){DB.sups.push(x.name);added++;}});
+      FData.dump().doc.forEach(function(x){if(x.deleted||x.kind!=='fs-move')return;var m=x.meta||{};if(!m.id)return;
+        if(!(DB.movs||[]).filter(function(y){return y&&y.id===m.id}).length){DB.movs.push(m);added++;}});
+    }catch(e){}
+  }
+  if(!SS.get(FS_MIG)){try{var n0=fsToShared();SS.set(FS_MIG,JSON.stringify({at:Date.now(),n:n0}))}catch(e){}}
+  return added;
 }
 function save(push){
   DB.__ts=Date.now();
   SS.set('feedstock2',JSON.stringify(DB));
+  try{fsToShared()}catch(e){}
   if(push!==false) window.__ssFresh=false;
   try{ if(push!==false) localStorage.setItem('fst_dirty','1'); }catch(e){}
   autoBackup();

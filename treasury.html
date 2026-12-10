@@ -147,7 +147,34 @@ function defaultState(){
   }));
   return {companies,vaultAdjust:[],created:today()};
 }
-function load(){try{const r=localStorage.getItem(KEY);state=r?JSON.parse(r):defaultState();if(!r)save();}catch(e){state=defaultState();}sharedLoad();}
+function load(){try{const r=localStorage.getItem(KEY);state=r?JSON.parse(r):defaultState();if(!r)save();}catch(e){state=defaultState();}sharedLoad();try{mergePartnerNames();}catch(e){}}
+/* ===== دمج أسماء الشركاء المتكررة (موافقة محمد 2026-12-10) =====
+   توحيد الاسم بس: مفيش مبلغ بيتغير ومفيش شركة بتتشال. نسخة احتياطية قبل أي تعديل. */
+var PARTNER_MERGE_FLAG='2026-12-10';
+var PARTNER_MERGE_BK='kz.pre-merge-2026-12-10';
+var PARTNER_PAIRS={'Soteh':'soteh','Ahmed':'ahmed'};
+function mergePartnerNames(){
+  if(!state||!state.companies)return;
+  if(state._mergePartners===PARTNER_MERGE_FLAG)return;
+  try{if(!localStorage.getItem(PARTNER_MERGE_BK))localStorage.setItem(PARTNER_MERGE_BK,JSON.stringify(state));}catch(e){}
+  var renamed=0;
+  state.companies.forEach(function(c){
+    var seen={};
+    (c.partners||[]).forEach(function(p){
+      var canon=PARTNER_PAIRS[p.name];
+      if(canon&&p.name!==canon){p.name=canon;renamed++;}
+      var k=String(p.name||'').toLowerCase();
+      if(seen[k]!=null){(c.partners[seen[k]]).share=(Number((c.partners[seen[k]]).share)||0)+(Number(p.share)||0);p._drop=1;renamed++;}
+      else seen[k]= (c.partners||[]).indexOf(p);
+    });
+    if(c.partners&&c.partners.some(function(p){return p._drop})){
+      c.partners=c.partners.filter(function(p){return !p._drop});
+    }
+  });
+  state._mergePartners=PARTNER_MERGE_FLAG;
+  try{save();}catch(e){}
+  try{console.log('partner merge done, renamed='+renamed);}catch(e){}
+}
 /* ===== الطبقة المشتركة: الشركات كأطراف، والحركات كمستندات ===== */
 const MIG_KEY='khazna.migrated.v1', BK_KEY='khazna_v2.pre-migration';
 function sharedLoad(){

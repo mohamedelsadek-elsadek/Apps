@@ -21,6 +21,7 @@
 <meta name="twitter:description" content="محرك تكلفة علاج طن اللحم: مقارنة أدوية، ٣٨ مرض، تحصينات، وحاسبة جرعات.">
 <meta name="twitter:image" content="https://mohamedelsadek-elsadek.github.io/Apps/og/vetcompare.png">
 <title>مقارنة الأدوية البيطرية — محرك التكلفة</title>
+<script src="shared/data.js"></script>
 <style>
 :root{
   --bg:#0f1419;--bg2:#161d26;--surface:#1b232e;--line:#2a3542;--txt:#eef3f8;--muted:#9fb0c0;--muted2:#6b7a8a;
@@ -684,7 +685,44 @@ function toast(m){var t=$("#toast");t.textContent=m;t.classList.add("show");clea
 
 /* ============ تخزين ============ */
 function persist(){try{localStorage.setItem(LS_KEY,JSON.stringify(snapshot()))}catch(e){}}
-function load(){try{var d=JSON.parse(localStorage.getItem(LS_KEY));if(d&&d.products)S.products=d.products;if(d&&d.actives)S.actives=d.actives;if(d&&d.protocols)S.protocols=d.protocols;if(d&&d.treatments)S.treatments=d.treatments;if(d&&d.vaxProducts)S.vaxProducts=d.vaxProducts;if(d&&d.disinfectants)S.disinfectants=d.disinfectants;if(d&&d.enzymes)S.enzymes=d.enzymes;if(d&&d.lists)S.lists=d.lists}catch(e){}
+/* ===== الطبقة المشتركة (shared/data.js) ===== */
+var VC_MIG="vetcompare.data.v1.migrated.v1", VC_BK="vetcompare.data.v1.pre-migration";
+function vcToShared(){
+  if(!window.FData)return 0;
+  var it=[],pa=[],seen={};
+  (S.products||[]).forEach(function(p){
+    if(!p||p.deleted||!p.name)return;
+    it.push({id:"vc-product:"+(p.id||norm(p.name)),kind:"vc-product",name:p.name,unit:p.unit||"",meta:p});
+    var sup=String(p.supplier||"").trim();
+    if(sup&&!seen[norm(sup)]){seen[norm(sup)]=1;pa.push({id:"vc-sup:"+norm(sup).replace(/\s+/g,"-"),kind:"supplier",name:sup});}
+  });
+  try{FData.replaceKind("item",["vc-product"],it);FData.replaceKind("party",["supplier"],pa);return it.length+pa.length;}catch(e){return 0;}
+}
+function vcMergeShared(){
+  var added=0;
+  if(window.FData){
+    try{
+      FData.dump().item.forEach(function(x){
+        if(x.deleted||x.kind!=="vc-product")return;
+        var m=x.meta||{};
+        if(!m.name)return;
+        if(!(S.products||[]).some(function(p){return p&&norm(p.name)===norm(m.name)})){S.products.push(m);added++;}
+      });
+      FData.dump().party.forEach(function(x){
+        if(x.deleted||x.kind!=="supplier"||!x.name)return;
+        if(!(S.products||[]).some(function(p){return p&&norm(p.supplier||"")===norm(x.name)})){added++;}
+      });
+    }catch(e){}
+  }
+  if(!localStorage.getItem(VC_MIG)){
+    try{var n0=vcToShared();localStorage.setItem(VC_MIG,JSON.stringify({at:Date.now(),n:n0}))}catch(e){}
+  }
+  return added;
+}
+function load(){
+  try{var raw=localStorage.getItem(LS_KEY);if(raw&&!localStorage.getItem(VC_BK))localStorage.setItem(VC_BK,raw)}catch(e){}
+  try{var d=JSON.parse(localStorage.getItem(LS_KEY));if(d&&d.products)S.products=d.products;if(d&&d.actives)S.actives=d.actives;if(d&&d.protocols)S.protocols=d.protocols;if(d&&d.treatments)S.treatments=d.treatments;if(d&&d.vaxProducts)S.vaxProducts=d.vaxProducts;if(d&&d.disinfectants)S.disinfectants=d.disinfectants;if(d&&d.enzymes)S.enzymes=d.enzymes;if(d&&d.lists)S.lists=d.lists}catch(e){}
+  try{vcMergeShared()}catch(e){}
 }
 function save(push){persist();if(push&&fbRef&&!fbApplying){try{fbRef.set(snapshot())}catch(e){}}}
 function alive(){return S.products.filter(function(p){return !p.deleted})}

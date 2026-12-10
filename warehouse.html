@@ -7,6 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="مخزن سطيح">
 <title>مخزن سطيح</title>
+<script src="shared/data.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -202,8 +203,37 @@ function catPill(k){var c=catOf(k);return '<span class="pill '+c[0]+'">'+c[1]+' 
 /* ===== البيانات: كل سجل وثيقة مستقلة بختم وقت + حذف ناعم ===== */
 var S={docs:{}};
 function seed(){var d=[];UNITS_SEED.forEach(function(n,i){d.push({id:'un'+(i+1),t:'unit',name:n,ord:i+1,u:1,c:1})});return d}
-function load(){S.docs={};try{var o=JSON.parse(lsGet(LS_KEY)||'null');if(o&&o.docs)S.docs=o.docs}catch(e){}seed().forEach(function(d){if(!S.docs[d.id])S.docs[d.id]=d})}
-function persist(){if(!lsSet(LS_KEY,JSON.stringify({docs:S.docs,ver:APP_VER})))toast('مساحة المتصفح ممتلئة — نزّل نسخة احتياطية',1)}
+/* ===== الطبقة المشتركة ===== */
+var WH_MIG='warehouse.state.v1.migrated.v1', WH_BK='warehouse.state.v1.pre-migration';
+function whToShared(){
+  if(!window.FData)return 0;
+  var doc=[];
+  for(var k in S.docs){var d=S.docs[k];if(!d||!d.id)continue;
+    var m={};for(var q in d){if(Object.prototype.hasOwnProperty.call(d,q))m[q]=d[q];}
+    doc.push({id:'wh:'+d.id,kind:'wh',date:d.date||'',partyId:null,total:Number(d.qty)||0,paid:0,meta:m});}
+  try{FData.replaceKind('doc',['wh'],doc);return doc.length;}catch(e){return 0;}
+}
+function whMergeShared(){
+  var added=0;
+  if(window.FData){
+    try{FData.dump().doc.forEach(function(x){
+      if(x.deleted||x.kind!=='wh')return;
+      var m=x.meta||{};
+      if(!m.id)return;
+      if(!S.docs[m.id]){S.docs[m.id]=m;added++;}
+    });}catch(e){}
+  }
+  if(!lsGet(WH_MIG)){try{var n0=whToShared();lsSet(WH_MIG,JSON.stringify({at:now(),n:n0}))}catch(e){}}
+  return added;
+}
+function load(){
+  S.docs={};
+  try{var raw=lsGet(LS_KEY);if(raw&&!lsGet(WH_BK))lsSet(WH_BK,raw)}catch(e){}
+  try{var o=JSON.parse(lsGet(LS_KEY)||'null');if(o&&o.docs)S.docs=o.docs}catch(e){}
+  seed().forEach(function(d){if(!S.docs[d.id])S.docs[d.id]=d});
+  try{whMergeShared()}catch(e){}
+}
+function persist(){if(!lsSet(LS_KEY,JSON.stringify({docs:S.docs,ver:APP_VER})))toast('مساحة المتصفح ممتلئة — نزّل نسخة احتياطية',1);try{whToShared()}catch(e){}}
 function clean(o){return JSON.parse(JSON.stringify(o))}
 function put(d){var t=now();d.u=t;if(!d.c)d.c=t;S.docs[d.id]=clean(d);persist();pushDocs([d.id])}
 function removeDoc(id){var d=Object.assign({},S.docs[id]);d.del=1;put(d)}

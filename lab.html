@@ -6,6 +6,7 @@
 <meta name="description" content="Poultry Lab Submission and Results System - manage sample submissions, PCR and serology results, GMT/CV analysis and reports across partner laboratories.">
 <meta name="color-scheme" content="light dark">
 <title>Poultry Lab System v2.12</title>
+<script src="shared/data.js"></script>
 <style>
 /* ============================================================
    THEME TOKENS  (light default + dark override)
@@ -379,6 +380,19 @@ td{background-color:#fffdf8}
 tbody tr:nth-child(even) td{background-color:#fbf7ee}
 input,select,textarea{background-color:#fffdf8;color:#1b2a44}
 .page-h h2{color:#10294d}
+</style>
+<style>
+/* ==== إصلاح عرض الموبايل 390px (2026-12-10) ==== */
+html,body{max-width:100%;overflow-x:clip}
+@media(max-width:560px){
+  .topbar{gap:8px;padding:10px 12px}
+  .search-btn{flex:0 0 auto;width:38px;min-width:0;justify-content:center;padding:8px;overflow:hidden}
+  .search-btn span{display:none}
+  .tb-right{gap:8px}
+  .savepill span:not(.dot){display:none}
+  .ver-chip{padding:3px 8px}
+  .content{padding:18px 14px 70px}
+}
 </style>
 </head>
 <body>
@@ -979,6 +993,36 @@ const STATUSES=["New","Shipped","Processing","ResultReady","Complete"];
    ============================================================================ */
 const Store=(()=>{
   const K="poultry_lab_system_v1", CK="poultry_lab_config_v1", AK="poultry_lab_audit_v1", TK="poultry_lab_tomb_v1", FK="poultry_flock_records_v1";
+  /* ===== الطبقة المشتركة (shared/data.js) — إضافة آمنة، البرنامج بيفضل شغال على مخزنه هو ===== */
+  const MIG_KEY="poultry_lab_system_v1.migrated.v1", BK_KEY="poultry_lab_system_v1.pre-migration";
+  function labToShared(list){
+    if(!window.FData||!Array.isArray(list))return 0;
+    var doc=[];
+    list.forEach(function(r){
+      if(!r||!r.id)return;
+      var m={};for(var k in r){if(Object.prototype.hasOwnProperty.call(r,k))m[k]=r[k];}
+      m.id=r.id;
+      doc.push({id:"lab:"+r.id,kind:"lab",date:r.date||r.submittedAt||r.createdAt||"",partyId:null,total:0,paid:0,meta:m});
+    });
+    try{FData.replaceKind("doc",["lab"],doc);return doc.length;}catch(e){return 0;}
+  }
+  function labMergeShared(local){
+    var out=[], seen={};
+    if(window.FData){
+      try{FData.dump().doc.forEach(function(x){
+        if(x.deleted||x.kind!=="lab")return;
+        var m=x.meta||{};
+        if(!m.id)return;
+        if(!seen[m.id]){seen[m.id]=1;out.push(m);}
+      });}catch(e){}
+    }
+    var added=0;
+    (local||[]).forEach(function(r){if(r&&r.id&&!seen[r.id]){seen[r.id]=1;out.push(r);added++;}});
+    if(window.FData&&added&&!localStorage.getItem(MIG_KEY)){
+      try{labToShared(out);localStorage.setItem(MIG_KEY,JSON.stringify({at:Date.now(),n:added}));}catch(e){}
+    }
+    return out;
+  }
   const DEFAULT_CONFIG={
     companies:["Akhaween","Aryash","Fakieh","Astra","Almarai"],
     farms:["Akhaween Farm","Aryash Farm","Fakieh Farm","AstraPOL Farm"],
@@ -990,12 +1034,18 @@ const Store=(()=>{
     extraTests:{},customLabs:{}
   };
   let DB=[], CONFIG={}, AUDIT=[], TOMB={}, FLOCK=[];
-  function loadDB(){try{return JSON.parse(localStorage.getItem(K)||"[]");}catch(e){return[];}}
+  function loadDB(){
+    var arr=[];try{arr=JSON.parse(localStorage.getItem(K)||"[]");}catch(e){arr=[];}
+    if(!Array.isArray(arr))arr=[];
+    /* نسخة احتياطية من المفتاح القديم قبل أي كتابة — مرة واحدة */
+    try{var raw=localStorage.getItem(K);if(raw&&!localStorage.getItem(BK_KEY))localStorage.setItem(BK_KEY,raw);}catch(e){}
+    try{return labMergeShared(arr);}catch(e){return arr;}
+  }
   function loadCfg(){try{return Object.assign({},DEFAULT_CONFIG,JSON.parse(localStorage.getItem(CK)||"{}"));}catch(e){return JSON.parse(JSON.stringify(DEFAULT_CONFIG));}}
   function loadAudit(){try{return JSON.parse(localStorage.getItem(AK)||"[]");}catch(e){return[];}}
   function loadTomb(){try{return JSON.parse(localStorage.getItem(TK)||"{}");}catch(e){return{};}}
   function loadFlock(){try{return JSON.parse(localStorage.getItem(FK)||"[]");}catch(e){return[];}}
-  function persist(){try{localStorage.setItem(K,JSON.stringify(DB));localStorage.setItem(CK,JSON.stringify(CONFIG));localStorage.setItem(AK,JSON.stringify(AUDIT.slice(0,60)));localStorage.setItem(TK,JSON.stringify(TOMB));localStorage.setItem(FK,JSON.stringify(FLOCK));signalSaved();if(typeof Sync!=="undefined")Sync.schedulePush();}catch(e){Toast.show("Storage full - export a backup and clear old records.","err");}}
+  function persist(){try{localStorage.setItem(K,JSON.stringify(DB));localStorage.setItem(CK,JSON.stringify(CONFIG));localStorage.setItem(AK,JSON.stringify(AUDIT.slice(0,60)));localStorage.setItem(TK,JSON.stringify(TOMB));localStorage.setItem(FK,JSON.stringify(FLOCK));try{labToShared(DB);}catch(e){}signalSaved();if(typeof Sync!=="undefined")Sync.schedulePush();}catch(e){Toast.show("Storage full - export a backup and clear old records.","err");}}
   let pillTimer;
   function signalSaved(){const p=el("savePill");if(!p)return;p.classList.add("show");clearTimeout(pillTimer);pillTimer=setTimeout(()=>p.classList.remove("show"),1400);}
   function log(action,detail){AUDIT.unshift({ts:new Date().toISOString(),action,detail});}
