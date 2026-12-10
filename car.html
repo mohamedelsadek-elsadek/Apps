@@ -139,7 +139,7 @@ select.xl.s-done{background-color:#eceef1!important;color:var(--gray)}
 .stat small{display:block;color:var(--mut);font-size:12px;font-weight:700}.stat b{font-size:18px;color:var(--navy);font-variant-numeric:tabular-nums}
 .del{color:var(--bad)}
 </style>
-<script src="auth-gate.js"></script>
+<script src="shared/data.js"></script>
 </head>
 <body>
 <header>
@@ -241,7 +241,7 @@ var APP_VER='1.1';
 var DEFAULT_FB={apiKey:"AIzaSyAp3pbA-jRE1IhgZiBGsC18s8XOC9lWATs",authDomain:"my-app-sync-11ad9.firebaseapp.com",
   databaseURL:"https://my-app-sync-11ad9-default-rtdb.europe-west1.firebasedatabase.app",projectId:"my-app-sync-11ad9",
   storageBucket:"my-app-sync-11ad9.firebasestorage.app",messagingSenderId:"177039534756",appId:"1:177039534756:web:367ecccc684c2cdfdd1431"};
-var FB_PATH='car_log', LS_KEY='car.state.v1', LS_ON='car.sync.on', LS_DEV='car.sync.dev';
+var FB_PATH='car_log', LS_KEY='car.state.v1', LS_ON='car.sync.on', LS_DEV='car.sync.dev', MIG_KEY='car.migrated.v1', BK_KEY='car.state.v1.pre-migration';
 var MAINT_T=['تغيير زيت','فلتر زيت','فلتر هواء','فلتر بنزين','فلتر تكييف','تيل فرامل','كاوتش','ترصيص وزوايا','بطارية','بوجيهات','مية رديتر','غسيل','سيرفيس كامل','كهربا','تكييف'];
 var S={docs:{}}, CS=null, fbDb=null, fbRoot=null, fbListening=false, fbReady=false;
 var per='mtd', rep='d', editFuel=null, editMaint=null;
@@ -270,8 +270,35 @@ function mname(k){var p=k.split('-');return MONTHS[+p[1]-1]+' '+p[0]}
 function toast(t,bad){var x=$('toast');x.textContent=t;x.style.background=bad?'var(--bad)':'var(--ok)';x.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(function(){x.classList.remove('show')},2200)}
 
 /* ===== التخزين والمزامنة (سجل بسجل، الأحدث u يكسب) ===== */
-function load(){try{var o=JSON.parse(lsGet(LS_KEY)||'{}');S.docs=o.docs||{};CS=o.state||null}catch(e){S.docs={}}}
-function persist(){lsSet(LS_KEY,JSON.stringify({docs:S.docs,state:CS}))}
+function load(){
+  /* ١) نسخة احتياطية من المفتاح القديم قبل أي كتابة — بنفس المحتوى بالحرف، مرة واحدة */
+  try{var raw=lsGet(LS_KEY);if(raw&&!lsGet(BK_KEY))lsSet(BK_KEY,raw)}catch(e){}
+  /* ٢) المخزن المشترك */
+  var shared={};
+  if(window.FData){try{FData.dump().doc.filter(function(x){return !x.deleted&&(x.kind==='car-fuel'||x.kind==='car-maint');})
+    .forEach(function(x){var m=x.meta||{};m.id=String(x.id).replace(/^car:/,'');shared[m.id]=m;});}catch(e){warn(e)}}
+  /* ٣) المفتاح القديم */
+  var local={},st=null;
+  try{var o=JSON.parse(lsGet(LS_KEY)||'{}');local=o.docs||{};st=o.state||null}catch(e){local={}}
+  S.docs=shared;
+  var added=0;
+  Object.keys(local).forEach(function(k){var r=local[k];if(!r||!r.id)return;if(!S.docs[r.id]){S.docs[r.id]=r;added++}});
+  if(st)CS=st;
+  /* ٤) ترحيل مرة واحدة بس: بنضيف الناقص للمشترك، معرّفات ثابتة (car:<id>) فالتكرار مستحيل */
+  if(window.FData&&added&&!lsGet(MIG_KEY)){
+    try{toShared();lsSet(MIG_KEY,JSON.stringify({at:now(),n:added}))}catch(e){warn(e)}
+  }
+}
+function toShared(){
+  if(!window.FData)return;
+  var doc=[];
+  Object.keys(S.docs).forEach(function(id){var r=S.docs[id];if(!r||!r.id)return;
+    var kind=(r.t==='fuel')?'car-fuel':'car-maint';
+    var amt=(r.t==='fuel')?Number(r.amt||0):Number(r.cost||0);
+    doc.push({id:'car:'+r.id,kind:kind,date:r.date||r.d||'',total:amt,paid:0,meta:r});});
+  FData.replaceKind('doc',['car-fuel','car-maint'],doc);
+}
+function persist(){lsSet(LS_KEY,JSON.stringify({docs:S.docs,state:CS}));toShared()}
 function valid(k,x){return x&&typeof x==='object'&&x.id===k&&typeof x.t==='string'&&+x.u>0}
 function syncUI(s,t){$('syncDot').className='dot '+(s||'');$('syncTxt').textContent=t||''}
 function loadScript(src){return new Promise(function(res,rej){var s=document.createElement('script');s.src=src;s.onload=res;s.onerror=function(){rej(new Error(src))};document.head.appendChild(s)})}

@@ -291,6 +291,7 @@ input,select,textarea{background-color:#fffdf8;color:#1b2a44}
 
 <div id="sheet" class="hide"><div class="sh" id="shBox"></div></div><div id="ac" class="hide"></div><div id="modal" class="hide"><div class="box"><h4 id="mTitle"></h4><div class="hint" id="mSub"></div><div class="acts" id="mActs"></div></div></div><datalist id="dlCust"></datalist><datalist id="dlTown"></datalist><datalist id="dlFarm"></datalist>
 
+<script src="shared/data.js"></script>
 <script>
 'use strict';
 const VERSION='2.1';
@@ -318,7 +319,43 @@ function seedLists(db,sales,buys){const L=db.lists;
   buys.forEach(r=>{const f=String(r.farm||'').trim();if(f&&!L.farm.includes(f))L.farm.push(f);});}
 function load(){try{return normalize(JSON.parse(localStorage.getItem(KEY)||'null'));}catch(e){return blankDB();}}
 let DB=load();
-function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){alert('تعذر الحفظ على الجهاز');}}
+function saveLocal(){sharedSave();try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){alert('تعذر الحفظ على الجهاز');}}
+/* ===== الطبقة المشتركة: العملاء أطراف، والمبيعات والمشتريات مستندات ===== */
+var MIG_KEY='eggs.migrated.v1', BK_KEY='eggs_db_v1.pre-migration';
+function sharedLoad(){
+  if(!window.FData)return;
+  try{
+    var raw=localStorage.getItem(KEY); if(raw&&!localStorage.getItem(BK_KEY)) localStorage.setItem(BK_KEY,raw);
+    FData.dump().doc.forEach(function(x){
+      if(x.deleted||(x.kind!=='eggs-sale'&&x.kind!=='eggs-buy'))return;
+      var m=x.meta||{};
+      if(!m.id)return;
+      var arr=(x.kind==='eggs-sale')?DB.sales:DB.buys;
+      if(!Array.isArray(arr))return;
+      if(!arr.some(function(r){return r.id===m.id})) arr.push(m);
+    });
+    FData.dump().party.forEach(function(x){
+      if(x.deleted||x.kind!=='eggs-cust')return;
+      var m=x.meta||{}; if(!m.n)return;
+      DB.lists=DB.lists||{cust:[],town:[],farm:[]};
+      DB.lists.cust=DB.lists.cust||[];
+      if(!DB.lists.cust.some(function(c){return c.n===m.n})) DB.lists.cust.push({n:m.n,town:m.town||''});
+    });
+    if(!localStorage.getItem(MIG_KEY)){ sharedSave(); localStorage.setItem(MIG_KEY,JSON.stringify({at:Date.now()})); }
+  }catch(e){}
+}
+function sharedSave(){
+  if(!window.FData)return;
+  try{
+    var docs=[],parts=[];
+    (DB.sales||[]).forEach(function(r){docs.push({id:'eggs:s:'+r.id,kind:'eggs-sale',date:r.date||'',total:Number(r.r)||0,paid:Number(r.rp)||0,meta:r})});
+    (DB.buys||[]).forEach(function(r){docs.push({id:'eggs:b:'+r.id,kind:'eggs-buy',date:r.date||'',total:Number(r.r)||0,paid:Number(r.rp)||0,meta:r})});
+    ((DB.lists&&DB.lists.cust)||[]).forEach(function(c,i){parts.push({id:'eggs:c:'+(c.n||i),kind:'eggs-cust',name:c.n||'',meta:c})});
+    FData.replaceKind('doc',['eggs-sale','eggs-buy'],docs);
+    FData.replaceKind('party',['eggs-cust'],parts);
+  }catch(e){}
+}
+sharedLoad();
 function persist(){DB.updatedAt=Date.now();saveLocal();buildLists();schedPush();}
 const unit=()=>DB.settings.unit||'كرتونة';
 

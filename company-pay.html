@@ -229,6 +229,7 @@ tr.cur td{background:#f1f8f4!important}
 </nav>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="shared/data.js"></script>
 <script>
 "use strict";
 /* ================= ثوابت ================= */
@@ -324,9 +325,34 @@ function load(){
   homeDefaults();
   if(!cats().length) mergeMetaMap('c', defaultMeta().c);
   if(!pers().length) mergeMetaMap('pp', defaultMeta().pp);
+  sharedLoad();
+}
+/* ===== الطبقة المشتركة: مدفوعات الشركات بتتخزن في المخزن الموحد =====
+   نسخة احتياطية من المفتاح القديم، ترحيل مرة واحدة بمعرّف ثابت، ولو فشل أي حاجة البرنامج بيكمل على القديم. */
+var MIG_KEY='cpay.migrated.v1', BK_KEY='cpay.state.v1.pre-migration';
+function sharedLoad(){
+  if(!window.FData)return;
+  try{
+    var raw=lsGet(LS_KEY); if(raw&&!lsGet(BK_KEY)) lsSet(BK_KEY,raw);
+    FData.dump().doc.forEach(function(x){
+      if(x.deleted||x.kind!=='cpay-pay')return;
+      var m=x.meta||{}; if(m.id&&!S.items[m.id])S.items[m.id]=m;
+    });
+    if(!lsGet(MIG_KEY)){ sharedSave(); lsSet(MIG_KEY,JSON.stringify({at:now(),n:Object.keys(S.items||{}).length})); }
+  }catch(e){warn(e)}
+}
+function sharedSave(){
+  if(!window.FData)return;
+  try{
+    var doc=[];
+    Object.keys(S.items||{}).forEach(function(k){var it=S.items[k];if(!it)return;
+      doc.push({id:'cpay:'+k,kind:'cpay-pay',date:it.d||'',total:Number(it.a)||0,paid:0,meta:it});});
+    FData.replaceKind('doc',['cpay-pay'],doc);
+  }catch(e){warn(e)}
 }
 var warnedQuota=false;
 function persist(){
+  sharedSave();
   if(!lsSet(LS_KEY, JSON.stringify(S))){
     if(!warnedQuota){warnedQuota=true; toast('⚠️ مساحة الجهاز مليانة — صدّر نسخة من الإعدادات',true);}
     return false;

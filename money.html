@@ -133,6 +133,7 @@ body{font-family:Cairo,-apple-system,"SF Arabic","Segoe UI",Tahoma,sans-serif}
 <!-- شخص/شركة -->
 <div class="overlay" id="pOv"><div class="sheet" id="pSheet"></div></div>
 
+<script src="shared/data.js"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -171,7 +172,34 @@ function lsSet(k,v){try{localStorage.setItem(k,v);return true}catch(e){return fa
 /* ---------- البيانات ---------- */
 let DOCS={};
 try{DOCS=JSON.parse(lsGet(LS_DOCS)||'{}')||{}}catch(e){DOCS={}}
-function persist(){lsSet(LS_DOCS,JSON.stringify(DOCS))}
+/* ===== الطبقة المشتركة: الأشخاص أطراف، والحركات مستندات ===== */
+const MIG_KEY='debt.migrated.v1', BK_KEY='debtbook_v2_docs.pre-migration';
+function sharedLoad(){
+  if(!window.FData)return;
+  try{
+    const raw=lsGet(LS_DOCS); if(raw&&!lsGet(BK_KEY)) lsSet(BK_KEY,raw);
+    FData.dump().party.forEach(x=>{ if(x.deleted||x.kind!=='debt-party')return;
+      const m=x.meta||{}; if(m.id&&!DOCS[m.id]) DOCS[m.id]=Object.assign({},m,{t:'party'}); });
+    FData.dump().doc.forEach(x=>{ if(x.deleted||x.kind!=='debt-mv')return;
+      const m=x.meta||{}; if(m.id&&!DOCS[m.id]) DOCS[m.id]=Object.assign({},m,{t:'mv'}); });
+    if(!lsGet(MIG_KEY)){ sharedSave(); lsSet(MIG_KEY,JSON.stringify({at:now(),n:Object.keys(DOCS).length})); }
+  }catch(e){}
+}
+function sharedSave(){
+  if(!window.FData)return;
+  try{
+    const ps=[],ds=[];
+    Object.values(DOCS).forEach(d=>{ if(!d||!d.id)return;
+      if(d.t==='party') ps.push({id:'debt:'+d.id,kind:'debt-party',name:d.name||'',meta:d});
+      else if(d.t==='mv') ds.push({id:'debt:'+d.id,kind:'debt-mv',date:d.date||'',total:Number(d.amount)||0,
+        paid:((d.kind==='recv'||d.kind==='pay')?(Number(d.amount)||0):0),meta:d});
+    });
+    FData.replaceKind('party',['debt-party'],ps);
+    FData.replaceKind('doc',['debt-mv'],ds);
+  }catch(e){}
+}
+function persist(){lsSet(LS_DOCS,JSON.stringify(DOCS));sharedSave()}
+sharedLoad();
 function put(d){d.u=now();DOCS[d.id]=JSON.parse(JSON.stringify(d));persist();cloudPut(d)}
 function del(id){const d=DOCS[id];if(!d)return;put(Object.assign({},d,{del:1}))}
 const parties=()=>Object.values(DOCS).filter(d=>d.t==='party'&&!d.del);

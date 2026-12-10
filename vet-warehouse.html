@@ -1360,6 +1360,61 @@ function dataHealthCheck(){
   return issues;
 }
 
+/* ===== دمج أطراف متطابقة (موافقة محمد 2026-12-10) =====
+   بيوحّد الاسم بس. مفيش حركة بتتشال ولا قيمة بتتغير. نسخة احتياطية كاملة قبل أي تعديل. */
+var MERGE_BK_KEY='vetpharm_erp_v1.pre-merge-2026-12-10';
+var MERGE_FLAG='2026-12-10';
+var MERGE_PAIRS=[['الدقهلية','الدقهليه'],['المصرية','المصريه'],['الشركة الدولية','الشركة الدوليه'],['العهدة','العهده']];
+function mNorm(s){
+  if(s==null)return '';
+  s=String(s);
+  try{s=s.normalize('NFKC')}catch(e){}
+  return s.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,'')
+          .replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه')
+          .replace(/\s+/g,' ').trim().toLowerCase();
+}
+function mergePartyNames(){
+  if(!DB||DB._mergeParties===MERGE_FLAG)return {done:false};
+  var before={parties:(DB.suppliers||[]).length+(DB.customers||[]).length};
+  try{ if(!localStorage.getItem(MERGE_BK_KEY)) localStorage.setItem(MERGE_BK_KEY, JSON.stringify(DB)); }catch(e){}
+  var report=[];
+  var LISTFIELDS=['supplier','party','cust','customer','farm','vendor','payee'];
+  function repoint(oldName,newName){
+    if(!oldName||!newName||oldName===newName)return;
+    ['products','vaccines','purchases','sales','payments','treasury','returns','storeDocs','farmInvoices','farmTransfers','stockAdjust'].forEach(function(t){
+      (DB[t]||[]).forEach(function(r){
+        if(!r||typeof r!=='object')return;
+        Object.keys(r).forEach(function(k){
+          if(LISTFIELDS.indexOf(k)>=0 && r[k]===oldName) r[k]=newName;
+        });
+      });
+    });
+  }
+  MERGE_PAIRS.forEach(function(pair){
+    var srcName=pair[0], dstName=pair[1], k=mNorm(srcName);
+    ['suppliers','customers'].forEach(function(tbl){
+      var list=DB[tbl]||[];
+      var hits=list.filter(function(x){return x&&mNorm(x.name)===k});
+      if(!hits.length)return;
+      var keeper=hits.filter(function(x){return x.name===dstName})[0]||hits[0];
+      var movedBal=0, removed=0;
+      hits.forEach(function(x){
+        if(x===keeper)return;
+        movedBal+=Number(x.balance)||0;
+        removed++;
+        list.splice(list.indexOf(x),1);
+      });
+      if(keeper.name!==dstName){ repoint(keeper.name,dstName); keeper.name=dstName; }
+      hits.forEach(function(x){ if(x!==keeper) repoint(x.name,dstName); });
+      keeper.balance=(Number(keeper.balance)||0)+movedBal;
+      report.push(tbl+': '+srcName+' -> '+dstName+' (اتشال '+removed+' سجل مكرر)');
+    });
+  });
+  DB._mergeParties=MERGE_FLAG;
+  var after={parties:(DB.suppliers||[]).length+(DB.customers||[]).length};
+  try{ saveDB(); }catch(e){}
+  return {done:true,before:before,after:after,report:report};
+}
 function boot(){
   try{
   // ابدأ بإخفاء الاثنين لتفادي أي وميض قبل تحديد الحالة
@@ -1367,6 +1422,7 @@ function boot(){
   if(ls)ls.style.display='none';
   if(ap)ap.style.display='none';
   try{ loadDB(); }catch(e){ console.error('loadDB:',e); DB={}; ensureTables(); }
+  try{ mergePartyNames(); }catch(e){ console.error('mergeParties:',e); }
   SS_READY.then(()=>{ try{ autoDailyBackup(); if(currentPage==='backups')renderPage('backups'); }catch(e){ console.error('autoBackup:',e); } });
   $('#curDate').textContent=new Date().toLocaleDateString('ar-EG');
   if($('#verChip'))$('#verChip').textContent=APP_VERSION;

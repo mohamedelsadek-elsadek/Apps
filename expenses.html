@@ -113,7 +113,7 @@ td{background-color:#fffdf8}
 tr.grp td{background:#efe7d6!important;color:#10294d!important}
 tr.cur td{background:#f1f8f4!important}
 </style>
-<script src="auth-gate.js"></script>
+<script src="shared/data.js"></script>
 </head>
 <body>
 <header>
@@ -363,9 +363,33 @@ function load(){
   homeDefaults();
   if(!cats().length) mergeMetaMap('c', defaultMeta().c);
   if(!pers().length) mergeMetaMap('pp', defaultMeta().pp);
+  sharedLoad();
+}
+/* ===== الطبقة المشتركة: البيت بيكتب نوعه، وبيقرا مصاريف العربية عشان تدخل الإجمالي ===== */
+function sharedLoad(){
+  if(!window.FData)return;
+  try{
+    var fd=FData.dump();
+    var house=fd.doc.filter(function(x){return !x.deleted&&x.kind==='house-expense';});
+    if(house.length){S.items={};house.forEach(function(x){var m=x.meta||{};if(m.id)S.items[m.id]=m;});}
+    fd.doc.filter(function(x){return !x.deleted&&(x.kind==='car-fuel'||x.kind==='car-maint');}).forEach(function(x){
+      var m=x.meta||{};
+      S.items['car:'+x.id]={id:'car:'+x.id,d:x.date||m.d||'',a:Number(x.total)||0,
+        c:(x.kind==='car-fuel'?'بنزين ومواصلات':'صيانة العربية'),p:m.p||'العربية',
+        n:(m.n||m.title||''),u:Number(x.u)||1,from:'car'};
+    });
+  }catch(err){}
+}
+function sharedSave(){
+  if(!window.FData)return;
+  var doc=[];
+  Object.keys(S.items||{}).forEach(function(k){var it=S.items[k];if(!it||it.from==='car')return;
+    doc.push({id:it.id,kind:'house-expense',date:it.d||'',total:Number(it.a)||0,paid:0,meta:it});});
+  FData.replaceKind('doc',['house-expense'],doc);
 }
 var warnedQuota=false;
 function persist(){
+  try{sharedSave();}catch(err){}
   if(!lsSet(LS_KEY, JSON.stringify(S))){
     if(!warnedQuota){warnedQuota=true; toast('⚠️ مساحة الجهاز مليانة — صدّر نسخة من الإعدادات',true);}
     return false;
