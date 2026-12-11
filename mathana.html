@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<script src="shared/data.js"></script>
 <script>/*SAFESYNC BEGIN*/
 /* ===== SafeSync v1 — حماية البيانات المشتركة لكل البرامج =====
    1) merge3(base, local, remote): دمج ثلاثي سجل بسجل (حسب id) — جهاز قديم مايقدرش يمسح شغل جهاز تاني.
@@ -1111,7 +1112,37 @@ function persistOnly(){
       rossSet:S.rossSet,rossPh:S.rossPh,delFx:S.delFx,updatedAt:S.updatedAt||0}));
   }catch(e){ try{ if(window.SafeSync) SafeSync.lsSet(LSKEY,JSON.stringify({cur:S.cur,season:S.season,view:S.view,sid:S.sid,mixerKg:S.mixerKg,mixStep:S.mixStep,prog:S.prog,pickMode:S.pickMode,pick:S.pick,db:S.db,fx:S.fx,order:S.order,matrix:S.matrix,mxOn:S.mxOn,scen:S.scen,tons:S.tons,bScope:S.bScope,bPrice:S.bPrice,sPrice:S.sPrice,rossSet:S.rossSet,rossPh:S.rossPh,delFx:S.delFx,updatedAt:S.updatedAt||0})); }catch(_e){} }
 }
-function save(){
+/* ===== الطبقة المشتركة (shared/data.js) — مِرايا محلية فقط، مفيش أي كتابة سحابية جديدة ===== */
+var MH_MIG='mathana.v2.migrated.v1', MH_BK='mathana.v2.pre-migration';
+var MH_SKIP={pin:1,password:1,pass:1,passcode:1,token:1,chatId:1,photo:1,img:1,image:1,photoData:1,dataUrl:1,sig:1,signature:1,file:1,attachments:1,blob:1,b64:1,iban:1,ipa:1,phone:1,insta:1,url:1,logo:1,apiKey:1,key:1,ws:1};
+function MH_clean(o){var r={};for(var k in o){if(MH_SKIP[k])continue;var v=o[k];if(v&&typeof v==='object')continue;if(typeof v==='string'&&v.length>300)continue;r[k]=v;}return r;}
+function MH_pick(x){var ks=['name','title','desc','label','no','code','date'];for(var i=0;i<ks.length;i++){var v=x[ks[i]];if(v!=null&&String(v).trim()!=='')return String(v);}return String(x.id==null?'':x.id);}
+function MH_mirror(){
+  if(!window.FData)return 0;
+  var n=0;
+  function go(ent,kind,list,linkField,linkPrefix,totalField){
+    if(!list||!list.length)return;
+    var recs=[];
+    for(var i=0;i<list.length;i++){var x=list[i];if(!x)continue;
+      if(typeof x==='string'){var nm=x.trim();if(!nm)continue;recs.push({id:kind+':'+nm.replace(/\s+/g,'-').slice(0,60),kind:kind,name:nm});continue;}
+      if(x.deleted||x.del)continue;
+      var _id=x.id;
+      if(_id==null){var _n=x.name||x.ar||x.en||x.title;if(!_n)continue;_id='n-'+String(_n).trim().replace(/\s+/g,'-').slice(0,60);}
+      var r={id:kind+':'+_id,kind:kind,name:MH_pick(x),meta:MH_clean(x)};
+      if(linkField&&x[linkField]!=null)r.partyId=linkPrefix+':'+x[linkField];
+      if(totalField)r.total=Number(x[totalField])||0;
+      recs.push(r);}
+    if(!recs.length)return;
+    try{FData.replaceKind(ent,[kind],recs);n+=recs.length;}catch(e){}
+  }
+  try{go('item','mth-ingredient',S.db,null,null,null);}catch(e){}
+  try{go('doc','mth-formula',Object.keys(S.fx||{}).map(function(k){var f=S.fx[k]||{};return {id:f.id||k,name:f.ar||f.en||k,age:f.age||"",target:f.target||""}}),'None',null,null);}catch(e){}
+  if(n>0){try{var b=localStorage.getItem('mathana.v2');if(b&&!localStorage.getItem(MH_BK))localStorage.setItem(MH_BK,b);if(!localStorage.getItem(MH_MIG))localStorage.setItem(MH_MIG,JSON.stringify({at:Date.now(),n:n}));}catch(e){}}
+  return n;
+}
+try{ [0,600,2500,6000].forEach(function(d){setTimeout(function(){try{MH_mirror()}catch(e){}},d)}); window.addEventListener('load',function(){try{MH_mirror()}catch(e){}}); }catch(e){}
+
+function save(){ try{MH_mirror()}catch(e){}
   if(typeof fbApplying==='undefined'||!fbApplying) S.updatedAt=Date.now();
   persistOnly();
   if(typeof pushSoon==='function') pushSoon();

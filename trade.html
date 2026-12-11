@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>نظام إدارة التجارة والمخازن</title>
+<script src="shared/data.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.6/JsBarcode.all.min.js"></script>
@@ -954,7 +955,43 @@ function guardLocked(dateStr){
 
 /* ============ STORAGE ============ */
 let saveFailWarned=false;
-function save(){
+/* ===== الطبقة المشتركة (shared/data.js) — مِرايا محلية فقط، مفيش أي كتابة سحابية جديدة ===== */
+var TR_MIG='tradeSys.migrated.v1', TR_BK='tradeSys.pre-migration';
+var TR_SKIP={pin:1,password:1,pass:1,passcode:1,token:1,chatId:1,photo:1,img:1,image:1,photoData:1,dataUrl:1,sig:1,signature:1,file:1,attachments:1,blob:1,b64:1,iban:1,ipa:1,phone:1,insta:1,url:1,logo:1,apiKey:1,key:1,ws:1};
+function TR_clean(o){var r={};for(var k in o){if(TR_SKIP[k])continue;var v=o[k];if(v&&typeof v==='object')continue;if(typeof v==='string'&&v.length>300)continue;r[k]=v;}return r;}
+function TR_pick(x){var ks=['name','title','desc','label','no','code','date'];for(var i=0;i<ks.length;i++){var v=x[ks[i]];if(v!=null&&String(v).trim()!=='')return String(v);}return String(x.id==null?'':x.id);}
+function TR_mirror(){
+  if(!window.FData)return 0;
+  var n=0;
+  function go(ent,kind,list,linkField,linkPrefix,totalField){
+    if(!list||!list.length)return;
+    var recs=[];
+    for(var i=0;i<list.length;i++){var x=list[i];if(!x)continue;
+      if(typeof x==='string'){var nm=x.trim();if(!nm)continue;recs.push({id:kind+':'+nm.replace(/\s+/g,'-').slice(0,60),kind:kind,name:nm});continue;}
+      if(x.deleted||x.del)continue;
+      var _id=x.id;
+      if(_id==null){var _n=x.name||x.ar||x.en||x.title;if(!_n)continue;_id='n-'+String(_n).trim().replace(/\s+/g,'-').slice(0,60);}
+      var r={id:kind+':'+_id,kind:kind,name:TR_pick(x),meta:TR_clean(x)};
+      if(linkField&&x[linkField]!=null)r.partyId=linkPrefix+':'+x[linkField];
+      if(totalField)r.total=Number(x[totalField])||0;
+      recs.push(r);}
+    if(!recs.length)return;
+    try{FData.replaceKind(ent,[kind],recs);n+=recs.length;}catch(e){}
+  }
+  try{go('party','trd-supplier',DB.suppliers,null,null,null);}catch(e){}
+  try{go('party','trd-customer',DB.customers,null,null,null);}catch(e){}
+  try{go('item','trd-item',DB.items,null,null,null);}catch(e){}
+  try{go('place','trd-branch',DB.branches,null,null,null);}catch(e){}
+  try{go('doc','trd-purchase',DB.purchases,null,null,'total');}catch(e){}
+  try{go('doc','trd-sale',DB.sales,null,null,'total');}catch(e){}
+  try{go('doc','trd-cash',DB.cash,null,null,'amount');}catch(e){}
+  try{go('doc','trd-po',DB.purchaseOrders,null,null,'total');}catch(e){}
+  if(n>0){try{var b=localStorage.getItem('tradeSys');if(b&&!localStorage.getItem(TR_BK))localStorage.setItem(TR_BK,b);if(!localStorage.getItem(TR_MIG))localStorage.setItem(TR_MIG,JSON.stringify({at:Date.now(),n:n}));}catch(e){}}
+  return n;
+}
+try{ [0,600,2500,6000].forEach(function(d){setTimeout(function(){try{TR_mirror()}catch(e){}},d)}); window.addEventListener('load',function(){try{TR_mirror()}catch(e){}}); }catch(e){}
+
+function save(){ try{TR_mirror()}catch(e){}
   let ok=true;
   try{localStorage.setItem('tradeSys',JSON.stringify({DB,fb}));}catch(e){ok=false;}
   try{localStorage.setItem('tradeFbConfig',JSON.stringify(fb));}catch(e){}
