@@ -388,6 +388,7 @@ input,select,textarea{background-color:#fffdf8;color:#1b2a44}
 <div class="toast" id="toast"></div>
 <div id="printArea"></div>
 
+<script src="shared/data.js"></script>
 <script>
 "use strict";
 var DEFAULT_FB={"apiKey": "AIzaSyAp3pbA-jRE1IhgZiBGsC18s8XOC9lWATs", "authDomain": "my-app-sync-11ad9.firebaseapp.com", "databaseURL": "https://my-app-sync-11ad9-default-rtdb.europe-west1.firebasedatabase.app", "projectId": "my-app-sync-11ad9", "storageBucket": "my-app-sync-11ad9.firebasestorage.app", "messagingSenderId": "177039534756", "appId": "1:177039534756:web:367ecccc684c2cdfdd1431"};
@@ -437,11 +438,29 @@ function norm(s){
 }
 function alive(arr){return arr.filter(function(x){return !x.deleted})}
 
+/* ===== الطبقة المشتركة (shared/data.js) — مِرايا: الصفحة دي بتكتب السحابة كلها مرة واحدة ===== */
+var SH_MIG="shanta.data.v1.migrated.v1", SH_BK="shanta.data.v1.pre-migration";
+function shToShared(){
+  if(!window.FData)return 0;
+  var n=0;
+  function go(ent,kind,recs){ if(!recs.length)return; try{FData.replaceKind(ent,[kind],recs);n+=recs.length;}catch(e){} }
+  var pl=alive(S.places||[]), it=alive(S.items||[]), tr=alive(S.trips||[]);
+  if(!pl.length&&!it.length&&!tr.length)return 0;
+  go("place","shanta-site",pl.map(function(x){
+    return {id:"shn-place:"+x.id,kind:"shanta-site",name:String(x.name||x.id),meta:x};}));
+  go("item","shanta-item",it.map(function(x){
+    return {id:"shn-item:"+x.id,kind:"shanta-item",name:String(x.name||x.id),placeId:"shn-place:"+x.placeId,meta:x};}));
+  go("doc","shanta-trip",tr.map(function(x){
+    return {id:"shn-trip:"+x.id,kind:"shanta-trip",name:String(x.title||x.id),date:String(x.date||""),meta:x};}));
+  return n;
+}
 /* ============ تخزين ============ */
 function load(){
   try{var d=JSON.parse(localStorage.getItem(LS_KEY));if(d&&typeof d==="object"){S.places=d.places||[];S.items=d.items||[];S.trips=d.trips||[];}}catch(e){}
+  try{var _b=localStorage.getItem(LS_KEY); if(_b&&!localStorage.getItem(SH_BK))localStorage.setItem(SH_BK,_b);}catch(e){}
+  try{if(!localStorage.getItem(SH_MIG)){var _n=shToShared(); if(_n>0)localStorage.setItem(SH_MIG,JSON.stringify({at:Date.now(),n:_n}));}}catch(e){}
 }
-function persist(){try{localStorage.setItem(LS_KEY,JSON.stringify(S))}catch(e){toast("مساحة التخزين ممتلئة")}}
+function persist(){try{localStorage.setItem(LS_KEY,JSON.stringify(S))}catch(e){toast("مساحة التخزين ممتلئة")} try{shToShared()}catch(e){}}
 function save(push){
   persist();
   if(push&&fbRef&&!fbApplying){try{fbRef.set(S)}catch(e){}}
