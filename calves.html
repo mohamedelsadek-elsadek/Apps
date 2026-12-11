@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#0b1f3d">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>متابعة العجول 2026</title>
+<script src="shared/data.js"></script>
 <style>
 :root{--bg:#0f1420;--card:#171e2e;--card2:#1e2739;--line:#2a3550;--tx:#e8edf7;--mut:#8b97b0;--acc:#4f8cff;--ok:#2ecc8f;--warn:#f5a524;--bad:#ff5d6c}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -283,6 +284,8 @@ function load(){
     for(var k2 in (o.w||{})) if(validW(k2,o.w[k2])) S.w[k2]=o.w[k2];
     if(validCfg(o.cfg)) S.cfg=o.cfg;
   }
+  try{var _b=lsGet(LS_KEY); if(_b&&!localStorage.getItem(CV_BK))localStorage.setItem(CV_BK,_b);}catch(e){}
+  try{cvFromShared()}catch(e){}
 }
 /* البيانات الأولية من الإكسيل — بختم 1 عشان أي تعديل يكسبها، ومابتتضافش فوق حاجة موجودة */
 function applySeed(){
@@ -294,8 +297,41 @@ function applySeed(){
   });
   persist(); lsSet(LS_SEED,'1');
 }
+/* ===== الطبقة المشتركة (shared/data.js) — مِرايا: الصفحة دي بتزامن سحابي بنفسها ===== */
+var CV_MIG="calves.data.v1.migrated.v1", CV_BK="calves.data.v1.pre-migration";
+function cvToShared(){
+  if(!window.FData)return 0;
+  var it=[],dc=[];
+  Object.keys(S.c||{}).forEach(function(k){
+    var x=S.c[k]; if(!x||x.del||!x.id)return;
+    it.push({id:"calf-rec:"+x.id,kind:"calf-rec",name:String(x.no||x.id),unit:"رأس",meta:x});
+  });
+  Object.keys(S.w||{}).forEach(function(k){
+    var x=S.w[k]; if(!x||x.del||!x.id)return;
+    dc.push({id:"calf-w:"+x.id,kind:"calf-weight",date:x.d||"",itemId:"calf-rec:"+x.c,total:Number(x.kg)||0,meta:x});
+  });
+  try{FData.replaceKind("item",["calf-rec"],it);FData.replaceKind("doc",["calf-weight"],dc);return it.length+dc.length;}catch(e){return 0;}
+}
+function cvFromShared(){
+  if(!window.FData)return 0;
+  var n=0;
+  try{
+    if(!Object.keys(S.c||{}).length){
+      FData.all("item").forEach(function(x){
+        if(x.deleted||x.kind!=="calf-rec"||!x.meta||!x.meta.id)return;
+        if(!S.c[x.meta.id]){S.c[x.meta.id]=x.meta;n++;}
+      });
+      FData.all("doc").forEach(function(x){
+        if(x.deleted||x.kind!=="calf-weight"||!x.meta||!x.meta.id)return;
+        if(!S.w[x.meta.id]){S.w[x.meta.id]=x.meta;n++;}
+      });
+    }
+  }catch(e){}
+  if(!localStorage.getItem(CV_MIG)){try{localStorage.setItem(CV_MIG,JSON.stringify({at:Date.now(),n:cvToShared()}))}catch(e){}}
+  return n;
+}
 var warnedQuota=false;
-function persist(){ if(!lsSet(LS_KEY,JSON.stringify(S))){ if(!warnedQuota){warnedQuota=true;toast('⚠️ مساحة الجهاز مليانة — صدّر نسخة',true)} return false } return true }
+function persist(){ if(!lsSet(LS_KEY,JSON.stringify(S))){ if(!warnedQuota){warnedQuota=true;toast('⚠️ مساحة الجهاز مليانة — صدّر نسخة',true)} return false } try{cvToShared()}catch(e){} return true }
 
 /* ================= تواريخ وأرقام ================= */
 function pad(n){return (n<10?'0':'')+n}
