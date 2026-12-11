@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<script src="shared/data.js"></script>
 <script>/*SAFESYNC BEGIN*/
 /* ===== SafeSync v1 — حماية البيانات المشتركة لكل البرامج =====
    1) merge3(base, local, remote): دمج ثلاثي سجل بسجل (حسب id) — جهاز قديم مايقدرش يمسح شغل جهاز تاني.
@@ -855,7 +856,35 @@ function loadState(){
   return defaultState();
 }
 
-function saveState(pushToCloud=true){
+/* ===== الطبقة المشتركة (shared/data.js) — مِرايا محلية فقط، مفيش أي كتابة سحابية جديدة ===== */
+var AM_MIG='amanat_data_v1.migrated.v1', AM_BK='amanat_data_v1.pre-migration';
+var AM_SKIP={pin:1,password:1,pass:1,passcode:1,token:1,chatId:1,photo:1,img:1,image:1,photoData:1,dataUrl:1,sig:1,signature:1,file:1,attachments:1,blob:1,b64:1,iban:1,ipa:1,phone:1,insta:1,url:1,pinHash:1};
+function AM_clean(o){var r={};for(var k in o){if(AM_SKIP[k])continue;var v=o[k];if(v&&typeof v==='object')continue;if(typeof v==='string'&&v.length>300)continue;r[k]=v;}return r;}
+function AM_pick(x){var ks=['name','title','desc','label','no','code','date'];for(var i=0;i<ks.length;i++){var v=x[ks[i]];if(v!=null&&String(v).trim()!=='')return String(v);}return String(x.id==null?'':x.id);}
+function AM_mirror(){
+  if(!window.FData)return 0;
+  var n=0;
+  function go(ent,kind,list,linkField,linkPrefix,totalField){
+    if(!list||!list.length)return;
+    var recs=[];
+    for(var i=0;i<list.length;i++){var x=list[i];if(!x)continue;
+      if(typeof x==='string'){var nm=x.trim();if(!nm)continue;recs.push({id:kind+':'+nm.replace(/\s+/g,'-').slice(0,60),kind:kind,name:nm});continue;}
+      if(x.deleted||x.del||x.id==null)continue;
+      var r={id:kind+':'+x.id,kind:kind,name:AM_pick(x),meta:AM_clean(x)};
+      if(linkField&&x[linkField]!=null)r.partyId=linkPrefix+':'+x[linkField];
+      if(totalField)r.total=Number(x[totalField])||0;
+      recs.push(r);}
+    if(!recs.length)return;
+    try{FData.replaceKind(ent,[kind],recs);n+=recs.length;}catch(e){}
+  }
+  try{go('party','amanat-person',state.people,null,null,null);}catch(e){}
+  try{go('doc','amanat-tx',state.transactions,'personId','amanat-person','amount');}catch(e){}
+  if(n>0){try{var b=localStorage.getItem('amanat_data_v1');if(b&&!localStorage.getItem(AM_BK))localStorage.setItem(AM_BK,b);if(!localStorage.getItem(AM_MIG))localStorage.setItem(AM_MIG,JSON.stringify({at:Date.now(),n:n}));}catch(e){}}
+  return n;
+}
+try{ [0,600,2500,6000].forEach(function(d){setTimeout(function(){try{AM_mirror()}catch(e){}},d)}); window.addEventListener('load',function(){try{AM_mirror()}catch(e){}}); }catch(e){}
+
+function saveState(pushToCloud=true){ try{AM_mirror()}catch(e){}
   state.updatedAt = Date.now();
   try{
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
