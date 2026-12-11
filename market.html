@@ -520,6 +520,7 @@ input,select,textarea{background-color:#fffdf8;color:#1b2a44}
 <div class="toast" id="toast"></div>
 <div id="printArea"></div>
 
+<script src="shared/data.js"></script>
 <script>
 "use strict";
 var DEFAULT_FB={"apiKey": "AIzaSyAp3pbA-jRE1IhgZiBGsC18s8XOC9lWATs", "authDomain": "my-app-sync-11ad9.firebaseapp.com", "databaseURL": "https://my-app-sync-11ad9-default-rtdb.europe-west1.firebasedatabase.app", "projectId": "my-app-sync-11ad9", "storageBucket": "my-app-sync-11ad9.firebasestorage.app", "messagingSenderId": "177039534756", "appId": "1:177039534756:web:367ecccc684c2cdfdd1431"};
@@ -558,8 +559,32 @@ function toast(m){var t=$("#toast");t.textContent=m;t.classList.add("show");clea
 function norm(s){return String(s||"").replace(/[\u064B-\u0652]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/\s+/g," ").trim().toLowerCase()}
 function alive(a){return a.filter(function(x){return !x.deleted})}
 
-function load(){try{var d=JSON.parse(localStorage.getItem(LS_KEY));if(d&&d.lists)S.lists=d.lists;if(d&&d.rests)S.rests=d.rests;if(d&&d.order)S.order=d.order;if(d&&d.orderHist)S.orderHist=d.orderHist;if(d&&d.recipes)S.recipes=d.recipes}catch(e){}}
-function persist(){try{localStorage.setItem(LS_KEY,JSON.stringify(S))}catch(e){toast("مساحة التخزين ممتلئة")}}
+/* ===== الطبقة المشتركة (shared/data.js) — مِرايا فقط: الصفحة دي بتكتب السحابة كلها مرة واحدة ===== */
+var MK_MIG="market.data.v1.migrated.v1", MK_BK="market.data.v1.pre-migration";
+function mkToShared(){
+  if(!window.FData)return 0;
+  var n=0;
+  function go(ent,kind,recs){ if(!recs.length)return; try{FData.replaceKind(ent,[kind],recs);n+=recs.length;}catch(e){} }
+  go("doc","market-list",(S.lists||[]).filter(function(x){return x&&x.id&&!x.deleted}).map(function(x){
+    return {id:"mkt-list:"+x.id,kind:"market-list",name:String(x.title||"قايمة"),meta:x};}));
+  go("party","market-rest",(S.rests||[]).filter(function(x){return x&&x.id&&!x.deleted}).map(function(x){
+    return {id:"mkt-rest:"+x.id,kind:"market-rest",name:String(x.name||x.id),meta:x};}));
+  go("doc","market-invoice",(S.orderHist||[]).filter(function(x){return x&&x.id&&!x.deleted}).map(function(x){
+    var tot=(x.items||[]).reduce(function(a,i){return a+((i.price||0)*(i.qty||1))},0);
+    return {id:"mkt-inv:"+x.id,kind:"market-invoice",name:String(x.title||x.date||"فاتورة"),total:tot,meta:x};}));
+  go("doc","market-recipe",(S.recipes||[]).filter(function(x){return x&&x.id&&!x.deleted}).map(function(x){
+    return {id:"mkt-rcp:"+x.id,kind:"market-recipe",name:String(x.name||"وصفة"),meta:x};}));
+  var P=loadPrices(),pr=[];
+  Object.keys(P||{}).forEach(function(k){var o=P[k];if(!o)return;
+    pr.push({id:"mkt-pr:"+k,kind:"market-price",name:String(o.name||k),meta:o});});
+  go("item","market-price",pr);
+  return n;
+}
+function load(){try{var d=JSON.parse(localStorage.getItem(LS_KEY));if(d&&d.lists)S.lists=d.lists;if(d&&d.rests)S.rests=d.rests;if(d&&d.order)S.order=d.order;if(d&&d.orderHist)S.orderHist=d.orderHist;  if(d&&d.recipes)S.recipes=d.recipes}catch(e){}
+  try{var _b=localStorage.getItem(LS_KEY); if(_b&&!localStorage.getItem(MK_BK))localStorage.setItem(MK_BK,_b);}catch(e){}
+  try{if(!localStorage.getItem(MK_MIG)){localStorage.setItem(MK_MIG,JSON.stringify({at:Date.now(),n:mkToShared()}))}}catch(e){}
+}
+function persist(){try{localStorage.setItem(LS_KEY,JSON.stringify(S))}catch(e){toast("مساحة التخزين ممتلئة")} try{mkToShared()}catch(e){}}
 /* حمولة السحابة: القوايم + ذاكرة الأسعار (كمصفوفة لتفادي قيود مفاتيح RTDB) */
 function cloudPayload(){
   var P=loadPrices();
@@ -769,6 +794,7 @@ function rememberPrice(name,price){
   all[k].history.push(hEntry);
   if(all[k].history.length>20)all[k].history=all[k].history.slice(-20);
   try{localStorage.setItem(LS_PRICES,JSON.stringify(all))}catch(e){}
+  try{mkToShared()}catch(e){}
   if(fbRef&&!fbApplying){try{fbRef.set(cloudPayload())}catch(e){}}
 }
 function listTotal(l){
@@ -1044,6 +1070,7 @@ $("#chForget").addEventListener("click",function(){
   if(!confirm("مسح كل تاريخ أسعار الصنف ده؟"))return;
   var all=loadPrices();delete all[chartKey];
   try{localStorage.setItem(LS_PRICES,JSON.stringify(all))}catch(e){}
+  try{mkToShared()}catch(e){}
   if(fbRef&&!fbApplying){try{fbRef.set(cloudPayload())}catch(e){}}
   closeOv("#ovChart");renderPrices();toast("اتمسح التتبع");
 });
