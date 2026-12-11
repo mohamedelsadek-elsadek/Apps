@@ -670,6 +670,7 @@ input,select,textarea{background-color:#fffdf8;color:#1b2a44}
 <div class="overlay" id="confirmDlg"><div class="modal" role="alertdialog" aria-modal="true" style="max-width:420px" id="confirmBox"></div></div>
 <div id="toasts" aria-live="polite"></div>
 
+<script src="shared/data.js"></script>
 <script>
 "use strict";
 /* Build metadata - single source of truth for version display + update checks */
@@ -945,7 +946,37 @@ const Store=(()=>{
   function loadAudit(){try{return JSON.parse(localStorage.getItem(AK)||"[]");}catch(e){return[];}}
   function loadTomb(){try{return JSON.parse(localStorage.getItem(TK)||"{}");}catch(e){return{};}}
   function loadFlock(){try{return JSON.parse(localStorage.getItem(FK)||"[]");}catch(e){return[];}}
-  function persist(){try{localStorage.setItem(K,JSON.stringify(DB));localStorage.setItem(CK,JSON.stringify(CONFIG));localStorage.setItem(AK,JSON.stringify(AUDIT.slice(0,60)));localStorage.setItem(TK,JSON.stringify(TOMB));localStorage.setItem(FK,JSON.stringify(FLOCK));signalSaved();if(typeof Sync!=="undefined")Sync.schedulePush();}catch(e){Toast.show("Storage full - export a backup and clear old records.","err");}}
+/* ===== الطبقة المشتركة (shared/data.js) — مِرايا محلية فقط، مفيش أي كتابة سحابية جديدة ===== */
+var FS_MIG='poultry_lab_system_v1.migrated.v1', FS_BK='poultry_lab_system_v1.pre-migration';
+var FS_SKIP={pin:1,password:1,pass:1,passcode:1,token:1,chatId:1,photo:1,img:1,image:1,photoData:1,dataUrl:1,sig:1,signature:1,file:1,attachments:1,blob:1,b64:1,iban:1,ipa:1,phone:1,insta:1,url:1,logo:1,apiKey:1,key:1,ws:1,email:1};
+function FS_clean(o){var r={};for(var k in o){if(FS_SKIP[k])continue;var v=o[k];if(v&&typeof v==='object')continue;if(typeof v==='string'&&v.length>300)continue;r[k]=v;}return r;}
+function FS_pick(x){var ks=['name','title','desc','label','no','code','date','test','lab'];for(var i=0;i<ks.length;i++){var v=x[ks[i]];if(v!=null&&String(v).trim()!=='')return String(v);}return String(x.id==null?'':x.id);}
+function FS_mirror(){
+  if(!window.FData)return 0;
+  var n=0;
+  function go(ent,kind,list,linkField,linkPrefix,totalField){
+    if(!list||!list.length)return;
+    var recs=[];
+    for(var i=0;i<list.length;i++){var x=list[i];if(!x)continue;
+      if(typeof x==='string'){var nm=x.trim();if(!nm)continue;recs.push({id:kind+':'+nm.replace(/\s+/g,'-').slice(0,60),kind:kind,name:nm});continue;}
+      if(x.deleted||x.del)continue;
+      var _id=x.id;
+      if(_id==null){var _n=x.name||x.ar||x.en||x.title;if(!_n)continue;_id='n-'+String(_n).trim().replace(/\s+/g,'-').slice(0,60);}
+      var r={id:kind+':'+_id,kind:kind,name:FS_pick(x),meta:FS_clean(x)};
+      if(linkField&&x[linkField]!=null)r.partyId=linkPrefix+':'+x[linkField];
+      if(totalField)r.total=Number(x[totalField])||0;
+      recs.push(r);}
+    if(!recs.length)return;
+    try{FData.replaceKind(ent,[kind],recs);n+=recs.length;}catch(e){}
+  }
+  try{go('doc','lab-test',DB,null,null,null);}catch(e){}
+  try{go('doc','lab-flock',FLOCK,null,null,null);}catch(e){}
+  if(n>0){try{var b=localStorage.getItem('poultry_lab_system_v1');if(b&&!localStorage.getItem(FS_BK))localStorage.setItem(FS_BK,b);if(!localStorage.getItem(FS_MIG))localStorage.setItem(FS_MIG,JSON.stringify({at:Date.now(),n:n}));}catch(e){}}
+  return n;
+}
+try{ [0,600,2500,6000].forEach(function(d){setTimeout(function(){try{FS_mirror()}catch(e){}},d)}); window.addEventListener('load',function(){try{FS_mirror()}catch(e){}}); }catch(e){}
+
+  function persist(){ try{FS_mirror()}catch(e){}try{localStorage.setItem(K,JSON.stringify(DB));localStorage.setItem(CK,JSON.stringify(CONFIG));localStorage.setItem(AK,JSON.stringify(AUDIT.slice(0,60)));localStorage.setItem(TK,JSON.stringify(TOMB));localStorage.setItem(FK,JSON.stringify(FLOCK));signalSaved();if(typeof Sync!=="undefined")Sync.schedulePush();}catch(e){Toast.show("Storage full - export a backup and clear old records.","err");}}
   let pillTimer;
   function signalSaved(){const p=el("savePill");if(!p)return;p.classList.add("show");clearTimeout(pillTimer);pillTimer=setTimeout(()=>p.classList.remove("show"),1400);}
   function log(action,detail){AUDIT.unshift({ts:new Date().toISOString(),action,detail});}
