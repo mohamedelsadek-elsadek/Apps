@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#0b1f3d">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>تسجيل وتصنيع</title>
+<script src="shared/data.js"></script>
 <style>
 :root{--bg:#0f1420;--card:#171e2e;--card2:#1e2739;--line:#2a3550;--tx:#e8edf7;--mut:#8b97b0;--acc:#4f8cff;--ok:#2ecc8f;--warn:#f5a524;--bad:#ff5d6c}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -367,9 +368,46 @@ function load(){
   var sc=seed(); if(seedEv()) sc=true; if(sc) persist();
   migrateNames();
   if(lsGet(LS_ON)==='OFF') patchV2();
+  try{var _b=lsGet(LS_KEY); if(_b&&!localStorage.getItem(RG_BK))localStorage.setItem(RG_BK,_b);}catch(e){}
+  try{rgFromShared()}catch(e){}
+}
+/* ===== الطبقة المشتركة (shared/data.js) — مِرايا: الصفحة دي بتزامن سحابي بنفسها ===== */
+var RG_MIG="reg.data.v1.migrated.v1", RG_BK="reg.data.v1.pre-migration";
+function rgToShared(){
+  if(!window.FData)return 0;
+  var it=[],dc=[];
+  Object.keys(S.items||{}).forEach(function(k){
+    var x=S.items[k]; if(!x||x.del||!x.id)return;
+    it.push({id:"reg-item:"+x.id,kind:"reg-item",name:String(x.nm||x.id),meta:x});
+  });
+  Object.keys(S.ev||{}).forEach(function(k){
+    var e=S.ev[k]; if(!e||e.del||!e.id)return;
+    dc.push({id:"reg-ev:"+e.id,kind:"reg-event",date:e.d||"",itemId:"reg-item:"+e.pid,total:Number(e.am)||0,meta:e});
+  });
+  try{FData.replaceKind("item",["reg-item"],it);FData.replaceKind("doc",["reg-event"],dc);return it.length+dc.length;}catch(e){return 0;}
+}
+function rgFromShared(){
+  if(!window.FData)return 0;
+  var n=0;
+  try{
+    if(!Object.keys(S.items||{}).length){
+      FData.all("item").forEach(function(x){
+        if(x.deleted||x.kind!=="reg-item"||!x.meta||!x.meta.id)return;
+        if(!S.items[x.meta.id]){S.items[x.meta.id]=x.meta;n++;}
+      });
+    }
+    if(!Object.keys(S.ev||{}).length){
+      FData.all("doc").forEach(function(x){
+        if(x.deleted||x.kind!=="reg-event"||!x.meta||!x.meta.id)return;
+        if(!S.ev[x.meta.id]){S.ev[x.meta.id]=x.meta;n++;}
+      });
+    }
+  }catch(e){}
+  if(!localStorage.getItem(RG_MIG)){try{localStorage.setItem(RG_MIG,JSON.stringify({at:Date.now(),n:rgToShared()}))}catch(e){}}
+  return n;
 }
 var warnedQuota=false;
-function persist(){if(!lsSet(LS_KEY,JSON.stringify(S))){if(!warnedQuota){warnedQuota=true;toast('⚠️ مساحة الجهاز مليانة — صدّر نسخة',true)}return false}return true}
+function persist(){if(!lsSet(LS_KEY,JSON.stringify(S))){if(!warnedQuota){warnedQuota=true;toast('⚠️ مساحة الجهاز مليانة — صدّر نسخة',true)}return false}try{rgToShared()}catch(e){}return true}
 function uid(){return 'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 function devId(){var d=lsGet(LS_DEV);if(!d){d='dev-'+Math.random().toString(36).slice(2,8);lsSet(LS_DEV,d)}return d}
 function live(){var out=[];for(var k in S.items){var it=S.items[k];if(it&&!it.del)out.push(it)}return out}
