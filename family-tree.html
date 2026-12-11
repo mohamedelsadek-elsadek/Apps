@@ -742,6 +742,7 @@ body{font-family:Cairo,-apple-system,"SF Arabic","Segoe UI",Tahoma,sans-serif}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="shared/data.js"></script>
 <script>
 /* =========================================================
    شجرة العائلة — single-file app
@@ -787,8 +788,28 @@ function loadLocal(){
   if(!DATA.members) DATA.members={};
   if(!DATA.branches) DATA.branches={};
   if(typeof DATA.__seq!=='number') DATA.__seq=0;
+  try{ var _b=Store.get(KEY); if(_b&&!Store.get('familyTree_v1.pre-migration')) Store.set('familyTree_v1.pre-migration',_b); }catch(e){}
+  try{ if(!Store.get('familyTree_v1.migrated.v1')){ var _n=ftToShared(); if(_n>0) Store.set('familyTree_v1.migrated.v1',JSON.stringify({at:Date.now(),n:_n})); } }catch(e){}
 }
-function saveLocal(){ Store.set(KEY, JSON.stringify(DATA)); }
+/* ===== الطبقة المشتركة (shared/data.js) — مِرايا محلية فقط، مفيش أي كتابة سحابية جديدة ===== */
+var FT_MIG='familyTree_v1.migrated.v1', FT_BK='familyTree_v1.pre-migration';
+function ftToShared(){
+  if(!window.FData) return 0;
+  var n=0;
+  function go(ent,kind,recs){ if(!recs.length) return; try{ FData.replaceKind(ent,[kind],recs); n+=recs.length; }catch(e){} }
+  var M=DATA.members||{}, B=DATA.branches||{};
+  var mem=[], br=[];
+  Object.keys(B).forEach(function(k){ var b=B[k]; if(!b)return;
+    br.push({id:'ft-br:'+k,kind:'ft-branch',name:String(b.name||k),meta:b}); });
+  Object.keys(M).forEach(function(k){ var m=M[k]; if(!m)return;
+    mem.push({id:'ft-p:'+k,kind:'ft-member',name:String(m.name||k),
+              partyId:m.branch?('ft-br:'+m.branch):'',meta:m}); });
+  if(!mem.length && !br.length) return 0;
+  go('doc','ft-branch',br);
+  go('party','ft-member',mem);
+  return n;
+}
+function saveLocal(){ Store.set(KEY, JSON.stringify(DATA)); try{ ftToShared(); }catch(e){} }
 function uid(){ return 'm'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
 
 /* ---- Sync (cloud-authoritative with __seq guard) ----
