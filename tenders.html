@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#0b1f3d">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>عروض الأسعار</title>
+<script src="shared/data.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -397,9 +398,49 @@ function load(){
   var o=null; try{o=JSON.parse(lsGet(LS_KEY)||'null')}catch(e){}
   if(o) COLS.forEach(function(c){var m=o[c]||{};for(var k in m) if(validRec(c,k,m[k])) S[c][k]=m[k]});
   seed();
+  try{var _b=lsGet(LS_KEY); if(_b&&!localStorage.getItem(TD_BK))localStorage.setItem(TD_BK,_b);}catch(e){}
+  try{tdFromShared()}catch(e){}
+}
+/* ===== الطبقة المشتركة (shared/data.js) — مِرايا: الصفحة دي بتزامن سحابي بنفسها ===== */
+var TD_MIG="tenders.data.v1.migrated.v1", TD_BK="tenders.data.v1.pre-migration";
+var TD_MAP={co:["party","tender-co","n"],it:["item","tender-item","n"],
+            of:["doc","tender-offer",""],tc:["item","tender-crit","n"],ts:["doc","tender-score",""]};
+function tdToShared(){
+  if(!window.FData)return 0;
+  var n=0;
+  COLS.forEach(function(col){
+    var m=TD_MAP[col]; if(!m)return;
+    var recs=[];
+    Object.keys(S[col]||{}).forEach(function(k){
+      var x=S[col][k]; if(!x||x.del||!x.id)return;
+      var r={id:"tnd-"+col+":"+x.id,kind:m[1],meta:x};
+      if(m[2])r.name=String(x[m[2]]||x.id);
+      if(col==="of"){r.partyId="tnd-co:"+x.co;r.itemId="tnd-it:"+x.i;}
+      if(col==="ts"){r.total=Number(x.v)||0;}
+      recs.push(r);
+    });
+    try{FData.replaceKind(m[0],[m[1]],recs);n+=recs.length;}catch(e){}
+  });
+  return n;
+}
+function tdFromShared(){
+  if(!window.FData)return 0;
+  var n=0,empty=COLS.every(function(c){return !Object.keys(S[c]||{}).length});
+  try{
+    if(empty){
+      FData.all("party").concat(FData.all("doc"),FData.all("item"),FData.all("place")).forEach(function(x){
+        if(x.deleted||!x.meta||!x.meta.id)return;
+        var col=null;for(var c in TD_MAP){if(TD_MAP[c][1]===x.kind){col=c;break;}}
+        if(!col)return;
+        if(!S[col][x.meta.id]){S[col][x.meta.id]=x.meta;n++;}
+      });
+    }
+  }catch(e){}
+  if(!localStorage.getItem(TD_MIG)){try{localStorage.setItem(TD_MIG,JSON.stringify({at:Date.now(),n:tdToShared()}))}catch(e){}}
+  return n;
 }
 var warnedQuota=false;
-function persist(){ if(!lsSet(LS_KEY,JSON.stringify(S))&&!warnedQuota){warnedQuota=true;toast('مساحة التخزين مليانة — نزّل نسخة احتياطية',true)} }
+function persist(){ if(!lsSet(LS_KEY,JSON.stringify(S))&&!warnedQuota){warnedQuota=true;toast('مساحة التخزين مليانة — نزّل نسخة احتياطية',true)} try{tdToShared()}catch(e){} }
 function devId(){var d=lsGet(LS_DEV);if(!d){d='dev-'+Math.random().toString(36).slice(2,8);lsSet(LS_DEV,d)}return d}
 function live(col){var m=S[col],o=[];for(var k in m) if(!m[k].del) o.push(m[k]);return o}
 function put(col,rec){rec.u=stamp(S[col][rec.id]);S[col][rec.id]=rec;persist();push(col,rec);return rec}
