@@ -29,6 +29,7 @@
 <meta name="twitter:description" content="كل تطبيقاتك في مكان واحد — بحث، تصنيفات، ومزامنة بين الأجهزة.">
 <meta name="twitter:image" content="https://mohamedelsadek-elsadek.github.io/Apps/og/index.png">
 <title>مركز الروابط</title>
+<script src="shared/data.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -593,13 +594,42 @@ function toast(msg,type){
   clearTimeout(t._t); t._t=setTimeout(function(){t.className="toast"+(type?(" "+type):"")},2200);
 }
 
+/* ===== الطبقة المشتركة (shared/data.js) — مِرايا فقط: السحابة هي الأصل في الصفحة دي ===== */
+var IX_MIG="index.data.v1.migrated.v1", IX_BK="index.data.v1.pre-migration";
+function ixToShared(){
+  if(!window.FData)return 0;
+  if(!(links||[]).length)return 0;                 /* ماتكتبش فاضي فوق اللي موجود */
+  var it=[];
+  (links||[]).forEach(function(l){
+    if(!l||l.deleted||!l.id)return;
+    it.push({id:"hub-link:"+l.id,kind:"hub-link",name:l.title||l.name||l.href||String(l.id),meta:l});
+  });
+  try{FData.replaceKind("item",["hub-link"],it);return it.length;}catch(e){return 0;}
+}
+function ixFromShared(){
+  if(!window.FData)return 0;
+  var n=0;
+  try{
+    if(!(links||[]).length){
+      FData.all("item").forEach(function(x){
+        if(x.deleted||x.kind!=="hub-link"||!x.meta||!x.meta.id)return;
+        if(!links.some(function(l){return String(l.id)===String(x.meta.id)})){links.push(x.meta);n++;}
+      });
+    }
+  }catch(e){}
+  if(!localStorage.getItem(IX_MIG)){try{localStorage.setItem(IX_MIG,JSON.stringify({at:Date.now(),n:ixToShared()}))}catch(e){}}
+  return n;
+}
 /* ================= التخزين ================= */
 function load(){
+  try{ var _b=localStorage.getItem(LS_KEY); if(_b&&!localStorage.getItem(IX_BK))localStorage.setItem(IX_BK,_b); }catch(e){}
   try{ links = JSON.parse(localStorage.getItem(LS_KEY)) || []; }catch(e){ links=[]; }
   if(!Array.isArray(links)) links=[];
+  try{ ixFromShared(); }catch(e){}
 }
 function persist(){
   try{ localStorage.setItem(LS_KEY, JSON.stringify(links)); }catch(e){ toast("مساحة التخزين ممتلئة","err"); }
+  try{ ixToShared(); }catch(e){}
 }
 function save(pushCloud){
   persist();
