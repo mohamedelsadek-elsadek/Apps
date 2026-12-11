@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>نظام الدروس المستفادة وفحص ما قبل الإدخال</title>
+<script src="shared/data.js"></script>
 <style>
 :root{
   --bg:#0a0e1a; --bg2:#0f1525; --card:#141b2e; --card2:#1a2236;
@@ -368,10 +369,43 @@ input,select,textarea{background-color:#fffdf8;color:#1b2a44}
 
 <script>
 // ===== التخزين =====
+/* ===== الطبقة المشتركة (shared/data.js) ===== */
+var CP_MIG="capa.data.v1.migrated.v1", CP_BK="capa.data.v1.pre-migration";
+function cpToShared(db){
+  if(!window.FData||!db)return 0;
+  var pa=[],dc=[];
+  (db.farms||[]).forEach(function(f){
+    if(!f||!f.name)return;
+    pa.push({id:"capa-farm:"+(f.id||f.name),kind:"capa-farm",name:f.name,meta:f});
+  });
+  (db.issues||[]).forEach(function(i){
+    if(!i||!i.title)return;
+    dc.push({id:"capa-issue:"+(i.id||i.title),kind:"capa-issue",date:i.date||"",partyId:i.farmId?("capa-farm:"+i.farmId):null,status:i.status||"",meta:i});
+  });
+  try{FData.replaceKind("party",["capa-farm"],pa);FData.replaceKind("doc",["capa-issue"],dc);return pa.length+dc.length;}catch(e){return 0;}
+}
+function cpMergeShared(db){
+  if(!window.FData||!db)return 0;
+  var add=0;
+  try{
+    FData.all("party").forEach(function(x){
+      if(x.deleted||x.kind!=="capa-farm"||!x.name)return;
+      var m=x.meta||{};
+      if(!(db.farms||[]).some(function(f){return f&&(String(f.id)===String(m.id)||f.name===x.name)})){db.farms.push(m.id?m:{id:x.id,name:x.name});add++;}
+    });
+    FData.all("doc").forEach(function(x){
+      if(x.deleted||x.kind!=="capa-issue")return;
+      var m=x.meta||{};
+      if(!(db.issues||[]).some(function(i){return i&&String(i.id)===String(m.id)})){db.issues.push(m);add++;}
+    });
+  }catch(e){}
+  if(!localStorage.getItem(CP_MIG)){try{localStorage.setItem(CP_MIG,JSON.stringify({at:Date.now(),n:cpToShared(db)}))}catch(e){}}
+  return add;
+}
 const DB = {
   farms: [], issues: [], checkState: {},
-  load(){ try{ const d=JSON.parse(localStorage.getItem('capaDB')); if(d){Object.assign(this,d)} }catch(e){} if(!this.farms.length) this.seed(); },
-  save(){ localStorage.setItem('capaDB', JSON.stringify({farms:this.farms,issues:this.issues,checkState:this.checkState})); },
+  load(){ try{ var raw=localStorage.getItem('capaDB'); if(raw&&!localStorage.getItem(CP_BK)) localStorage.setItem(CP_BK,raw); }catch(e){} try{ const d=JSON.parse(localStorage.getItem('capaDB')); if(d){Object.assign(this,d)} }catch(e){} if(!this.farms.length) this.seed(); try{cpMergeShared(this)}catch(e){} },
+  save(){ localStorage.setItem('capaDB', JSON.stringify({farms:this.farms,issues:this.issues,checkState:this.checkState})); try{cpToShared(this)}catch(e){} },
   seed(){
     this.farms=[
       {id:'f1',name:'عنبر 1 - المزرعة الرئيسية',location:'',manager:''},

@@ -6,6 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>أسعار الخامات العلفية العالمية v2</title>
+<script src="shared/data.js"></script>
 <style>
 :root{
   --bg:#0d1117; --card:#161b22; --card2:#1c2330; --border:#2d3646;
@@ -297,15 +298,42 @@ function refreshAll(){
 }
 
 /* ---------- حفظ/تحميل ---------- */
+/* ===== الطبقة المشتركة (shared/data.js) ===== */
+var FP_MIG="feedprices.data.v1.migrated.v1", FP_BK="feedprices.data.v1.pre-migration";
+function fpId(key){return key==="feedAdditives_v1"?"feed:additives":"feed:prices";}
+function fpKind(key){return key==="feedAdditives_v1"?"feed-additives":"feed-price-snapshot";}
+function fpToShared(key,obj){
+  if(!window.FData||!obj||typeof obj!=="object")return 0;
+  try{FData.replaceKind("doc",[fpKind(key)],[{id:fpId(key),kind:fpKind(key),date:String(obj.updated||"").slice(0,10),meta:obj}]);return 1;}catch(e){return 0;}
+}
+function fpFromShared(key){
+  if(!window.FData)return null;
+  try{
+    var r=FData.all("doc").filter(function(d){return !d.deleted&&d.id===fpId(key)})[0];
+    return (r&&r.meta&&typeof r.meta==="object")?r.meta:null;
+  }catch(e){return null;}
+}
+function fpMirror(key){
+  try{
+    var raw=store.get(key);
+    if(raw&&!localStorage.getItem(FP_BK+":"+key))localStorage.setItem(FP_BK+":"+key,raw);
+    var o=raw?JSON.parse(raw):null;
+    if(o)fpToShared(key,o);
+    if(!localStorage.getItem(FP_MIG))localStorage.setItem(FP_MIG,JSON.stringify({at:Date.now()}));
+  }catch(e){}
+}
 function save(){
   store.set("feedPrices_v1", JSON.stringify({
     rate: state.rate, prices: state.prices, updated: state.updated,
     manualRate: $("manualRate").value,
     freight: $("freight").value, customs: $("customs").value, other: $("other").value
   }));
+  try{fpToShared("feedPrices_v1",{rate:state.rate,prices:state.prices,updated:state.updated,
+    manualRate:$("manualRate").value,freight:$("freight").value,customs:$("customs").value,other:$("other").value})}catch(e){}
 }
 function load(){
   var raw = store.get("feedPrices_v1");
+  if(!raw){ var _s=fpFromShared("feedPrices_v1"); if(_s){ try{raw=JSON.stringify(_s); store.set("feedPrices_v1",raw);}catch(e){} } }
   if(!raw) return;
   try{
     var d = JSON.parse(raw);
@@ -315,6 +343,7 @@ function load(){
     if(d.customs !== undefined && d.customs !== "") $("customs").value = d.customs;
     if(d.other !== undefined && d.other !== "") $("other").value = d.other;
   }catch(e){}
+  try{fpMirror("feedPrices_v1")}catch(e){}
 }
 
 /* ---------- العرض ---------- */
@@ -433,9 +462,10 @@ function applyAdd(){
     showStatus("مفيش تغيير", "ok");
   }
 }
-function saveAdd(){ store.set("feedAdditives_v1", JSON.stringify(addState)); }
+function saveAdd(){ store.set("feedAdditives_v1", JSON.stringify(addState)); try{fpToShared("feedAdditives_v1",addState)}catch(e){} }
 function loadAdd(){
   var raw = store.get("feedAdditives_v1");
+  if(!raw){ var _s=fpFromShared("feedAdditives_v1"); if(_s){ try{raw=JSON.stringify(_s); store.set("feedAdditives_v1",raw);}catch(e){} } }
   if(!raw){ seedAddPrices(); return; }
   try{
     var d = JSON.parse(raw);
@@ -443,6 +473,7 @@ function loadAdd(){
     addState.updated = d.updated || null;
     seedAddPrices();   /* يضيف الأسعار الأساسية للأصناف اللي لسه فاضية بس — مايدهسش شغلك */
   }catch(e){ seedAddPrices(); }
+  try{fpMirror("feedAdditives_v1")}catch(e){}
 }
 /* أسعار أساسية اتدخلت 2026-07-18 — بتتحط للأصناف الفاضية بس، وتقدر تعدّلها أي وقت */
 function seedAddPrices(){

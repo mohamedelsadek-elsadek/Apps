@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>متابعة مشروع تسمين عجول</title>
+<script src="shared/data.js"></script>
 <style>
 :root{
   --bg:#0f1419; --card:#1a212b; --card2:#222b38; --line:#2e3a4a;
@@ -225,6 +226,60 @@ header{background:linear-gradient(180deg,#0b1f3d,#10294d)!important;border-botto
 
 <script>
 /* ============ بيانات ============ */
+/* ===== الطبقة المشتركة (shared/data.js) ===== */
+var CF_MIG="cattle.data.v1.migrated.v1", CF_BK="cattle.data.v1.pre-migration";
+function cfToShared(db){
+  if(!window.FData||!db)return 0;
+  var it=[],pl=[],pa=[],dc=[];
+  (db.pens||[]).forEach(function(p){
+    var nm=String((p&&p.name)||p||'').trim(); if(!nm)return;
+    pl.push({id:"calf-pen:"+nm.replace(/\s+/g,"-"),kind:"pen",name:nm,meta:(p&&typeof p==="object"?p:{name:nm})});
+  });
+  (db.suppliers||[]).forEach(function(s){
+    var nm=String(s||'').trim(); if(!nm)return;
+    pa.push({id:"calf-sup:"+nm.replace(/\s+/g,"-"),kind:"supplier",name:nm});
+  });
+  (db.calves||[]).forEach(function(c){
+    if(!c||c.deleted||!c.no)return;
+    it.push({id:"calf:"+(c.id!=null?c.id:c.no),kind:"calf",name:String(c.no),unit:"رأس",meta:c});
+  });
+  (db.transfers||[]).forEach(function(t){
+    if(!t||t.deleted)return;
+    dc.push({id:"calf-move:"+(t.id!=null?t.id:((t.date||'')+"-"+(t.no||''))),kind:"transfer",date:t.date||"",meta:t});
+  });
+  try{
+    FData.replaceKind("item",["calf"],it);
+    FData.replaceKind("place",["pen"],pl);
+    FData.replaceKind("party",["supplier"],pa);
+    FData.replaceKind("doc",["transfer"],dc);
+    return it.length+pl.length+pa.length+dc.length;
+  }catch(e){return 0;}
+}
+function cfMergeShared(db){
+  if(!window.FData||!db)return 0;
+  var add=0;
+  try{
+    FData.all("item").forEach(function(x){
+      if(x.deleted||x.kind!=="calf")return; var m=x.meta||{};
+      if(!m.no)return;
+      if(!(db.calves||[]).some(function(c){return c&&(String(c.id)===String(m.id)||String(c.no)===String(m.no))})){db.calves.push(m);add++;}
+    });
+    FData.all("place").forEach(function(x){
+      if(x.deleted||x.kind!=="pen"||!x.name)return;
+      if(!(db.pens||[]).some(function(p){return String((p&&p.name)||p||'')===x.name})){db.pens.push(x.name);add++;}
+    });
+    FData.all("party").forEach(function(x){
+      if(x.deleted||x.kind!=="supplier"||!x.name)return;
+      if((db.suppliers||[]).indexOf(x.name)<0){db.suppliers.push(x.name);add++;}
+    });
+    FData.all("doc").forEach(function(x){
+      if(x.deleted||x.kind!=="transfer")return; var m=x.meta||{};
+      if(!(db.transfers||[]).some(function(t){return t&&String(t.id)===String(m.id)})){db.transfers.push(m);add++;}
+    });
+  }catch(e){}
+  if(!localStorage.getItem(CF_MIG)){try{localStorage.setItem(CF_MIG,JSON.stringify({at:Date.now(),n:cfToShared(db)}))}catch(e){}}
+  return add;
+}
 const KEY='calf_fatten_v1';
 let DB = load();
 
@@ -233,8 +288,14 @@ function defaults(){return{
   pens:[], suppliers:['المعلم على ابو الحمد'], types:['بقري','جاموسي'], sexes:['ذكور','إناث'],
   backups:[]
 };}
-function load(){try{const d=JSON.parse(localStorage.getItem(KEY));return d?{...defaults(),...d}:defaults();}catch(e){return defaults();}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){toast('تعذّر الحفظ - وضع التصفح الخاص؟','bad');}autoBackup();}
+function load(){
+  try{var raw=localStorage.getItem(KEY);if(raw&&!localStorage.getItem(CF_BK))localStorage.setItem(CF_BK,raw);}catch(e){}
+  var out=null;
+  try{const d=JSON.parse(localStorage.getItem(KEY));out=d?{...defaults(),...d}:defaults();}catch(e){out=defaults();}
+  try{cfMergeShared(out)}catch(e){}
+  return out;
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){toast('تعذّر الحفظ - وضع التصفح الخاص؟','bad');}try{cfToShared(DB)}catch(e){}autoBackup();}
 
 /* ============ نسخ احتياطي يومي ============ */
 function autoBackup(){

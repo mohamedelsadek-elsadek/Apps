@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>دراسة جدوى تسمين بلدي</title>
+<script src="shared/data.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Readex+Pro:wght@400;600;700&display=swap" rel="stylesheet">
@@ -232,7 +233,28 @@ const fmt=(v,d=0)=>Number(v).toLocaleString("en-US",{minimumFractionDigits:d,max
 const mw=$("mw");
 for(let w=10;w<=16;w++){const o=document.createElement("option");o.value=w;o.textContent=w+" أسبوع ("+(w*7)+" يوم)";if(w===14)o.selected=true;mw.appendChild(o);}
 const DEF={};IDS.forEach(i=>DEF[i]=$(i).value);
+
+/* ===== الطبقة المشتركة (shared/data.js) ===== */
+var BD_MIG="baladi.data.v1.migrated.v1", BD_BK="baladi.data.v1.pre-migration", BD_KIND="baladi-inputs";
+function bdSnapshot(){return Object.fromEntries(IDS.map(i=>[i,$(i).value]));}
+function bdToShared(){
+  if(!window.FData)return 0;
+  try{FData.replaceKind("doc",[BD_KIND],[{id:"baladi:inputs",kind:BD_KIND,date:"",meta:bdSnapshot()}]);return 1;}catch(e){return 0;}
+}
+function bdMergeShared(){
+  var n=0;
+  if(window.FData){
+    try{
+      var rec=FData.all("doc").filter(function(d){return !d.deleted&&d.kind===BD_KIND&&d.id==="baladi:inputs"})[0];
+      if(rec&&rec.meta)IDS.forEach(function(i){var cur=$(i).value;if((cur==null||cur==="")&&rec.meta[i]!=null&&rec.meta[i]!==""){$(i).value=rec.meta[i];n++;}});
+    }catch(e){}
+  }
+  if(!localStorage.getItem(BD_MIG)){try{localStorage.setItem(BD_MIG,JSON.stringify({at:Date.now(),n:bdToShared()}))}catch(e){}}
+  return n;
+}
+try{var _b0=localStorage.getItem("baladi-feas2");if(_b0&&!localStorage.getItem(BD_BK))localStorage.setItem(BD_BK,_b0);}catch(e){}
 try{const s=JSON.parse(localStorage.getItem("baladi-feas2")||"null");if(s)IDS.forEach(i=>{if(s[i]!=null)$(i).value=s[i];});}catch(e){}
+try{bdMergeShared()}catch(e){}
 let view="W";
 
 function inputs(){const o={};IDS.forEach(i=>o[i]=parseFloat($(i).value)||0);return o;}
@@ -287,7 +309,7 @@ const COLORS={"الكتاكيت":"var(--grain)","العلف":"var(--olive)","ت�
 
 function render(){
   const p=inputs();
-  try{localStorage.setItem("baladi-feas2",JSON.stringify(Object.fromEntries(IDS.map(i=>[i,$(i).value]))));}catch(e){}
+  try{localStorage.setItem("baladi-feas2",JSON.stringify(bdSnapshot()));bdToShared();}catch(e){}
   const r=simulate(p);
   const pos=r.profit>=0;
   $("ledger").innerHTML=`<b>${fmt(p.n)}</b> كتكوت بلدي، نافق <b class="loss">${fmt(r.deadTot)}</b> طائر (${fmt(r.deadTot/p.n*100,1)}%)، نبيع <b>${fmt(r.sold)}</b> طائر عند <b>${r.M*7}</b> يوم بوزن <b>${fmt(r.wt,2)}</b> كجم = <b>${fmt(r.liveKg/1000,2)}</b> طن لحم حي، بتكلفة <b>${fmt(r.costKg,1)}</b> ج للكيلو، و${pos?"ربح":"خسارة"} <b class="${pos?"gain":"loss"}">${fmt(Math.abs(r.profit))}</b> جنيه للدورة.`;
