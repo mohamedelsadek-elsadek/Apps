@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>دليل الأماكن</title>
+<script src="shared/data.js"></script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
@@ -313,6 +314,33 @@ const LS={
 };
 let memStore={};
 
+/* ===== الطبقة المشتركة (shared/data.js) — مِرايا فقط: الصفحة دي بتقرا وتكتب على السحابة، فالنسخة المشتركة بتتكتب منها ومابتتكتبش فوقها ===== */
+var PL_MIG="places.data.v1.migrated.v1", PL_BK="places.data.v1.pre-migration";
+function plToShared(){
+  if(!window.FData)return 0;
+  if(!(categories||[]).length && !(places||[]).length)return 0;   /* ماتكتبش فاضي فوق اللي موجود */
+  var sp=[];
+  (categories||[]).forEach(function(c){ if(!c||!c.id)return; sp.push({id:"place-cat:"+c.id,kind:"place-cat",name:c.name||String(c.id),meta:c}); });
+  (places||[]).forEach(function(x){ if(!x||!x.id)return; sp.push({id:"place:"+x.id,kind:"shop",name:x.name||'',meta:x}); });
+  try{FData.replaceKind("place",["shop","place-cat"],sp);return sp.length;}catch(e){return 0;}
+}
+function plFromShared(){
+  if(!window.FData)return 0;
+  var n=0;
+  try{
+    var sp=FData.all("place");
+    if(!(places||[]).length){
+      sp.forEach(function(x){ if(x.deleted||x.kind!=="shop"||!x.meta||!x.meta.id)return;
+        if(!places.some(function(y){return String(y.id)===String(x.meta.id)})){places.push(x.meta);n++;} });
+    }
+    if(!(categories||[]).length){
+      sp.forEach(function(x){ if(x.deleted||x.kind!=="place-cat"||!x.meta||!x.meta.id)return;
+        if(!categories.some(function(y){return String(y.id)===String(x.meta.id)})){categories.push(x.meta);n++;} });
+    }
+  }catch(e){}
+  if(!localStorage.getItem(PL_MIG)){try{localStorage.setItem(PL_MIG,JSON.stringify({at:Date.now(),n:plToShared()}))}catch(e){}}
+  return n;
+}
 /* ---------- التخزين ---------- */
 let db=null, useFirebase=false;
 function loadCats(){
@@ -322,8 +350,9 @@ function loadCats(){
 function persistCats(){
   if(useFirebase){ db.ref('categories').set(categories); }
   else LS.set('places_cats',JSON.stringify(categories));
+  try{plToShared()}catch(e){}
 }
-function persistLocal(){ if(!useFirebase) LS.set('places_data',JSON.stringify(places)); }
+function persistLocal(){ if(!useFirebase) LS.set('places_data',JSON.stringify(places)); try{plToShared()}catch(e){} }
 
 function initStorage(){
   if(FIREBASE_CONFIG.databaseURL){
@@ -351,6 +380,7 @@ function initStorage(){
   } else {
     loadCats();
     places=JSON.parse(LS.get('places_data')||'[]');
+    try{plFromShared()}catch(e){}
     renderCats(); fillCatSelect(); render(); autoBackup();
   }
 }
@@ -365,10 +395,12 @@ function savePlace(p){
     persistLocal(); render();
     try{autoBackup();}catch(e){console.error('backup failed',e);}
   }
+  try{plToShared()}catch(e){}
 }
 function deletePlace(id){
   if(useFirebase) db.ref('places/'+id).remove();
   else {places=places.filter(p=>p.id!==id);persistLocal();render();try{autoBackup();}catch(e){}}
+  try{plToShared()}catch(e){}
 }
 
 /* ---------- النسخ الاحتياطي اليومي (30 يوم) ---------- */
@@ -403,7 +435,7 @@ function restoreBackup(k){
   categories=JSON.parse(JSON.stringify(b.categories||DEFAULT_CATEGORIES));
   if(useFirebase){
     const obj={}; b.places.forEach(p=>{const id=p.id||('loc_'+Math.random().toString(36).slice(2));const d={...p};delete d.id;obj[id]=d;});
-    db.ref('places').set(obj); db.ref('categories').set(categories);
+    db.ref('places').set(obj); db.ref('categories').set(categories); try{plToShared()}catch(e){}
   } else {
     places=JSON.parse(JSON.stringify(b.places)); persistLocal(); persistCats();
     renderCats(); fillCatSelect(); render();
@@ -432,7 +464,7 @@ function importData(file){
       if(d.categories&&d.categories.length) categories=d.categories;
       if(useFirebase){
         const obj={}; d.places.forEach(p=>{const id=p.id||('loc_'+Math.random().toString(36).slice(2));const x={...p};delete x.id;obj[id]=x;});
-        db.ref('places').set(obj); db.ref('categories').set(categories);
+        db.ref('places').set(obj); db.ref('categories').set(categories); try{plToShared()}catch(e){}
       } else { places=d.places; persistLocal(); persistCats(); renderCats(); fillCatSelect(); render(); }
       closeAll(); alert('تم الاستيراد ✓');
     }catch(e){ alert('الملف غير صالح'); }
