@@ -292,6 +292,7 @@ html,body{background-color:#10294d!important}
 body{font-family:Cairo,-apple-system,"SF Arabic","Segoe UI",Tahoma,sans-serif}
 </style>
 <script src="auth-gate.js"></script>
+<script src="shared/data.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -446,10 +447,28 @@ let cats = load(CATS_KEY, DEFAULT_CATS);
 const TOMB_KEY='wedding_mona_tomb_v1', METAU_KEY='wedding_mona_metau_v1';
 let tomb = load(TOMB_KEY, {});      // المصاريف الممسوحة {id: سجل بـ del:1}
 let metaU = load(METAU_KEY, 0);     // آخر تعديل للأسماء والبنود
+try{ const _b=localStorage.getItem(KEY); if(_b&&!localStorage.getItem(MN_BK)) localStorage.setItem(MN_BK,_b); }catch(e){}
+try{ if(!localStorage.getItem(MN_MIG)){ const _n=mnToShared(); if(_n>0) localStorage.setItem(MN_MIG,JSON.stringify({at:Date.now(),n:_n})); } }catch(e){}
 
 function colorOf(p){ const i=persons.indexOf(p); return PALETTE[(i<0?0:i)%PALETTE.length]; }
 
 function load(k,def){ try{ const v=JSON.parse(localStorage.getItem(k)); return v||def; }catch(e){ return def; } }
+/* ===== الطبقة المشتركة (shared/data.js) — مِرايا محلية، مفيش أي كتابة سحابية جديدة ===== */
+const MN_MIG='wedding_mona_migrated_v1', MN_BK='wedding_mona_v1.pre-migration';
+function mnNorm(s){ return String(s||'').replace(/[\u064B-\u0652]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ').trim().toLowerCase(); }
+function mnToShared(){
+  if(!window.FData) return 0;
+  let n=0;
+  function go(ent,kind,recs){ if(!recs.length) return; try{ FData.replaceKind(ent,[kind],recs); n+=recs.length; }catch(e){} }
+  const live=(data||[]).filter(x=>x&&x.id&&!x.del);
+  if(!live.length && !(persons||[]).length) return 0;
+  go('party','mona-person',(persons||[]).filter(Boolean).map(function(nm){
+    return {id:'mona-person:'+mnNorm(nm),kind:'mona-person',name:String(nm)};}));
+  go('doc','mona-expense',live.map(function(x){
+    return {id:'mona-exp:'+x.id,kind:'mona-expense',name:String(x.desc||x.cat||'مصروف'),
+            partyId:'mona-person:'+mnNorm(x.who),date:String(x.date||''),total:Number(x.amt)||0,meta:x};}));
+  return n;
+}
 function save(){
   localStorage.setItem(KEY,JSON.stringify(data));
   localStorage.setItem(SNAP_KEY,JSON.stringify(snaps));
@@ -458,6 +477,7 @@ function save(){
   localStorage.setItem(CATS_KEY,JSON.stringify(cats));
   localStorage.setItem(TOMB_KEY,JSON.stringify(tomb));
   localStorage.setItem(METAU_KEY,JSON.stringify(metaU));
+  try{ mnToShared(); }catch(e){}
 }
 
 function fillSelect(el,arr,keepEmpty){
