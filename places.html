@@ -460,13 +460,30 @@ function importData(file){
     try{
       const d=JSON.parse(r.result);
       if(!Array.isArray(d.places)) throw 0;
-      if(!confirm('استيراد '+d.places.length+' مكان؟ ده هيستبدل البيانات الحالية.'))return;
-      if(d.categories&&d.categories.length) categories=d.categories;
+      /* دمج: بيضيف الأماكن الناقصة بس، ومش بيمسح ولا بيعدّل أي مكان موجود */
+      const norm=s=>String(s||'').trim().replace(/\s+/g,' ').toLowerCase();
+      const near=(a,b)=>typeof a.lat==='number'&&typeof b.lat==='number'&&typeof a.lng==='number'&&typeof b.lng==='number'
+        ? haversine(a.lat,a.lng,b.lat,b.lng)<0.05 : (a.lat==null&&b.lat==null);
+      const ids=new Set(places.map(p=>p.id));
+      const isDup=p=>(p.id&&ids.has(p.id))||places.some(q=>norm(q.name)===norm(p.name)&&near(q,p));
+      const fresh=d.places.filter(p=>p&&p.name&&!isDup(p));
+      const catIds=new Set(categories.map(c=>c.id));
+      const newCats=(d.categories||[]).filter(c=>c&&c.id&&!catIds.has(c.id));
+      if(!fresh.length&&!newCats.length){alert('كل الأماكن اللي في الملف موجودة بالفعل ✓');return;}
+      if(!confirm('هيتضاف '+fresh.length+' مكان جديد'+(newCats.length?' و'+newCats.length+' تصنيف':'')+'.\nالأماكن الموجودة ('+places.length+') مش هتتلمس. نكمّل؟'))return;
+      try{autoBackup();}catch(e){}
+      if(newCats.length){categories=categories.concat(newCats);}
       if(useFirebase){
-        const obj={}; d.places.forEach(p=>{const id=p.id||('loc_'+Math.random().toString(36).slice(2));const x={...p};delete x.id;obj[id]=x;});
-        db.ref('places').set(obj); db.ref('categories').set(categories); try{plToShared()}catch(e){}
-      } else { places=d.places; persistLocal(); persistCats(); renderCats(); fillCatSelect(); render(); }
-      closeAll(); alert('تم الاستيراد ✓');
+        const obj={}; fresh.forEach(p=>{const id=(p.id&&!ids.has(p.id))?p.id:('loc_'+Math.random().toString(36).slice(2));const x={...p};delete x.id;delete x._dist;obj[id]=x;});
+        if(fresh.length) db.ref('places').update(obj);
+        if(newCats.length) db.ref('categories').set(categories);
+        try{plToShared()}catch(e){}
+      } else {
+        fresh.forEach(p=>{const x={...p};delete x._dist;if(!x.id||ids.has(x.id))x.id='loc_'+Math.random().toString(36).slice(2);places.push(x);});
+        persistLocal(); persistCats();
+      }
+      renderCats(); fillCatSelect(); render();
+      closeAll(); alert('اتضاف '+fresh.length+' مكان ✓');
     }catch(e){ alert('الملف غير صالح'); }
   };
   r.readAsText(file);
