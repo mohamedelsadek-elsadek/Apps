@@ -133,6 +133,69 @@
      "title": "البلوك الثالث",
      "units": [
       {
+       "id": "u3-videos",
+       "title": "حلقات العلماء العرب",
+       "ico": "🎬",
+       "lessons": [
+        {
+         "id": "ar-b3-u3-video-zewail",
+         "title": "أحمد زويل",
+         "ico": "🏆",
+         "file": "lessons/ar-b3-u3-video-zewail.json",
+         "episode": true
+        },
+        {
+         "id": "ar-b3-u3-video-jabir",
+         "title": "جابر بن حيان",
+         "ico": "⚗️",
+         "file": "lessons/ar-b3-u3-video-jabir.json",
+         "episode": true
+        },
+        {
+         "id": "ar-b3-u3-video-samira",
+         "title": "سميرة موسى",
+         "ico": "🔬",
+         "file": "lessons/ar-b3-u3-video-samira.json",
+         "episode": true
+        },
+        {
+         "id": "ar-b3-u3-video-khwarizmi",
+         "title": "الخوارزمي",
+         "ico": "🧮",
+         "file": "lessons/ar-b3-u3-video-khwarizmi.json",
+         "episode": true
+        },
+        {
+         "id": "ar-b3-u3-video-yacoub",
+         "title": "مجدي يعقوب",
+         "ico": "🫀",
+         "file": "lessons/ar-b3-u3-video-yacoub.json",
+         "episode": true
+        },
+        {
+         "id": "ar-b3-u3-video-farabi",
+         "title": "الفارابي",
+         "ico": "📚",
+         "file": "lessons/ar-b3-u3-video-farabi.json",
+         "episode": true
+        },
+        {
+         "id": "ar-b3-u3-video-ibnsina",
+         "title": "ابن سينا",
+         "ico": "🩺",
+         "file": "lessons/ar-b3-u3-video-ibnsina.json",
+         "episode": true
+        },
+        {
+         "id": "ar-b3-u3-video-review",
+         "title": "مراجعة الوحدة",
+         "ico": "📝",
+         "file": "lessons/ar-b3-u3-video-review.json",
+         "episode": true
+        }
+       ]
+      },
+      {
        "id": "u3",
        "title": "الوحدة الثالثة: العلماء العرب",
        "ico": "🔬",

@@ -115,6 +115,8 @@ table{width:100%;border-collapse:collapse;font-family:Cairo;font-size:15px} td,t
 .brand{white-space:nowrap}.pill{white-space:nowrap}
 @media(max-width:430px){.brand span{display:none}.pill{font-size:15px;padding:4px 9px}}
 .vbox{position:relative;padding-top:56.25%;border-radius:14px;overflow:hidden;background:#000;margin-bottom:8px}.vbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.stop.vid{background:#ffe9e9}
+.vbox.drive-video{padding-top:0;aspect-ratio:16/9}.vbox.drive-video.portrait{width:min(100%,345px,36vh);margin-inline:auto;aspect-ratio:9/16}
+a.stop.episode-paper{color:inherit;text-decoration:none}.episode-jump{margin:0 0 15px}.episode-jump button{background:#ffe9e9}
 #view.en .txt,#view.en .q,#view.en .opt,#view.en .sub,#view.en .note,#view.en .crumb,#view.en .stop small,#view.en .hint{font-family:'Nunito','Baloo Bhaijaan 2',system-ui,sans-serif}
 #view.en .txt{font-size:21px;line-height:1.7}
 #view.en .opt,#view.en .stop,#view.en .q,#view.en .txt,#view.en .labneed,#view.en .hint,#view.en h1,#view.en h2{text-align:left}#view.en .labneed{font-family:Nunito,system-ui,sans-serif}#view.en .stop b{font-family:Nunito,'Baloo Bhaijaan 2',system-ui,sans-serif}
@@ -244,9 +246,12 @@ function initSync(){ setTimeout(()=>{ if(SYNC!=="on") goRest(); setTimeout(diag,
 function attachKid(id){ if(REST) return restPull(); if(!DB) return; if(REF) REF.off(); REF=DB.ref("yahia_world/kids/"+id+"/state");
   REF.on("value",snap=>{ if(KID!==id) return; SYNC="on"; const r=snap.val(); const ch=mergeInto(S,r); save(true);
     if(ch||!r) pushSync(); if(ch) refreshView(); },()=>{SYNC="err"}); }
-async function useKid(id){ KID=id; for(const k in LCACHE) delete LCACHE[k]; try{M=await loadCur(kidCur(KIDS[id]))}catch(e){}; try{localStorage.setItem("yw-kid",id)}catch(e){} S=loadKidLocal(id); save(true); attachKid(id); $("kidPill").textContent=kid().emoji+" "+kid().name; route("home"); }
+async function useKid(id){ KID=id; for(const k in LCACHE) delete LCACHE[k]; try{M=await loadCur(kidCur(KIDS[id]))}catch(e){}; try{localStorage.setItem("yw-kid",id)}catch(e){} S=loadKidLocal(id); save(true); attachKid(id); $("kidPill").textContent=kid().emoji+" "+kid().name; if(!openEpisodeLink())route("home"); }
 function setCloud(){const c=$("cloud");if(c)c.textContent=SYNC==="on"?"☁️":SYNC==="err"?"⚠️":"⏳"}
 setInterval(setCloud,1500);
+let pendingEpisodeLink=location.hash==="#arab-scientists-episodes";
+function openEpisodeLink(){if(!pendingEpisodeLink||!KID||!M||!M.subjects.some(s=>s.id==="ar"&&s.blocks.some(b=>b.units.some(u=>u.id==="u3-videos"))))return false;
+  pendingEpisodeLink=false; route("subject","ar"); requestAnimationFrame(()=>$('arab-scientists-episodes')?.scrollIntoView()); return true;}
 function refreshView(){ const v=$("view"); const r=v&&v.dataset.r; if(r==="home")viewHome(); else if(r==="parent")viewParent(PKID); else if(r==="kids")viewKids(); }
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -363,10 +368,12 @@ function countLessons(s){let n=0;(s.blocks||[]).forEach(b=>b.units.forEach(u=>u.
 
 function viewSubject(sid){
   const s=M.subjects.find(x=>x.id===sid);
+  const episodes=s.blocks.some(b=>b.units.some(u=>u.id==="u3-videos"));
   $("view").innerHTML=`<div class="top"><button class="back" onclick="route('home')">${tr("→ المواد","← Subjects")}</button><span class="pill">${s.ico} ${esc(s.title)}</span></div>
-  ${s.blocks.map(b=>`<div class="block"><h2>🗺️ ${esc(b.title)}</h2>${b.units.map(u=>`<div class="unit"><h3>${u.ico} ${esc(u.title)}</h3><div class="path">
-    ${u.lessons.map(l=>{const lock=!l.file;const n=lessonDone(l.id);return `<button class="stop ${lock?"lock":""} ${n>=5?"done":""}" ${lock?"disabled":""} onclick="route('lesson','${l.id}')">
-    <span class="ico">${l.ico}</span><span><b>${esc(l.title)}</b><small>${lock?tr("قريبًا","Coming soon"):n?tr(`خلّصت ${n} محطات`,`${n} stations done`):tr("ابدأ المغامرة","Start the adventure")}</small></span><span class="st">${lock?"🔒":n>=5?"✅":"▶️"}</span></button>`}).join("")}
+  ${episodes?`<div class="path episode-jump"><button class="stop" onclick="$('arab-scientists-episodes').scrollIntoView()"><span class="ico">🎬</span><span><b>حلقات العلماء العرب</b><small>شاهد وراجع وجاوب · البلوك الثالث</small></span><span class="st">↓</span></button></div>`:""}
+  ${s.blocks.map(b=>`<div class="block"><h2>🗺️ ${esc(b.title)}</h2>${b.units.map(u=>`<div class="unit"${u.id==="u3-videos"?' id="arab-scientists-episodes"':""}><h3>${u.ico} ${esc(u.title)}</h3><div class="path">
+    ${u.lessons.map(l=>{const lock=!l.file;const n=lessonDone(l.id);const done=n>=(l.episode?2:5);return `<button class="stop ${lock?"lock":""} ${done?"done":""}" ${lock?"disabled":""} onclick="route('lesson','${l.id}')">
+    <span class="ico">${l.ico}</span><span><b>${esc(l.title)}</b><small>${lock?tr("قريبًا","Coming soon"):n?tr(`خلّصت ${n} محطات`,`${n} stations done`):tr("ابدأ المغامرة","Start the adventure")}</small></span><span class="st">${lock?"🔒":done?"✅":"▶️"}</span></button>`}).join("")}
   </div></div>`).join("")}</div>`).join("")}`;
 }
 
@@ -375,22 +382,32 @@ async function viewLesson(id){
   $("view").innerHTML=`<p class="note">جاري تحميل الدرس…</p>`;
   try{L=await loadLesson(id)}catch(e){$("view").innerHTML=`<div class="err">الدرس مش متاح دلوقتي.</div>`;return}
   const d=S.done[id]||{};
+  const paper=driveFileId(L.worksheetDriveId);
   $("view").innerHTML=`<div class="top"><button class="back" onclick="route('subject','${meta.subject.id}')">${tr("→ الخريطة","← Map")}</button><span class="pill">${meta.ico} ${esc(L.title)}</span></div>
   <p class="crumb">${esc(meta.subject.title)} · ${esc(meta.block.title)} · ${esc(meta.unit.title)}</p>
   <div class="unit"><div class="path">${allVids(id).length?`<button class="stop vid" onclick="route('video')"><span class="ico">🎬</span><span><b>${tr("شوف بعينك","Watch & Learn")}</b><small>${tr("فيديو قصير عن الدرس",allVids(id).length+" short video"+(allVids(id).length>1?"s":""))}</small></span><span class="st">▶️</span></button>`:""}${L.activities.map((a,i)=>`<button class="stop ${d[i]?"done":""}" onclick="route('act',${i})">
-    <span class="ico">${a.ico||"⭐"}</span><span><b>${esc(a.title)}</b><small>${esc(a.prompt||((a.sub||(LANG!=="ar"?{story:"Listen and read",cards:"Flip the cards",match:"Find the pairs",quiz:"The big quiz",lab:"Try it at home",write:"Writing",calc:"Type the answer"}:{story:"اسمع وتابع",cards:"اقلب الكروت",match:"لاقي الأزواج",quiz:"الكويز الكبير",lab:"جرّبها في البيت",write:"التعبير خطوة بخطوة"})[a.type])||""))}</small></span><span class="st">${d[i]?"✅":"▶️"}</span></button>`).join("")}</div></div>`;
+    <span class="ico">${a.ico||"⭐"}</span><span><b>${esc(a.title)}</b><small>${esc(a.prompt||((a.sub||(LANG!=="ar"?{story:"Listen and read",cards:"Flip the cards",match:"Find the pairs",quiz:"The big quiz",lab:"Try it at home",write:"Writing",calc:"Type the answer"}:{story:"اسمع وتابع",cards:"اقلب الكروت",match:"لاقي الأزواج",quiz:"الكويز الكبير",lab:"جرّبها في البيت",write:"التعبير خطوة بخطوة"})[a.type])||""))}</small></span><span class="st">${d[i]?"✅":"▶️"}</span></button>`).join("")}${paper?`<a class="stop episode-paper" href="${driveURL(paper,"view")}" target="_blank" rel="noopener noreferrer"><span class="ico">📄</span><span><b>${id.endsWith("-review")?"امتحان الوحدة للطباعة":"ورقة المراجعة للطباعة"}</b><small>أسئلة وإجابات · PDF</small></span><span class="st">↗</span></a>`:""}</div></div>`;
 }
 
-function allVids(id){const out=[],seen=new Set();const p=lessonVid(id);if(p){out.push({id:p,t:tr("فيديو اختاره بابا","Picked by Dad")});seen.add(p)}
-  const Ls=LCACHE[id]; ((Ls&&Ls.videos)||[]).forEach(v=>{if(!seen.has(v.id)){out.push(v);seen.add(v.id)}}); return out}
+const driveFileId=s=>typeof s==="string"&&/^[A-Za-z0-9_-]{15,80}$/.test(s)?s:"";
+const driveURL=(id,mode)=>`https://drive.google.com/file/d/${id}/${mode}`;
+function allVids(id){const out=[],seen=new Set();
+  const add=v=>{if(!v||typeof v!=="object")return; const provider=v.provider==="drive"?"drive":"youtube";
+    const raw=provider==="drive"?driveFileId(v.id):ytId(v.id); const key=provider+":"+raw;
+    if(raw&&!seen.has(key)){seen.add(key);out.push({provider,id:raw,t:v.t,portrait:provider==="drive"&&v.portrait===true})}};
+  const p=lessonVid(id);if(p)add({id:p,t:tr("فيديو اختاره بابا","Picked by Dad")});
+  const lesson=LCACHE[id]; if(lesson&&Array.isArray(lesson.videos))lesson.videos.forEach(add); return out}
 function viewVideo(){const vs=allVids(LID);if(!vs.length)return route('lesson',LID); let vi=0;
-  const draw=()=>{const v=vs[vi].id;
+  if(window.matchMedia("(max-width: 540px) and (orientation: portrait)").matches){const i=vs.findIndex(v=>v.portrait);if(i>=0)vi=i}
+  const draw=()=>{const v=vs[vi], drive=v.provider==="drive";
+  const src=drive?driveURL(v.id,"preview"):`https://www.youtube-nocookie.com/embed/${v.id}?rel=0&modestbranding=1&playsinline=1`;
+  const link=drive?driveURL(v.id,"view"):`https://www.youtube.com/watch?v=${v.id}`;
   $("view").innerHTML=`<div class="top"><button class="back" onclick="route('lesson','${LID}')">${tr("→ الدرس","← Lesson")}</button><span class="pill">🎬 ${tr("شوف بعينك","Watch & Learn")}</span></div>
-  ${vs.length>1?`<div class="row2" style="flex-wrap:wrap">${vs.map((x,i)=>`<button class="btn ${i===vi?"p":"w"}" data-v="${i}" style="font-size:15px">${i+1}. ${esc(x.t||"")}</button>`).join("")}</div>`:""}
-  <div class="card"><div class="vbox"><iframe src="https://www.youtube-nocookie.com/embed/${v}?rel=0&modestbranding=1&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
-  <p class="note" style="text-align:center">${tr("لو الفيديو ماظهرش:","Video not showing?")} <a href="https://www.youtube.com/watch?v=${v}" target="_blank" rel="noopener">${tr("افتحه على يوتيوب ↗","Open on YouTube ↗")}</a></p>
-  <div class="row2"><button class="btn g big" onclick="route('act',0)">${tr("يلا نبدأ القصة ←","Let's start →")}</button></div></div>`;
-  document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{vi=+b.dataset.v;draw()});};draw();}
+  ${vs.length>1?`<div class="row2" style="flex-wrap:wrap">${vs.map((x,i)=>`<button class="btn ${i===vi?"p":"w"}" data-v="${i}" aria-pressed="${i===vi}" style="font-size:15px">${x.t?esc(x.t):i+1}</button>`).join("")}</div>`:""}
+  <div class="card" style="margin-top:10px"><div class="vbox${drive?" drive-video":""}${v.portrait?" portrait":""}"><iframe src="${src}" title="${esc(L.title)}${v.t?" · "+esc(v.t):""}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+  <p class="note" style="text-align:center">${tr("لو الفيديو ماظهرش:","Video not showing?")} <a href="${link}" target="_blank" rel="noopener noreferrer">${drive?tr("افتح الفيديو على درايف ↗","Open on Google Drive ↗"):tr("افتحه على يوتيوب ↗","Open on YouTube ↗")}</a></p>
+  <div class="row2"><button class="btn g big" onclick="route('act',0)">${L.worksheetDriveId?"يلا نراجع الحلقة ←":tr("يلا نبدأ القصة ←","Let's start →")}</button></div></div>`;
+  document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{if(vi!==+b.dataset.v){vi=+b.dataset.v;draw();document.querySelector(`[data-v="${vi}"]`).focus({preventScroll:true})}});};draw();}
 function shell(inner){return `<div class="top"><button class="back" onclick="route('lesson','${LID}')">${tr("→ الدرس","← Lesson")}</button><span class="pill">${ACT.ico||""} ${esc(ACT.title)}</span></div>${inner}`}
 function viewAct(i){AIDX=i;ACT=L.activities[i];({story:actStory,cards:actCards,match:actMatch,sort:actSort,quiz:actQuiz,lab:actLab,write:actWrite,calc:actCalc})[ACT.type]();}
 function finish(stars,title,sub,ico){
@@ -635,7 +652,7 @@ function vidRows(PM){const r=[];(PM||M).subjects.forEach(s=>(s.blocks||[]).forEa
   r.push(`<tr><td>${l.ico} ${esc(l.title)}<br><a class="note" href="https://www.youtube.com/results?search_query=${q}&sp=EgIYAQ%253D%253D" target="_blank" rel="noopener">🔎 دوّر على يوتيوب</a></td>
   <td><input id="vi-${l.id}" placeholder="الصق لينك الفيديو" value="${v?"https://youtu.be/"+v:""}" style="width:100%;padding:6px;border-radius:8px;border:1px solid #ccc;font:inherit;direction:ltr">
   <div style="margin-top:4px"><button class="back" data-vl="${l.id}">حفظ</button> ${v?`<button class="back" data-vl="${l.id}" data-x="1">مسح</button>`:""} <span class="vst note"></span></div></td></tr>`)}))));return r.join("")}
-(async()=>{ if(KID&&KIDS[KID]){S=loadKidLocal(KID);$("kidPill").textContent=kid().emoji+" "+kid().name} else $("kidPill").textContent="👤 اختار"; save(true); initSync(); try{M=await loadCur(kidCur(KIDS[KID])); route(KID&&KIDS[KID]?"home":"kids")}catch(e){$("view").innerHTML=`<div class="err">مش قادر أحمّل المنصة. جرّب تفتحها تاني.</div>`}})();
+(async()=>{ if(KID&&KIDS[KID]){S=loadKidLocal(KID);$("kidPill").textContent=kid().emoji+" "+kid().name} else $("kidPill").textContent="👤 اختار"; save(true); initSync(); try{M=await loadCur(kidCur(KIDS[KID])); if(!openEpisodeLink())route(KID&&KIDS[KID]?"home":"kids")}catch(e){$("view").innerHTML=`<div class="err">مش قادر أحمّل المنصة. جرّب تفتحها تاني.</div>`}})();
 </script>
 </body>
 </html>
