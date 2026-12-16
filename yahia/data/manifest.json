@@ -193,7 +193,8 @@
          "file": "lessons/ar-b3-u3-video-review.json",
          "episode": true
         }
-       ]
+       ],
+       "anchor": "arab-scientists-episodes"
       },
       {
        "id": "u3",
@@ -1262,6 +1263,27 @@
          "ico": "🏺",
          "file": "lessons/so-b2-u2-l4.json",
          "vq": "صناعة الفخار للأطفال"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "b3",
+     "title": "البلوك الثالث",
+     "units": [
+      {
+       "id": "u3",
+       "title": "الوحدة الثالثة: البيئة الصحراوية وأشكال السطح",
+       "ico": "🏜️",
+       "anchor": "so-desert-lesson",
+       "lessons": [
+        {
+         "id": "so-b3-u3-video-desert",
+         "title": "البيئة الصحراوية وأشكال السطح في مصر",
+         "ico": "🏜️",
+         "file": "lessons/so-b3-u3-video-desert.json",
+         "episode": true
         }
        ]
       }
