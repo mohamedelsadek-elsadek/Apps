@@ -966,6 +966,26 @@
          "vq": "sieving filtration evaporation for kids"
         }
        ]
+      },
+      {
+       "id": "u7",
+       "title": "Unit 7: Our Body — جسم الإنسان",
+       "ico": "🧍",
+       "anchor": "body-unit",
+       "lessons": [
+        {
+         "id": "sc-b3-u7-l1",
+         "title": "Healthy Food & Our Body",
+         "ico": "🍎",
+         "file": "lessons/sc-b3-u7-l1.json"
+        },
+        {
+         "id": "sc-b3-u7-l2",
+         "title": "Teeth, Skeleton & Muscles",
+         "ico": "🦷",
+         "file": "lessons/sc-b3-u7-l2.json"
+        }
+       ]
       }
      ]
     }
