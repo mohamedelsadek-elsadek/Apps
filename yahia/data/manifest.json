@@ -1304,6 +1304,20 @@
          "ico": "🏜️",
          "file": "lessons/so-b3-u3-video-desert.json",
          "episode": true
+        },
+        {
+         "id": "so-b3-u3-video-climate",
+         "title": "مناخ الصحرا والمية والحياة",
+         "ico": "🌡️",
+         "file": "lessons/so-b3-u3-video-climate.json",
+         "episode": true
+        },
+        {
+         "id": "so-b3-u3-video-settlers",
+         "title": "سكان الصحرا بين زمان والنهاردة",
+         "ico": "🏕️",
+         "file": "lessons/so-b3-u3-video-settlers.json",
+         "episode": true
         }
        ]
       }
