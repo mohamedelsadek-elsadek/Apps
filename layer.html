@@ -208,7 +208,7 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>نظام إدارة مزرعة الدجاج البياض v3.7</title>
+<title>نظام إدارة مزرعة الدجاج البياض v3.8</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -4754,6 +4754,7 @@ async function startApp(){
     }catch(e){ updateCloudBadge('offline'); toast('تعذّر الاتصال — وضع محلي','err'); }
   } else updateCloudBadge('local');
   autoBackup(); go('dashboard');
+  setTimeout(()=>{ try{ showEstimatesModal(false); }catch(e){} },900);
   }catch(e){ showRecovery(e); }
 }
 
@@ -5494,6 +5495,62 @@ if('serviceWorker' in navigator){
 
 boot();
 
+
+/* ============ v3.8: 🟡 شاشة القيود التقديرية — بتفتح مع كل فتحة للبرنامج ============
+   أي قيد عليه est:true أو في ملاحظته كلمة «تقديري» (مصروفات، حساب د سامح، إيرادات، مبيعات العنابر)
+   بيظهر هنا لحد ما تكتب المبلغ الفعلي وتأكده. */
+const EST_LISTS=[['cashOut','مصروفات','category'],['samehCosts','حساب د سامح','item'],['cashIn','إيرادات','source']];
+function _isEstRec(r){ return !!r && (r.est===true || /تقديري/.test(String(r.note||''))); }
+function collectEstimates(){
+  const out=[];
+  (ORG.companies||[]).forEach((c,ci)=>(c.farms||[]).forEach((f,fi)=>{
+    const db=f.db||{};
+    EST_LISTS.forEach(([key,label,catF])=>{ (Array.isArray(db[key])?db[key]:[]).forEach((r,i)=>{ if(_isEstRec(r)) out.push({ci,fi,cid:c.id,fid:f.id,key,i,farm:f.name||'',sec:label,cat:r[catF]||'',date:r.date||'',amount:Number(r.amount)||0,note:r.note||''}); }); });
+    (db.houses||[]).forEach((h,hi)=>(h.sales||[]).forEach((r,i)=>{ if(_isEstRec(r)) out.push({ci,fi,key:'sales',hi,i,farm:f.name||'',sec:'مبيعات '+(h.name||''),cat:r.trader||'',date:r.date||'',amount:(Number(r.dishes)||0)*(Number(r.dishPrice)||0),note:r.note||''}); }));
+  }));
+  return out.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+}
+window.showEstimatesModal=(f)=>showEstimatesModal(f);
+/* بنلاقي القيد بمحتواه مش بترتيبه: لو مزامنة من جهاز تاني غيّرت الترتيب والشاشة مفتوحة، المبلغ مايتكتبش على قيد غلط */
+function _estRecRef(e){
+  const c=(ORG.companies||[]).find(x=>x.id===e.cid), f=c&&(c.farms||[]).find(x=>x.id===e.fid); if(!f||!f.db) return null;
+  const arr=Array.isArray(f.db[e.key])?f.db[e.key]:[], catF=(EST_LISTS.find(x=>x[0]===e.key)||[])[2];
+  const ok=r=>_isEstRec(r)&&(r.date||'')===e.date&&(Number(r.amount)||0)===e.amount&&(r.note||'')===e.note&&(r[catF]||'')===e.cat;
+  return ok(arr[e.i])?arr[e.i]:(arr.find(ok)||null);
+}
+function showEstimatesModal(force){
+  let list=[]; try{ list=collectEstimates(); }catch(err){ console.error(err); return; }
+  if(!list.length){ if(force) toast('مفيش قيود تقديرية — كله فعلي ✓'); return; }
+  const tot=list.reduce((s,e)=>s+e.amount,0);
+  const rows=list.map((e,n)=>`<div style="border:1px solid var(--line2);border-radius:14px;padding:12px 14px;margin-bottom:10px;background:var(--panel2)">
+      <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap">
+        <b>${esc(fmtDate(e.date))} — ${esc(e.sec)}${e.cat?' ('+esc(e.cat)+')':''}</b>
+        <span style="font-weight:800;color:#b7791f">${fmtN(e.amount)} تقديري</span>
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin:6px 0 10px">${esc(e.note)}</div>
+      ${e.key==='sales'?'<div style="font-size:12px">عدّلها من صفحة المبيعات</div>':`<div style="display:flex;gap:8px"><input class="est-real" data-n="${n}" type="number" inputmode="decimal" placeholder="المبلغ الفعلي" style="flex:1;min-width:0"><button class="btn green est-ok" data-n="${n}">تأكيد</button></div>`}
+    </div>`).join('');
+  openModal(`<div class="modal-head"><h3>🟡 قيود تقديرية مستنية التكلفة الفعلية (${list.length})</h3><button class="x" id="estX">×</button></div>
+    <div class="modal-body"><div class="full">
+      <div style="margin-bottom:10px;font-size:13px">إجمالي التقديري: <b>${fmtN(tot)}</b> ${esc(DB.currency||'ج.م')} — اكتب المبلغ الفعلي ودوس «تأكيد» لما الفاتورة توصل.</div>
+      ${rows}
+    </div></div>
+    <div class="modal-foot"><button class="btn" id="estLater">افتكرني المرة الجاية</button></div>`);
+  ['#estX','#estLater'].forEach(q=>{ const el=document.querySelector(q); if(el) el.onclick=closeModal; });
+  document.querySelectorAll('.est-ok').forEach(b=>b.onclick=()=>{
+    const n=+b.dataset.n, e=list[n], inp=document.querySelector('.est-real[data-n="'+n+'"]'); const v=Number(inp&&inp.value);
+    if(!(v>0)){ toast('اكتب المبلغ الفعلي الأول','err'); return; }
+    try{
+      const r=_estRecRef(e); if(!r){ toast('القيد ده اتغيّر من جهاز تاني — راجع القايمة','err'); showEstimatesModal(true); return; }
+      const old=r.amount; r.amount=v; delete r.est;
+      r.note=String(r.note||'').replace(/\s*\(?تقديري[^)—]*\)?/g,'').trim()+' — فعلي '+fmtN(v)+' (كان مقدّر '+fmtN(old)+')';
+      if((getActiveFarm()||{}).id===e.fid) auditLog('تأكيد قيد تقديري', `${e.date} — ${e.sec} — ${fmtN(old)} ← ${fmtN(v)}`);
+      save(); toast('اتسجل الفعلي ✓');
+      try{ (PAGES[currentPage()]||renderDashboard)(); }catch(_){}
+      showEstimatesModal(true);
+    }catch(err){ console.error(err); toast('حصل خطأ — ماتسجلش','err'); }
+  });
+}
 </script>
 </body>
 </html>
