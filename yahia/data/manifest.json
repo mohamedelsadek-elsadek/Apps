@@ -1318,6 +1318,20 @@
          "ico": "🏕️",
          "file": "lessons/so-b3-u3-video-settlers.json",
          "episode": true
+        },
+        {
+         "id": "so-b3-u3-video-activities",
+         "title": "أنشطة سكان الصحرا",
+         "ico": "🐫",
+         "file": "lessons/so-b3-u3-video-activities.json",
+         "episode": true
+        },
+        {
+         "id": "so-b3-u3-review",
+         "title": "مراجعة شاملة — الوحدة الثالثة",
+         "ico": "📝",
+         "file": "lessons/so-b3-u3-review.json",
+         "episode": true
         }
        ]
       }
