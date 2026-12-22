@@ -208,7 +208,7 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>الشيكات والأقساط v3.7</title>
+<title>الشيكات والأقساط v3.8</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -549,7 +549,7 @@ tbody tr:hover td{background:#f1f8f4!important}
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <div class="logo">🧾</div>
-      <div><h1>إدارة الشيكات</h1><span>والأقساط — <b id="appVer">v3.7</b></span></div>
+      <div><h1>إدارة الشيكات</h1><span>والأقساط — <b id="appVer">v3.8</b></span></div>
     </div>
     <a class="nav-item active" data-page="dashboard"><span class="ico">🏠</span> لوحة التحكم</a>
     <a class="nav-item" data-page="checks"><span class="ico">🧾</span> الشيكات <span class="badge" id="navChecksBadge" style="display:none"></span></a>
@@ -603,8 +603,10 @@ tbody tr:hover td{background:#f1f8f4!important}
    لو اتملت، الكتابة كانت بتوقف البرنامج كله — دلوقتي بنفضّي نسخنا الاحتياطية المحلية ونكمل،
    ولو برضه مفيش مساحة البرنامج بيكمل شغل والسحابة شايلة البيانات. */
 function lsSafeSet(k,v){
-  try{ localStorage.setItem(k,v); return true; }catch(e){}
-  try{ if(k!=='cheques_erp_backups_v1'){ localStorage.removeItem('cheques_erp_backups_v1'); localStorage.setItem(k,v); return true; } }catch(e){}
+  /* الحفظ نجح → النسخة اللي في المخزن الاحتياطي بقت قديمة: نمسحها ونسجّل وقت الحفظ، عشان ماترجعش تكتب فوق الجديد */
+  function ok(){ try{ localStorage.setItem(k+'.t',String(Date.now())); }catch(e){} try{ if(window.SafeSync) SafeSync.idbDel('ls:'+k); }catch(e){} return true; }
+  try{ localStorage.setItem(k,v); return ok(); }catch(e){}
+  try{ if(k!=='cheques_erp_backups_v1'){ localStorage.removeItem('cheques_erp_backups_v1'); localStorage.setItem(k,v); return ok(); } }catch(e){}
   window.__lsFull=true; console.warn('مساحة التخزين المحلية مليانة — '+k); return window.SafeSync?SafeSync.lsSet(k,v):false;
 }
 window.addEventListener('error',function(e){ showBootErr((e.message||'')+' @'+(e.lineno||'')); });
@@ -644,7 +646,7 @@ function fbIsConfigured(){ const c=fbGetConfig(); return c && c.apiKey && c.data
 /* ---------- تحميل مكتبات Firebase ديناميكياً (modular v10) ---------- */
 let _fbLib=null;
 /* نفس مكتبة Firebase (compat 9.23) اللي باقي برامج المركز شغالة بيها — متغلّفة بنفس أسماء الدوال */
-function _loadScript(src){ return new Promise((res,rej)=>{ if(document.querySelector('script[src="'+src+'"]')) return res(); const s=document.createElement('script'); s.src=src; s.onload=res; s.onerror=()=>rej(new Error('مقدرتش أحمّل مكتبة السحابة — اتأكد من النت')); document.head.appendChild(s); }); }
+function _loadScript(src){ return new Promise((res,rej)=>{ const old=document.querySelector('script[src="'+src+'"]'); if(old&&old.dataset.ok) return res(); if(old) old.remove(); const s=document.createElement('script'); s.src=src; s.onload=()=>{ s.dataset.ok='1'; res(); }; s.onerror=()=>rej(new Error('مقدرتش أحمّل مكتبة السحابة — اتأكد من النت')); document.head.appendChild(s); }); }
 async function fbLoadLib(){
   if(_fbLib) return _fbLib;
   await _loadScript('https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js');
@@ -673,13 +675,15 @@ async function fbInit(onData){
   FB.db = L.getDatabase(FB.app);
   const root = cfg.workspace || 'main';
   FB.ref   = L.ref(FB.db, 'erp/'+root+'/data');
-  FB.bkRef = L.ref(FB.db, 'erp/'+root+'/backups');
+  FB.bkPath= 'erp/'+root+'/backups';
+  FB.bkRef = L.ref(FB.db, FB.bkPath);
   FB._L = L;
   FB.onData = onData;
   FB.ready = true;
 
   // الاشتراك في التحديثات اللحظية من كل الأجهزة
   if(FB._sub) return true; FB._sub=true;
+  FB.db.ref('.info/connected').on('value',s=>{ FB.online=!!s.val(); if(FB.ready) updateCloudBadge(FB.online?'online':'offline'); });
   L.onValue(FB.ref, (snap)=>{
     if(FB.suppress){ FB._pendingVal=snap.val(); return; }   // صدى كتابتنا — بس بنحتفظ بآخر قيمة عشان مانفوّتش تعديل جهاز تاني
     FB._replay(snap.val());
@@ -716,14 +720,38 @@ function fbPush(dbObj){
   }, 250);
 }
 
+/* استبدال كامل مقصود (استعادة/استيراد/مسح) — من غير دمج ومن غير حارس الحذف الجماعي */
+async function fbReplace(dbObj){
+  clearTimeout(_pushT);
+  for(let i=0;_pushBusy&&i<100;i++) await new Promise(r=>setTimeout(r,100));
+  if(_pushBusy) throw new Error('فيه رفع لسه شغال');
+  _pushBusy=true; _pushAgain=false; FB.suppress=true;
+  try{
+    const v=JSON.parse(JSON.stringify(dbObj)); v._updatedAt=Date.now();
+    await FB._L.set(FB.ref,v);
+    SafeSync.commitBase('checks',v); FB._pendingVal=null;
+  }finally{
+    _pushBusy=false;
+    setTimeout(()=>{ FB.suppress=false; const pv=FB._pendingVal; FB._pendingVal=null; if(pv&&!_pushBusy) FB._replay&&FB._replay(pv); },400);
+    if(_pushAgain){ _pushAgain=false; fbPush(FB.getLocal?FB.getLocal():dbObj); }
+  }
+}
+
 /* ---------- نسخة احتياطية سحابية ---------- */
-async function fbWriteBackups(arr){
-  if(!FB.ready) return;
-  try{ await FB._L.set(FB.bkRef, arr); }catch(e){}
+/* كل نسخة في مكان لوحدها (باليوم)، عشان جهاز مايمسحش نسخ جهاز تاني */
+async function fbWriteBackup(key,snap,keepFirst){
+  if(!FB.ready) return false;
+  const r=FB._L.ref(FB.db,FB.bkPath+'/'+key);
+  if(keepFirst&&(await FB._L.get(r)).exists()) return true;
+  await FB._L.set(r,snap); return true;
 }
 async function fbReadBackups(){
-  if(!FB.ready) return [];
-  try{ const s=await FB._L.get(FB.bkRef); return s.exists()? (s.val()||[]) : []; }catch(e){ return []; }
+  const s=await FB._L.get(FB.bkRef); const v=s.exists()?s.val():null;
+  return v?Object.keys(v).map(k=>v[k]&&Object.assign({key:k},v[k])).filter(b=>b&&b.data):[];
+}
+async function fbPruneBackups(days){
+  const cut=Date.now()-days*86400000;
+  for(const b of await fbReadBackups()) if(b.ts<cut) await FB._L.set(FB._L.ref(FB.db,FB.bkPath+'/'+b.key),null);
 }
 
 /* ---------- القفل بكلمة سر ---------- */
@@ -773,6 +801,9 @@ function dueClass(c){
   if(dt<=30) return {t:'🔵 خلال شهر',cls:'blue'};
   return {t:'🟢 قادم',cls:'green'};
 }
+/* الخانات اللي اتغيرت بس — عشان الحفظ مايكتبش قيم قديمة فوق تعديل وصل من جهاز تاني والشاشة مفتوحة */
+const changedOnly=(init,now)=>{ const o={}; Object.keys(now).forEach(k=>{ if(now[k]!==init[k]) o[k]=now[k]; }); return o; };
+const GONE='اتمسح من جهاز تاني وإنت فاتحه — التعديل ماتحفظش';
 const isInstallment = c => c.method && c.method.indexOf('قسط')>-1;
 const custName = code => { const c=DB.customers.find(x=>x.code===code); return c?c.name:(code||'—'); };
 
@@ -784,6 +815,8 @@ function CK_clean(o){var r={};for(var k in o){if(CK_SKIP[k])continue;var v=o[k];
 function CK_pick(x){var ks=['name','title','desc','label','no','code','date'];for(var i=0;i<ks.length;i++){var v=x[ks[i]];if(v!=null&&String(v).trim()!=='')return String(v);}return String(x.id==null?'':x.id);}
 function CK_mirror(){
   if(!window.FData)return 0;
+  /* نحمّل المخزن المشترك زي ما هو الأول، عشان سجلات البرامج التانية تفضل مكانها */
+  try{var fr=JSON.parse(localStorage.getItem(FData.KEY));if(fr&&typeof fr==='object')FData.replaceAll(fr);}catch(e){return 0;}
   var n=0;
   function go(ent,kind,list,linkField,linkPrefix,totalField){
     if(!list||!list.length)return;
@@ -825,17 +858,29 @@ function applyCloudData(val,fromPush){
     val=JSON.parse(JSON.stringify(r.data)); needPush=r.push;
   }
   delete val._updatedAt;
+  const was=JSON.parse(JSON.stringify(DB));
   DB=Object.assign({statuses:['تحت التحصيل','تم التحصيل','مرتجع','مؤجل']},val);
   normDB();
   if(needPush) setTimeout(()=>fbPush(DB),300);
   if(migratePerla2026()) setTimeout(()=>fbPush(DB),500);
   lsSafeSet(LS_KEY, JSON.stringify(DB));
+  if(SafeSync.same(was,DB)) return;   /* مفيش جديد — مانعيدش رسم الشاشة */
+  toast('🔄 تم تحديث البيانات من جهاز آخر','ok');
+  /* لو بتكتب في خانة دلوقتي، نستنى لما تخلص بدل ما الشاشة تتعاد تحت إيدك */
+  const ae=document.activeElement;
+  if(ae&&/^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)&&ae.closest('.content')){
+    if(!_renderWait){ _renderWait=true; ae.addEventListener('focusout',()=>setTimeout(()=>{ _renderWait=false; renderActive(); },0),{once:true}); }
+    return;
+  }
+  renderActive();
+}
+let _renderWait=false;
+function renderActive(){
   const active=document.querySelector('.nav-item.active');
   const page=active?active.dataset.page:'dashboard';
   ({dashboard:renderDashboard,checks:renderChecks,installments:renderInstallments,
     statement:renderStatement,calendar:renderCalendar,reports:renderReports,
     customers:renderCustomers,units:renderUnits,cash:renderCash,timeline:renderTimeline,partners:renderPartners,settings:renderSettings}[page]||renderDashboard)();
-  toast('🔄 تم تحديث البيانات من جهاز آخر','ok');
 }
 
 /* ---------- تحديث 2026-10: شيكات بيرلا الصحيحة (بنك البركة) + تحصيل كل الشيكات اللي فات ميعادها ---------- */
@@ -897,10 +942,20 @@ function migrateClean(){
 /* الحذف بيتسجّل محلياً كمان، عشان لو جهاز تاني فيه نسخة قديمة رفعها، المحذوف مايرجعش */
 const RM_KEY='cheques_erp_removed_v1';
 function rmGet(){ try{ return JSON.parse(localStorage.getItem(RM_KEY))||{cust:[],checks:[]}; }catch(e){ return {cust:[],checks:[]}; } }
-function rmAdd(kind,val){ const r=rmGet(); r[kind]=r[kind]||[]; if(!r[kind].includes(val)) r[kind].push(val); lsSafeSet(RM_KEY,JSON.stringify(r)); DB._rm=r; }
+function rmAdd(kind,val){ const r=rmGet(); r[kind]=r[kind]||[]; if(!r[kind].includes(val)) r[kind].push(val); lsSafeSet(RM_KEY,JSON.stringify(r)); DB._rm=r;
+  if(DB._rs&&DB._rs[kind]) DB._rs[kind]=DB._rs[kind].filter(x=>x!==val); }
+/* رجوع حاجة كانت محذوفة — بيتسجل في البيانات نفسها عشان الأجهزة التانية ماتمسحهاش تاني */
+function revive(kind,val){
+  const r=rmGet(), was=(r[kind]||[]).includes(val)||((DB._rm&&DB._rm[kind])||[]).includes(val); if(!was) return;
+  r[kind]=(r[kind]||[]).filter(x=>x!==val); lsSafeSet(RM_KEY,JSON.stringify(r));
+  if(DB._rm&&DB._rm[kind]) DB._rm[kind]=DB._rm[kind].filter(x=>x!==val);
+  DB._rs=DB._rs||{}; DB._rs[kind]=[...new Set([...(DB._rs[kind]||[]),val])];
+}
+function rmStore(){ const m=DB._rm||{}; lsSafeSet(RM_KEY,JSON.stringify({cust:m.cust||[],checks:m.checks||[]})); }
 function applyRemoved(){
   const r=rmGet(),rc=(DB._rm&&DB._rm.cust)||[],rk=(DB._rm&&DB._rm.checks)||[];
-  const cust=[...new Set(r.cust.concat(rc))],chk=[...new Set((r.checks||[]).concat(rk))];
+  const sc=(DB._rs&&DB._rs.cust)||[],sk=(DB._rs&&DB._rs.checks)||[];
+  const cust=[...new Set((r.cust||[]).concat(rc))].filter(x=>!sc.includes(x)),chk=[...new Set((r.checks||[]).concat(rk))].filter(x=>!sk.includes(x));
   lsSafeSet(RM_KEY,JSON.stringify({cust,checks:chk})); DB._rm={cust,checks:chk};
   const n0=(DB.customers||[]).length+DB.checks.length;
   DB.customers=(DB.customers||[]).filter(c=>!cust.includes(c.code)); DB.checks=DB.checks.filter(c=>!chk.includes(c.id));
@@ -928,7 +983,7 @@ function load(){
   normDB();
   if(migratePerla2026()) lsSafeSet(LS_KEY, JSON.stringify(DB));
 }
-function seedFromExcel(){
+function seedFromExcel(noSave){
   const S=window.SEED;
   DB.checks = S.checks.map(c=>({
     id:uid(), num:c.num, bank:c.bank||'', cust:c.cust||'', custName:c.custName||'',
@@ -942,7 +997,7 @@ function seedFromExcel(){
   DB.banks=[...S.banks]; DB.methods=[...S.methods]; DB.reps=[...S.reps];
   DB.statuses=[...S.checkStatus];
   if(!UI.stmtCustomer && DB.customers[0]) UI.stmtCustomer=DB.customers[0].code;
-  save();
+  if(!noSave) save();
 }
 
 /* ---------- Toast ---------- */
@@ -1037,12 +1092,15 @@ function unitModal(id){
       <div class="field full"><label>ملاحظات</label><textarea class="input" id="u_notes" rows="2">${esc(u.notes||'')}</textarea></div>
     </div>
     <div class="modal-foot"><button class="btn primary" id="u_save">💾 حفظ</button><button class="btn" onclick="closeModal()">إلغاء</button></div>`);
-  $('#u_save').onclick=()=>{
+  const form=()=>{
     const g=k=>($('#u_'+k).value||'').trim(),n=k=>{const v=g(k).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/,/g,'');return v===''?'':Number(v)||0};
-    const d={company:g('company'),project:g('project'),location:g('location'),building:g('building'),floor:g('floor'),unitNo:g('unitNo'),code:g('code'),type:g('type'),
-      area:n('area'),meterPrice:n('meterPrice'),price:n('price'),maint:n('maint'),extras:g('extras'),contract:g('contract'),delivery:g('delivery'),cust:g('cust'),match:g('match'),notes:g('notes')};
+    return {company:g('company'),project:g('project'),location:g('location'),building:g('building'),floor:g('floor'),unitNo:g('unitNo'),code:g('code'),type:g('type'),
+      area:n('area'),meterPrice:n('meterPrice'),price:n('price'),maint:n('maint'),extras:g('extras'),contract:g('contract'),delivery:g('delivery'),cust:g('cust'),match:g('match'),notes:g('notes')}; };
+  const init=form();
+  $('#u_save').onclick=()=>{
+    const d=form();
     if(!d.company&&!d.project&&!d.code){toast('اكتب اسم الشركة أو المشروع','err');return}
-    if(id)Object.assign(u,d);else DB.units.push(Object.assign({id:uid()},d));
+    if(id){const cur=DB.units.find(x=>x.id===id);if(!cur){toast('الوحدة دي '+GONE,'err');return}Object.assign(cur,changedOnly(init,d))}else DB.units.push(Object.assign({id:uid()},d));
     save();closeModal();renderUnits();toast('اتحفظت الوحدة ✓');
   };
 }
@@ -1185,7 +1243,9 @@ function planCompare(u){
 }
 function planSummary(u){ if(!(u.plan||[]).length) return null; const r=planCompare(u); return {ok:r.filter(x=>x.st==='ok').length,diff:r.filter(x=>x.st==='diff').length,none:r.filter(x=>x.st==='none').length,extra:r.filter(x=>x.st==='extra').length,planTot:(u.plan||[]).reduce((a,p)=>a+(+p.amount||0),0)}; }
 function planModal(id){
-  const u=DB.units.find(x=>x.id===id);if(!u)return;u.plan=u.plan||[];
+  let u=DB.units.find(x=>x.id===id);if(!u)return;u.plan=u.plan||[];
+  /* لو وصل تحديث والشاشة مفتوحة، الخطة اللي قدامك تتحفظ على الوحدة الحالية مش على نسخة قديمة */
+  const keep=()=>{const cur=DB.units.find(x=>x.id===id);if(!cur){toast('الوحدة دي '+GONE,'err');return}if(cur!==u){cur.plan=u.plan;u=cur}save()};
   const draw=()=>{const R=planCompare(u),S=planSummary(u);
     const badge={ok:'<span class="pill green">✅ مطابق</span>',diff:'<span class="pill amber">⚠️ فرق</span>',none:'<span class="pill red">❌ مالوش شيك</span>',extra:'<span class="pill gray">➕ مش في الخطة</span>'};
     $('#pl_cmp').innerHTML=!u.plan.length?'<div style="padding:12px;color:var(--muted)">لسه مفيش خطة — الصقها تحت أو ضيف سطور</div>':
@@ -1194,8 +1254,8 @@ function planModal(id){
       ${R.map(r=>`<tr class="pl-${r.st}"><td class="num">${r.d}</td><td style="white-space:normal">${r.P.map(p=>esc(p.label||'')).join(' + ')||'—'}</td><td class="num">${r.P.length?money0(r.pa):'—'}</td>
         <td class="num">${r.C.length?money0(r.ca)+`<div class="cc-n">${r.C.map(c=>esc(c.num)).join('، ')}</div>`:'—'}</td><td class="num">${r.st==='diff'?money0(r.ca-r.pa):''}</td><td>${badge[r.st]}${r.paid?' <span class="pill green">اتصرف</span>':''}</td></tr>`).join('')}</tbody></table></div>`;
     $('#pl_rows').innerHTML=u.plan.map((p,i)=>`<div class="pl-row"><input class="input" type="date" data-i="${i}" data-k="due" value="${esc(p.due)}"><input class="input" data-i="${i}" data-k="amount" inputmode="decimal" value="${p.amount||''}" placeholder="المبلغ"><input class="input" data-i="${i}" data-k="label" value="${esc(p.label||'')}" placeholder="البند"><button class="btn sm danger" data-del="${i}">✕</button></div>`).join('');
-    $$('#pl_rows input').forEach(el=>el.onchange=()=>{const p=u.plan[+el.dataset.i];p[el.dataset.k]=el.dataset.k==='amount'?(Number(String(el.value).replace(/,/g,''))||0):el.value;u.plan.sort((a,b)=>a.due<b.due?-1:1);save();draw()});
-    $$('#pl_rows [data-del]').forEach(b=>b.onclick=()=>{u.plan.splice(+b.dataset.del,1);save();draw()});
+    $$('#pl_rows input').forEach(el=>el.onchange=()=>{const p=u.plan[+el.dataset.i];p[el.dataset.k]=el.dataset.k==='amount'?(Number(String(el.value).replace(/,/g,''))||0):el.value;u.plan.sort((a,b)=>a.due<b.due?-1:1);keep();draw()});
+    $$('#pl_rows [data-del]').forEach(b=>b.onclick=()=>{u.plan.splice(+b.dataset.del,1);keep();draw()});
   };
   openModal(`<div class="modal-head"><h3>📑 خطة السداد — ${esc(u.code||u.project||'')}</h3><button class="x" onclick="closeModal()">×</button></div>
    <div class="modal-body" style="display:block"><div id="pl_cmp"></div>
@@ -1204,9 +1264,9 @@ function planModal(id){
      <div style="font-size:12px;color:var(--muted);margin:6px 0">كل سطر: التاريخ المبلغ البند — مثال: <code>29/3/2027 252500 القسط 1</code></div>
      <textarea class="input" id="pl_paste" rows="6"></textarea><button class="btn sm primary" id="pl_imp" style="margin-top:6px">➕ ضيف السطور</button></details></div>
    <div class="modal-foot"><button class="btn primary" onclick="closeModal();renderUnits()">تم</button></div>`);
-  $('#pl_add').onclick=()=>{u.plan.push({due:isoToday(),amount:0,label:''});save();draw()};
+  $('#pl_add').onclick=()=>{u.plan.push({due:isoToday(),amount:0,label:''});keep();draw()};
   $('#pl_imp').onclick=()=>{let n=0;$('#pl_paste').value.split('\n').forEach(line=>{const parts=line.trim().split(/[\s\t]+/);if(parts.length<2)return;const d=parsePlanDate(parts[0]);const a=Number(String(parts[1]).replace(/[٠-٩]/g,x=>'٠١٢٣٤٥٦٧٨٩'.indexOf(x)).replace(/,/g,''));if(!d||!a)return;u.plan.push({due:d,amount:a,label:parts.slice(2).join(' ')});n++});
-    u.plan.sort((a,b)=>a.due<b.due?-1:1);save();$('#pl_paste').value='';draw();toast('اتضاف '+n+' سطر')};
+    u.plan.sort((a,b)=>a.due<b.due?-1:1);keep();$('#pl_paste').value='';draw();toast('اتضاف '+n+' سطر')};
   draw();
 }
 function migratePlan(){
@@ -1397,8 +1457,8 @@ function partnerModal(pid){
    <div class="modal-foot"><button class="btn primary" id="pm_save">💾 حفظ</button>${pid?'<button class="btn danger" id="pm_del">🗑 حذف</button>':''}</div>`);
   $('#pm_save').onclick=()=>{const n=$('#pm_n').value.trim();if(!n){toast('اكتب الاسم','err');return}
     const sh={};$$('.pm_s').forEach(i=>{const v=Number(String(i.value).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)))||0;if(v)sh[i.dataset.c]=v});
-    for(const c of devs){const tot=(DB.partners||[]).filter(x=>x!==p).reduce((a,x)=>a+(+((x.shares||{})[c.code])||0),0)+(sh[c.code]||0);if(tot>100){toast('حصص '+c.name+' عدّت 100%','err');return}}
-    p.name=n;p.shares=sh;if(!pid){p.id=uid();DB.partners.push(p);PT_SEL=p.id}save();closeModal();renderPartners();toast('اتحفظ ✓')};
+    for(const c of devs){const tot=(DB.partners||[]).filter(x=>x.id!==pid).reduce((a,x)=>a+(+((x.shares||{})[c.code])||0),0)+(sh[c.code]||0);if(tot>100){toast('حصص '+c.name+' عدّت 100%','err');return}}
+    if(pid){const cur=DB.partners.find(x=>x.id===pid);if(!cur){toast('الشريك ده '+GONE,'err');return}cur.name=n;cur.shares=sh}else{p.name=n;p.shares=sh;p.id=uid();DB.partners.push(p);PT_SEL=p.id}save();closeModal();renderPartners();toast('اتحفظ ✓')};
   if($('#pm_del')) $('#pm_del').onclick=()=>{if(!confirm('حذف '+p.name+'؟'))return;DB.partners=DB.partners.filter(x=>x.id!==pid);PT_SEL=null;save();closeModal();renderPartners()};
 }
 
@@ -1609,10 +1669,12 @@ function inlineEdit(el,id,field){
   }else if(field==='due'){
     inp=document.createElement('input'); inp.type='date'; inp.className='cell-edit-input'; inp.value=c.due||'';
   }else{ inp=document.createElement('input'); inp.className='cell-edit-input'; inp.value=c[field]||''; }
-  el.innerHTML=''; el.appendChild(inp); inp.focus();
+  el.innerHTML=''; el.appendChild(inp); inp.focus(); const start=inp.value; let done=false;
   const commit=()=>{
+    if(done) return; done=true;
     let v=inp.value;
-    if(c[field]!==v){
+    if(start!==v){
+      const c=DB.checks.find(x=>x.id===id); if(!c){ toast('الشيك ده '+GONE,'err'); drawChecksTable(); return; }
       c[field]=v;
       if(field==='status'&&v==='تم التحصيل'&&!c.collectDate) c.collectDate=new Date().toLocaleDateString('en-CA');
       if(field==='status'&&v!=='تم التحصيل') c.collectDate='';
@@ -1620,7 +1682,7 @@ function inlineEdit(el,id,field){
     } else { el.innerHTML=old; }
   };
   inp.onblur=commit;
-  inp.onkeydown=e=>{ if(e.key==='Enter'){e.preventDefault();inp.blur();} if(e.key==='Escape'){inp.onblur=null;el.innerHTML=old;} };
+  inp.onkeydown=e=>{ if(e.key==='Enter'){e.preventDefault();inp.blur();} if(e.key==='Escape'){done=true;el.innerHTML=old;} };
   if(inp.tagName==='SELECT') inp.onchange=()=>inp.blur();
 }
 
@@ -1654,17 +1716,21 @@ function checkModal(id){
   let newImg=null;
   if(id&&c.hasImg) imgGet(id).then(v=>{ if(v&&$('#m_imgPrev')) $('#m_imgPrev').innerHTML=`<img src="${v}" style="max-width:100%;max-height:220px;border-radius:10px">`; });
   $('#m_img').onchange=async e=>{ const f=e.target.files[0]; if(!f) return; try{ newImg=await compressImg(f); $('#m_imgPrev').innerHTML=`<img src="${newImg}" style="max-width:100%;max-height:220px;border-radius:10px"><div style="font-size:11px;color:var(--muted)">هتتحفظ مع الشيك</div>`; }catch(_){ toast('مقدرتش أقرا الصورة','err'); } };
-  $('#m_save').onclick=()=>{
+  const form=()=>{
     const num=$('#m_num').value.trim(); const amount=parseFloat($('#m_amount').value);
-    if(!num){ toast('أدخل رقم الشيك','err'); return; }
-    if(isNaN(amount)){ toast('أدخل قيمة الشيك','err'); return; }
-    const data={num,bank:$('#m_bank').value,cust:$('#m_cust').value,custName:custName($('#m_cust').value),
+    return {num,bank:$('#m_bank').value,cust:$('#m_cust').value,custName:custName($('#m_cust').value),
       amount,issue:$('#m_issue').value,due:$('#m_due').value,status:$('#m_status').value,
       method:$('#m_method').value,rep:$('#m_rep').value,collectDate:$('#m_collect').value,
-      ref:$('#m_ref').value,notes:$('#m_notes').value};
+      ref:$('#m_ref').value,notes:$('#m_notes').value}; };
+  const init=form();
+  $('#m_save').onclick=()=>{
+    let data=form();
+    if(!data.num){ toast('أدخل رقم الشيك','err'); return; }
+    if(isNaN(data.amount)){ toast('أدخل قيمة الشيك','err'); return; }
     let cid=id;
+    if(id) data=changedOnly(init,data);
     if(newImg) data.hasImg=true;
-    if(id){ Object.assign(c,data); toast('تم تحديث الشيك'); }
+    if(id){ const cur=DB.checks.find(x=>x.id===id); if(!cur){ toast('الشيك ده '+GONE,'err'); return; } Object.assign(cur,data); toast('تم تحديث الشيك'); }
     else { cid=uid(); DB.checks.push({id:cid,...data}); toast('تمت إضافة الشيك'); }
     if(newImg) imgPut(cid,newImg);
     save(); closeModal(); drawChecksTable(); 
@@ -1932,12 +1998,17 @@ function custModal(id){
       <div class="field full"><label>ملاحظات</label><textarea class="input" id="c_notes" rows="2">${esc(cu.notes)}</textarea></div>
     </div>
     <div class="modal-foot"><button class="btn primary" id="c_save">💾 حفظ</button><button class="btn" onclick="closeModal()">إلغاء</button></div>`);
+  const form=()=>{ const code=$('#c_code').value.trim(),name=$('#c_name').value.trim();
+    return {code,name,phone:$('#c_phone').value,region:$('#c_region').value,rep:$('#c_rep').value,
+      joined:$('#c_joined').value,address:$('#c_address').value,notes:$('#c_notes').value}; };
+  const init=form();
   $('#c_save').onclick=()=>{
-    const code=$('#c_code').value.trim(),name=$('#c_name').value.trim();
-    if(!code||!name){ toast('أدخل الكود والاسم','err'); return; }
-    const data={code,name,phone:$('#c_phone').value,region:$('#c_region').value,rep:$('#c_rep').value,
-      joined:$('#c_joined').value,address:$('#c_address').value,notes:$('#c_notes').value};
-    if(id){ Object.assign(cu,data); toast('تم تحديث العميل'); }
+    const data=form();
+    if(!data.code||!data.name){ toast('أدخل الكود والاسم','err'); return; }
+    const cur=id?DB.customers.find(x=>x.id===id):null;
+    if(id&&!cur){ toast('السجل ده '+GONE,'err'); return; }
+    revive('cust',data.code);
+    if(id){ Object.assign(cur,changedOnly(init,data)); toast('تم تحديث العميل'); }
     else { DB.customers.push({id:uid(),...data}); toast('تمت إضافة العميل'); }
     save(); closeModal(); renderCustomers();
   };
@@ -2019,8 +2090,11 @@ function renderSettings(){
   $$('[data-add]').forEach(b=>b.onclick=()=>{ const k=b.dataset.add; const v=$('#add_'+k).value.trim();
     if(v&&!DB[k].includes(v)){ DB[k].push(v); save(); renderSettings(); toast('تمت الإضافة'); } });
   $$('[data-del]').forEach(b=>b.onclick=()=>{ const k=b.dataset.del; DB[k].splice(+b.dataset.i,1); save(); renderSettings(); });
-  $('#resetSeed').onclick=()=>{ if(confirm('سيتم استبدال كل البيانات الحالية بالبيانات الأصلية من ملف الإكسل. متأكد؟')){ localStorage.removeItem(LS_KEY); seedFromExcel(); DB._mig=''; DB._mig2=''; DB._mig3=''; DB._mig4=''; DB._mig5=''; migratePerla2026(); save(); go('dashboard'); toast('تمت إعادة تحميل البيانات الأصلية'); } };
-  $('#wipeAll').onclick=()=>{ if(confirm('سيتم مسح كل البيانات نهائياً. متأكد؟')){ DB={checks:[],customers:[],banks:[],methods:[],reps:[],statuses:['تحت التحصيل','تم التحصيل','مرتجع','مؤجل']}; save(); go('dashboard'); toast('تم مسح كل البيانات'); } };
+  $('#resetSeed').onclick=async()=>{ if(!askWord('هترجع لبيانات ملف الإكسل القديم، وكل اللي سجلته بعده (شيكات، تحصيل، ملاحظات) هيتشال من كل الأجهزة.')) return;
+    if(await replaceAllData(cur=>{ DB=cur; seedFromExcel(true); ['_mig','_mig2','_mig3','_mig4','_mig5'].forEach(k=>DB[k]=''); return fromSnapshot(DB,cur); },'قبل إعادة البيانات الأصلية')){ go('dashboard'); toast('تمت إعادة تحميل البيانات الأصلية'); } };
+  $('#wipeAll').onclick=async()=>{ if(!askWord('هيتمسح كل حاجة من الجهاز ومن السحابة ومن كل الأجهزة.')) return;
+    if(await replaceAllData(()=>({checks:[],customers:[],banks:[],methods:[],reps:[],units:[],partners:[],bankBal:{},statuses:['تحت التحصيل','تم التحصيل','مرتجع','مؤجل'],
+      _mig:'perla2026',_mig2:'perlaDiff',_mig3:'units1',_mig4:'plan1',_mig5:'clean1',_mig6:'partners1'}),'قبل مسح الكل')){ go('dashboard'); toast('تم مسح كل البيانات'); } };
 }
 
 /* ---------- إعداد اتصال Firebase ---------- */
@@ -2132,51 +2206,84 @@ function reminderGuideModal(){
 }
 
 /* ---------- النسخ الاحتياطي التلقائي ---------- */
-function loadBackups(){ try{ return JSON.parse(localStorage.getItem(BK_KEY))||[]; }catch(e){ return []; } }
-function saveBackups(arr){ try{ arr=arr.slice(-5); localStorage.setItem(BK_KEY, JSON.stringify(arr)); }
-  catch(e){} }
-
-// نسخة تلقائية يومية: واحدة لكل يوم، تتحدّث كل ما يُفتح البرنامج، مع الاحتفاظ بآخر 30 يوم
-function autoBackup(){
-  const today=new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD
-  let arr=loadBackups();
-  const snap={ date:today, ts:Date.now(), auto:true,
-    counts:{checks:DB.checks.length,customers:DB.customers.length},
-    data:JSON.stringify(DB) };
-  const idx=arr.findIndex(b=>b.date===today && b.auto);
-  if(idx>-1) arr[idx]=snap;      // حدّث نسخة اليوم
-  else arr.push(snap);            // أو أنشئ نسخة جديدة لليوم
-  // احتفظ بآخر 30 يوم فقط (للنسخ التلقائية) + احذف الأقدم من 30 يوم
-  const cutoff=Date.now()-BK_KEEP_DAYS*86400000;
-  arr=arr.filter(b=> !b.auto || b.ts>=cutoff);
-  // وللأمان: لو زادت النسخ التلقائية عن 30، احذف الأقدم
-  let autos=arr.filter(b=>b.auto).sort((a,b)=>a.ts-b.ts);
-  while(autos.length>BK_KEEP_DAYS){ const old=autos.shift(); arr=arr.filter(b=>b!==old); }
-  saveBackups(arr);
-  // رفع النسخ للسحابة لو متصل (نسخ احتياطي سحابي)
-  if(typeof FB!=='undefined' && FB.ready && typeof fbWriteBackups==='function'){ fbWriteBackups(arr); }
+/* النسخ في IndexedDB (مساحته كبيرة) بدل localStorage اللي كان بيسيب آخر 5 بس */
+const BK_IDB='checks:backups'; let BKS=[];
+async function initBackups(){
+  let old=[]; try{ old=JSON.parse(localStorage.getItem(BK_KEY))||[]; }catch(e){}
+  const cur=await SafeSync.idbGet(BK_IDB)||[];
+  BKS=cur.concat(old.filter(o=>!cur.some(c=>c.ts===o.ts)));
+  if(old.length&&await SafeSync.idbSet(BK_IDB,BKS)) localStorage.removeItem(BK_KEY);
 }
+function loadBackups(){ return BKS.slice(); }
+async function saveBackups(arr){
+  const cut=Date.now()-BK_KEEP_DAYS*86400000;
+  const autos=arr.filter(b=>b.auto&&b.ts>=cut), man=arr.filter(b=>!b.auto).sort((a,b)=>a.ts-b.ts).slice(-20);
+  BKS=autos.concat(man).sort((a,b)=>a.ts-b.ts);
+  if(await SafeSync.idbSet(BK_IDB,BKS)) return true;
+  try{ localStorage.setItem(BK_KEY,JSON.stringify(BKS.slice(-5))); return true; }catch(e){ return false; }
+}
+function mkSnap(auto,why){ return {date:new Date().toLocaleDateString('en-CA'),ts:Date.now(),auto:!!auto,why:why||'',
+  counts:{checks:DB.checks.length,customers:DB.customers.length},data:JSON.stringify(DB)}; }
 
-function restoreBackup(b){
-  if(!confirm('سيتم استبدال البيانات الحالية بنسخة '+b.date+'. متأكد؟')) return;
-  try{ const d=JSON.parse(b.data);
-    DB=Object.assign({statuses:['تحت التحصيل','تم التحصيل','مرتجع','مؤجل']},d); normDB();
-    save(); closeModal(); go('dashboard'); toast('تمت الاستعادة من نسخة '+b.date);
-  }catch(e){ toast('تعذّر استعادة النسخة','err'); }
+// نسخة تلقائية يومية: أول نسخة سليمة في اليوم، ومابتتكتبش فوقها — على الجهاز وعلى السحابة، لمدة 30 يوم
+async function autoBackup(){
+  if(DB._seeded||!DB.checks.length) return;
+  const today=new Date().toLocaleDateString('en-CA');
+  let snap=BKS.find(b=>b.date===today&&b.auto);
+  if(!snap){ snap=mkSnap(true); await saveBackups(BKS.concat(snap)); }
+  if(FB.ready){ await fbWriteBackup(today,snap,true); await fbPruneBackups(BK_KEEP_DAYS); }
+}
+/* قبل أي عملية بتستبدل البيانات كلها: نسخة إجبارية على الجهاز وعلى السحابة */
+async function safetyBackup(why){
+  const snap=mkSnap(false,why);
+  if(!await saveBackups(BKS.concat(snap))) throw new Error('مقدرتش أحفظ نسخة احتياطية الأول');
+  if(FB.ready) await fbWriteBackup('pre-'+snap.ts,snap);
+}
+/* استبدال البيانات كلها: نسخة احتياطية ← السحابة ← الجهاز. لو أي خطوة فشلت مفيش حاجة بتتغير */
+async function replaceAllData(make,why){
+  const cloud=fbIsConfigured();
+  if(cloud&&!(FB.ready&&FB.online)){ toast('لازم تكون متصل بالسحابة الأول عشان الأجهزة كلها تبقى زي بعض','err'); return false; }
+  const before=DB;
+  try{
+    await safetyBackup(why);
+    DB=make(JSON.parse(JSON.stringify(before))); normDB(); migratePerla2026();
+    if(cloud) await fbReplace(DB);
+    lsSafeSet(LS_KEY,JSON.stringify(DB)); try{CK_mirror()}catch(e){}
+    return true;
+  }catch(e){ DB=before; rmStore(); toast('ماتمّش: '+((e&&e.message)||e)+' — بياناتك زي ما هي','err'); return false; }
+}
+/* بيانات راجعة من نسخة: اللي موجود فيها يرجع فعلاً حتى لو كان اتمسح بعدها */
+function fromSnapshot(d,cur){
+  const n=Object.assign({statuses:['تحت التحصيل','تم التحصيل','مرتجع','مؤجل']},d);
+  delete n._updatedAt; delete n._seeded;
+  ['checks','customers'].forEach(k=>{ if(!Array.isArray(n[k])) n[k]=Object.values(n[k]||{}); });
+  const g=(o,k,f)=>((o&&o[k]&&o[k][f])||[]), loc=rmGet();
+  const mk=(f,have)=>{ const all=[...new Set([...g(cur,'_rm',f),...g(n,'_rm',f),...(loc[f]||[])])];
+    return {rm:all.filter(x=>!have.has(x)),rs:[...new Set([...g(cur,'_rs',f),...all])].filter(x=>have.has(x))}; };
+  const c=mk('checks',new Set(n.checks.map(x=>x.id))),u=mk('cust',new Set(n.customers.map(x=>x.code)));
+  n._rm={checks:c.rm,cust:u.rm}; n._rs={checks:c.rs,cust:u.rs};
+  return n;
+}
+function askWord(msg){ const w=prompt(msg+'\n\nهاخد نسخة احتياطية الأول. للتأكيد اكتب كلمة: امسح'); if(w===null) return false; if(w.trim()!=='امسح'){ toast('الكلمة مش مظبوطة — مفيش حاجة اتغيرت','err'); return false; } return true; }
+
+async function restoreBackup(b){
+  if(!confirm('سيتم استبدال البيانات الحالية بنسخة '+b.date+' على كل الأجهزة. متأكد؟')) return;
+  let d; try{ d=JSON.parse(b.data); }catch(e){ toast('تعذّر استعادة النسخة','err'); return; }
+  if(await replaceAllData(cur=>fromSnapshot(d,cur),'قبل استعادة نسخة '+b.date)){ closeModal(); go('dashboard'); toast('تمت الاستعادة من نسخة '+b.date); }
 }
 function downloadBackup(b){
   const blob=new Blob([b.data],{type:'application/json'});
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
   a.download='backup_'+b.date+'.json'; a.click();
 }
-function deleteBackup(ts){ saveBackups(loadBackups().filter(b=>b.ts!==ts)); backupModal(); }
+async function deleteBackup(ts){ await saveBackups(loadBackups().filter(b=>b.ts!==ts)); backupModal(); }
 
 function backupModal(){
   const arr=loadBackups().sort((a,b)=>b.ts-a.ts);
   const rows=arr.map(b=>{
     const t=new Date(b.ts).toLocaleString('ar-EG',{hour:'2-digit',minute:'2-digit'});
     return `<tr>
-      <td><b>${esc(b.date)}</b><div style="font-size:11px;color:var(--muted2)">${b.auto?'🔄 تلقائي':'✋ يدوي'} • ${t}</div></td>
+      <td><b>${esc(b.date)}</b><div style="font-size:11px;color:var(--muted2)">${b.auto?'🔄 تلقائي':'✋ '+esc(b.why||'يدوي')} • ${t}</div></td>
       <td class="num">${b.counts?b.counts.checks:'—'} شيك<br><span style="color:var(--muted)">${b.counts?b.counts.customers:'—'} عميل</span></td>
       <td style="white-space:nowrap">
         <button class="btn sm primary" data-r="${b.ts}">↩️ استعادة</button>
@@ -2186,12 +2293,13 @@ function backupModal(){
   openModal(`<div class="modal-head"><h3>💾 النسخ الاحتياطي والاستعادة</h3><button class="x" onclick="closeModal()">×</button></div>
     <div style="padding:20px;display:flex;flex-direction:column;gap:14px">
       <div style="background:var(--green-soft);border:1px solid var(--green);border-radius:12px;padding:12px 15px;font-size:12.5px;line-height:1.7">
-        ✅ <b>النسخ التلقائي مُفعّل.</b> يأخذ النظام نسخة تلقائية كل يوم عند فتح البرنامج، ويحتفظ بآخر <b>${BK_KEEP_DAYS} يوم</b>، ويحذف الأقدم تلقائياً. النسخ محفوظة داخل متصفحك.
+        ✅ <b>النسخ التلقائي مُفعّل.</b> يأخذ النظام نسخة تلقائية كل يوم عند فتح البرنامج، ويحتفظ بآخر <b>${BK_KEEP_DAYS} يوم</b>، ويحذف الأقدم تلقائياً. النسخ على الجهاز وعلى السحابة.
       </div>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
         <button class="btn primary" id="bkNow">💾 أخذ نسخة الآن</button>
         <button class="btn" id="bkExport">⬇️ تصدير ملف JSON</button>
         <button class="btn" id="bkImport">⬆️ استيراد ملف</button>
+        <button class="btn" id="bkCloud">☁️ نسخ السحابة</button>
       </div>
       <div style="font-weight:700;font-size:13px;margin-top:4px">📚 النسخ المحفوظة (${arr.length})</div>
       ${arr.length?`<div class="tbl-wrap" style="max-height:300px;overflow-y:auto;border:1px solid var(--line);border-radius:12px">
@@ -2200,10 +2308,16 @@ function backupModal(){
     </div>
     <div class="modal-foot"><button class="btn" onclick="closeModal()">إغلاق</button></div>`);
 
-  $('#bkNow').onclick=()=>{
-    const today=new Date().toLocaleDateString('en-CA'); let a=loadBackups();
-    a.push({date:today,ts:Date.now(),auto:false,counts:{checks:DB.checks.length,customers:DB.customers.length},data:JSON.stringify(DB)});
-    saveBackups(a); toast('تم أخذ نسخة يدوية'); backupModal();
+  $('#bkNow').onclick=async()=>{ if(await saveBackups(BKS.concat(mkSnap(false)))){ toast('تم أخذ نسخة يدوية'); backupModal(); } else toast('مقدرتش أحفظ النسخة','err'); };
+  $('#bkCloud').onclick=async()=>{
+    if(!FB.ready){ toast('مش متصل بالسحابة','err'); return; }
+    let L; try{ L=(await fbReadBackups()).sort((a,b)=>b.ts-a.ts); }catch(e){ toast('مقدرتش أقرا نسخ السحابة','err'); return; }
+    openModal(`<div class="modal-head"><h3>☁️ نسخ السحابة</h3><button class="x" onclick="closeModal()">×</button></div>
+      <div style="padding:20px">${L.length?`<div class="tbl-wrap"><table><thead><tr><th>التاريخ</th><th>المحتوى</th><th></th></tr></thead><tbody>${L.map((b,i)=>`<tr><td><b>${esc(b.date)}</b><div style="font-size:11px">${esc(b.auto?'تلقائي':(b.why||'يدوي'))}</div></td><td class="num">${b.counts?b.counts.checks:'—'} شيك</td><td><button class="btn sm primary" data-cr="${i}">↩️ استعادة</button> <button class="btn sm" data-cd="${i}">⬇️</button></td></tr>`).join('')}</tbody></table></div>`:'لسه مفيش نسخ على السحابة'}</div>
+      <div class="modal-foot"><button class="btn" id="bkBack">رجوع</button></div>`);
+    $('#bkBack').onclick=backupModal;
+    $$('[data-cr]').forEach(x=>x.onclick=()=>restoreBackup(L[+x.dataset.cr]));
+    $$('[data-cd]').forEach(x=>x.onclick=()=>downloadBackup(L[+x.dataset.cd]));
   };
   $('#bkExport').onclick=()=>{
     const blob=new Blob([JSON.stringify(DB,null,2)],{type:'application/json'});
@@ -2219,10 +2333,9 @@ function backupModal(){
 $('#importFile').onchange=e=>{
   const f=e.target.files[0]; if(!f) return;
   const r=new FileReader();
-  r.onload=()=>{ try{ const d=JSON.parse(r.result);
-    if(!d.checks||!d.customers) throw 0;
-    DB=Object.assign({statuses:['تحت التحصيل','تم التحصيل','مرتجع','مؤجل']},d); normDB(); save(); closeModal(); go('dashboard'); toast('تم استيراد النسخة الاحتياطية');
-  }catch(err){ toast('ملف غير صالح','err'); } };
+  r.onload=async()=>{ let d; try{ d=JSON.parse(r.result); if(!d.checks||!d.customers) throw 0; }catch(err){ toast('ملف غير صالح','err'); return; }
+    if(!confirm('الملف فيه '+Object.keys(d.checks).length+' شيك، وهيحل محل البيانات الحالية على كل الأجهزة. متأكد؟')) return;
+    if(await replaceAllData(cur=>fromSnapshot(d,cur),'قبل استيراد ملف')){ closeModal(); go('dashboard'); toast('تم استيراد النسخة الاحتياطية'); } };
   r.readAsText(f); e.target.value='';
 };
 
@@ -2236,11 +2349,28 @@ $$('.nav-item[data-page]').forEach(n=>n.onclick=()=>go(n.dataset.page));
 $('#btnBackup').onclick=backupModal;
 $('#todayStr').textContent='📅 '+TODAY.toLocaleDateString('ar-EG',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
 
+/* ===== أحدث نسخة محلية =====
+   المخزن الاحتياطي بيتستخدم بس لو أحدث من آخر حفظ ناجح. لو مفيش ختم وقت (نسخة قديمة من البرنامج)
+   ومش عارفين مين الأحدث، ناخد آخر نسخة اتفقنا عليها مع السحابة، والنسختين بيتشالوا على جنب. */
+async function pickLocal(){
+  const f=await SafeSync.idbGet('ls:'+LS_KEY); if(!f||!f.v) return;
+  const t=+localStorage.getItem(LS_KEY+'.t')||0;
+  if(t){ if(f.t>t){ DB=JSON.parse(f.v); normDB(); } else SafeSync.idbDel('ls:'+LS_KEY); return; }
+  const base=await SafeSync.getBase('checks');
+  await SafeSync.idbSet('checks:stash',{at:Date.now(),ls:localStorage.getItem(LS_KEY),fallback:f.v});
+  if(base){ DB=JSON.parse(JSON.stringify(base)); delete DB._updatedAt; normDB(); }
+  if(lsSafeSet(LS_KEY,JSON.stringify(DB))) SafeSync.idbDel('ls:'+LS_KEY);
+}
 /* ===== تدفق الإقلاع ===== */
 async function boot(){
   load();
-  /* لو الحفظ المحلي فشل قبل كده (التخزين مليان)، أحدث نسخة في المخزن الاحتياطي */
-  SafeSync.idbGet('ls:'+LS_KEY).then(f=>{ if(f&&f.v){ try{ DB=JSON.parse(f.v); normDB(); go('dashboard'); }catch(e){} } });
+  /* قبل أي عرض أو مزامنة: نحدد أحدث نسخة على الجهاز، ونجهّز النسخ الاحتياطية */
+  await Promise.race([(async()=>{ await pickLocal(); await initBackups(); })().catch(e=>console.warn('local',e)),new Promise(r=>setTimeout(r,4000))]);
+  /* النت رجع أو البرنامج اتفتح تاني قدامك → نتصل لوحدنا */
+  const again=()=>{ if(isStarted&&!FB.ready) cloudConnect(true); };
+  window.addEventListener('online',again);
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden) again(); });
+  setInterval(()=>{ if(!document.hidden&&navigator.onLine!==false) again(); },30000);
   // 1) القفل بكلمة السر (لو مفعّل)
   if(typeof pinIsSet==='function' && pinIsSet() && !isUnlocked()){
     showLockScreen(startApp);
@@ -2248,17 +2378,20 @@ async function boot(){
     startApp();
   }
 }
-let CLOUD_ERR='';
+let CLOUD_ERR='',isStarted=false,_connecting=false;
 async function startApp(){
   try{ setUnlocked && setUnlocked(); }catch(e){}
   /* اعرض لوحة التحكم فوراً من البيانات المحفوظة على الجهاز، والسحابة تتصل في الخلفية */
-  try{ autoBackup(); }catch(e){ console.warn('backup',e); }
   try{ go('dashboard'); }catch(e){ console.error('dash',e); }
-  cloudConnect();
+  isStarted=true;
+  await cloudConnect();
+  try{ await autoBackup(); }catch(e){ console.warn('backup',e); }
 }
-async function cloudConnect(){
+async function cloudConnect(quiet){
+  if(_connecting) return;
   if(!(typeof fbIsConfigured==='function' && fbIsConfigured())){ updateCloudBadge('local'); return; }
   if(FB.ready){ updateCloudBadge('online'); return; }
+  _connecting=true;
   updateCloudBadge('connecting');
   const timeout=ms=>new Promise((_,rej)=>setTimeout(()=>rej(new Error('الاتصال اتأخر أكتر من '+(ms/1000)+' ثانية')),ms));
   try{
@@ -2273,8 +2406,9 @@ async function cloudConnect(){
   }catch(e){
     CLOUD_ERR=(e&&(e.code||e.message))||String(e); FB.ready=false;
     updateCloudBadge('offline');
-    toast('تعذّر الاتصال بالسحابة: '+CLOUD_ERR,'err');
-  }
+    if(!quiet) toast('تعذّر الاتصال بالسحابة: '+CLOUD_ERR+' — هحاول تاني لوحدي','err');
+  }finally{ _connecting=false; }
+  if(quiet&&FB.ready) autoBackup().catch(()=>{});
 }
 /* الضغط على شارة الاتصال: يعيد المحاولة، ولو كان مقطوع يدوياً يرجّع الاتصال */
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('#cloudBadge'); if(!b) return;
