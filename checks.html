@@ -210,7 +210,7 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>الشيكات والأقساط v4.0</title>
+<title>الشيكات والأقساط v4.1</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -534,6 +534,7 @@ tbody tr:hover td{background:#f1f8f4!important}
 ::-webkit-scrollbar-thumb{background:#c9a24a;border-color:#10294d}
 .btn{color:#1b2a44}
 .btn.primary,.btn.danger{color:#fff!important;box-shadow:0 2px 0 #145a3f}
+.btn.danger,.btn.danger:hover{background:#c0262d!important;border-color:#c0262d!important;box-shadow:0 2px 0 #7f1d1d}
 .panel-head .btn:not(.primary):not(.danger){background:#fffdf8}
 .filters{background:#efe7d6!important}
 .filters label,.field label{color:#10294d!important;font-weight:700}
@@ -551,7 +552,7 @@ tbody tr:hover td{background:#f1f8f4!important}
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <div class="logo">🧾</div>
-      <div><h1>إدارة الشيكات</h1><span>والأقساط — <b id="appVer">v4.0</b></span></div>
+      <div><h1>إدارة الشيكات</h1><span>والأقساط — <b id="appVer">v4.1</b></span></div>
     </div>
     <a class="nav-item active" data-page="dashboard"><span class="ico">🏠</span> لوحة التحكم</a>
     <a class="nav-item" data-page="checks"><span class="ico">🧾</span> الشيكات <span class="badge" id="navChecksBadge" style="display:none"></span></a>
@@ -647,7 +648,7 @@ async function fbLoadLib(){
     initializeApp:cfg=>{ try{ return firebase.app(); }catch(e){ return firebase.initializeApp(cfg); } },
     getDatabase:app=>app.database(),
     ref:(db,path)=>db.ref(path),
-    onValue:(r,cb)=>r.on('value',cb,err=>{ CLOUD_ERR=(err&&(err.code||err.message))||'خطأ'; updateCloudBadge('offline'); }),
+    onValue:(r,cb)=>r.on('value',cb,err=>cloudFail(err)),
     set:(r,v)=>r.set(v),
     get:r=>r.once('value')
   };
@@ -1920,7 +1921,7 @@ function renderSettings(){
       ${DB[key].map((v,i)=>`<span class="pill blue" style="padding:6px 10px">${esc(v)} <button data-del="${key}" data-i="${i}" style="background:none;color:#c0262d;font-weight:800;margin-inline-start:4px">×</button></span>`).join('')||'<span style="color:var(--muted2)">لا عناصر</span>'}
     </div></div>`;
   $('#page-settings').innerHTML=`
-    <div style="background:var(--primary-soft);border:1px solid var(--line2);border-radius:14px;padding:14px 18px;margin-bottom:18px;font-size:13px">
+    <div style="background:#f7f2e8;color:#1b2a44;border:1px solid #dfd3bb;border-radius:14px;padding:14px 18px;margin-bottom:16px;font-size:13px;line-height:1.8">
       💡 القوائم المرجعية تُستخدم في النماذج. لتفعيل <b>التزامن اللحظي بين الأجهزة</b> والنسخ السحابية، اضبط اتصال Firebase بالأسفل.
     </div>
     <div class="panel" style="margin-bottom:16px">
@@ -2238,6 +2239,8 @@ async function boot(){
   setInterval(()=>{ if(!document.hidden&&navigator.onLine!==false) again(); },30000);
   startApp();
 }
+/* طبقة السحابة فوق في سكربت منفصل، والدوال هنا جوه module: لازم تتعرض ليها صراحةً */
+Object.assign(window,{toast,updateCloudBadge,cloudFail(err){ CLOUD_ERR=(err&&(err.code||err.message))||'خطأ'; updateCloudBadge('offline'); }});
 let AUTH_SKIP=false,CLOUD_ERR='',isStarted=false,_connecting=false;
 async function startApp(){
   /* اعرض لوحة التحكم فوراً من البيانات المحفوظة على الجهاز، والسحابة تتصل في الخلفية */
