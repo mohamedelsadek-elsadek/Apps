@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <script src="shared/data.js"></script>
+<script src="auth-gate.js"></script>
 <script src="shared/storage-clean.js"></script>
 <script>/*SAFESYNC BEGIN*/
 /* ===== SafeSync v1 — حماية البيانات المشتركة لكل البرامج =====
@@ -209,7 +210,7 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>الشيكات والأقساط v3.9</title>
+<title>الشيكات والأقساط v4.0</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -550,7 +551,7 @@ tbody tr:hover td{background:#f1f8f4!important}
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <div class="logo">🧾</div>
-      <div><h1>إدارة الشيكات</h1><span>والأقساط — <b id="appVer">v3.9</b></span></div>
+      <div><h1>إدارة الشيكات</h1><span>والأقساط — <b id="appVer">v4.0</b></span></div>
     </div>
     <a class="nav-item active" data-page="dashboard"><span class="ico">🏠</span> لوحة التحكم</a>
     <a class="nav-item" data-page="checks"><span class="ico">🧾</span> الشيكات <span class="badge" id="navChecksBadge" style="display:none"></span></a>
@@ -615,27 +616,16 @@ window.addEventListener('unhandledrejection',function(e){ showBootErr('promise: 
 function showBootErr(m){ try{ var b=document.getElementById('bootErr'); if(!b){ b=document.createElement('div'); b.id='bootErr'; b.style.cssText='position:fixed;bottom:8px;left:8px;right:8px;z-index:99999;background:#7f1d1d;color:#fff;padding:10px 12px;border-radius:10px;font:12px/1.6 monospace;direction:ltr;text-align:left;max-height:30vh;overflow:auto'; b.onclick=function(){b.remove()}; document.body.appendChild(b); } b.textContent+=(b.textContent?'\n':'')+'⚠ '+m; }catch(_){} }
 </script>
 <script>
-window.SEED={"checks":[{"num":"CHK-2340","bank":"بنك الإسكندرية","cust":"C-NE001","custName":"new event","amount":194858,"issue":null,"due":"2024-09-01","status":"تم التحصيل","rep":null,"method":"شيك","ref":"المشروع السكنى R8 - وحدة QR29-53","collectDate":"2024-09-01","notes":null},{"num":"CHK-2341","bank":"بنك الإسكندرية","cust":"C-NE001","custName":"new event","amount":194858,"issue":null,"due":"2024-12-01","status":"تم التحصيل","rep":null,"method":"شيك","ref":"المشروع السكنى R8 - وحدة QR29-53","collectDate":"2024-12-01","notes":null},{"num":"CHK-2342","bank":"بنك الإسكندرية","cust":"C-NE001","custName":"new event","amount":194858,"issue":null,"due":"2025-03-01","status":"تم التحصيل","rep":null,"method":"شيك","ref":"المشروع السكنى R8 - وحدة QR29-53","collectDate":"2025-03-01","notes":null},{"num":"CHK-2343","bank":"بنك الإسكندرية","cust":"C-NE001","custName":"new event","amount":194858,"issue":null,"due":"2025-06-01","status":"تم التحصيل","rep":null,"method":"شيك","ref":"المشروع السكنى R8 - وحدة QR29-53","collectDate":"2025-06-01","notes":null},{"num":"CHK-2344","bank":"بنك الإسكندرية","cust":"C-NE001","custName":"new event","amount":194858,"issue":null,"due":"2025-09-01","status":"تم التحصيل","rep":null,"method":"شيك","ref":"المشروع السكنى R8 - وحدة QR29-53","collectDate":"2025-09-01","notes":null},{"num":"CHK-2345","bank":"بنك الإسكندرية","cust":"C-NE001","custName":"new event","amount":194858,"issue":null,"due":"2025-12-01","status":"تم التحصيل","rep":null,"method":"شيك","ref":"المشروع السكنى R8 - وحدة QR29-53","collectDate":"2025-12-01","notes":null},{"num":"CHK-2346","bank":"بنك الإسكندرية","cust":"C-NE001","custName":"new event","amount":194858,"issue":null,"due":"2026-03-01","status":"تم التحصيل","rep":null,"method":"شيك","ref":"المشروع السكنى R8 - وحدة QR29-53","collectDate":"2026-03-01","notes":null},{"num":"CHK-2347","bank":"بنك الإسكندرية","cust":"C-NE001","custName":"new event","amount":194858,"issue":null,"due":"2026-06-01","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"المشروع السكنى R8 - وحدة QR29-53","collectDate":null,"notes":null},{"num":"CHK-2348","bank":"بنك الإسكندرية","cust":"C-NE001","custName":"new event","amount":194858,"issue":null,"due":"2026-09-01","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"المشروع السكنى R8 - وحدة QR29-53","collectDate":null,"notes":null},{"num":"CHK-2349","bank":"بنك الإسكندرية","cust":"C-NE001","custName":"new event","amount":194858,"issue":null,"due":"2026-12-01","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"المشروع السكنى R8 - وحدة QR29-53","collectDate":null,"notes":null},{"num":"CHK-2350","bank":"بنك الإسكندرية","cust":"C-NE001","custName":"new event","amount":194858,"issue":null,"due":"2027-03-01","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"المشروع السكنى R8 - وحدة QR29-53","collectDate":null,"notes":null},{"num":"CHK-2351","bank":"بنك الإسكندرية","cust":"C-NE001","custName":"new event","amount":194858,"issue":null,"due":"2027-06-01","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"المشروع السكنى R8 - وحدة QR29-53","collectDate":null,"notes":null},{"num":"CHK-2352","bank":"بنك الإسكندرية","cust":"C-NE001","custName":"new event","amount":194858,"issue":null,"due":"2027-09-01","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"المشروع السكنى R8 - وحدة QR29-53","collectDate":null,"notes":null},{"num":"CHK-2353","bank":"بنك الإسكندرية","cust":"C-NE001","custName":"new event","amount":194858,"issue":null,"due":"2027-12-01","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"المشروع السكنى R8 - وحدة QR29-53","collectDate":null,"notes":null},{"num":"CHK-2354","bank":"بنك الإسكندرية","cust":"C-NE001","custName":"new event","amount":194858,"issue":null,"due":"2028-03-01","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"المشروع السكنى R8 - وحدة QR29-53","collectDate":null,"notes":null},{"num":"CHK-2355","bank":"بنك الإسكندرية","cust":"C-NE001","custName":"new event","amount":194858,"issue":null,"due":"2028-06-01","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"المشروع السكنى R8 - وحدة QR29-53","collectDate":null,"notes":null},{"num":"CHK-2356","bank":"بنك الإسكندرية","cust":"C-NE001","custName":"new event","amount":194858,"issue":null,"due":"2028-09-01","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"المشروع السكنى R8 - وحدة QR29-53","collectDate":null,"notes":null},{"num":"CHK-2357","bank":"بنك الإسكندرية","cust":"C-NE001","custName":"new event","amount":194858,"issue":null,"due":"2028-12-01","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"المشروع السكنى R8 - وحدة QR29-53","collectDate":null,"notes":null},{"num":"CHK-2358","bank":"بنك الإسكندرية","cust":"C-NE001","custName":"new event","amount":194858,"issue":null,"due":"2029-03-01","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"المشروع السكنى R8 - وحدة QR29-53","collectDate":null,"notes":null},{"num":"CHK-2359","bank":"بنك الإسكندرية","cust":"C-NE001","custName":"new event","amount":194858,"issue":null,"due":"2029-06-01","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"المشروع السكنى R8 - وحدة QR29-53","collectDate":null,"notes":null},{"num":"CHK-2360","bank":"بنك الإسكندرية","cust":"C-NE001","custName":"new event","amount":194858,"issue":null,"due":"2029-09-01","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"المشروع السكنى R8 - وحدة QR29-53","collectDate":null,"notes":null},{"num":"CHK-2361","bank":"بنك الإسكندرية","cust":"C-NE001","custName":"new event","amount":194858,"issue":null,"due":"2029-12-01","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"المشروع السكنى R8 - وحدة QR29-53","collectDate":null,"notes":null},{"num":"CHK-2362","bank":"بنك الإسكندرية","cust":"C-NE001","custName":"new event","amount":194858,"issue":null,"due":"2030-03-01","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"المشروع السكنى R8 - وحدة QR29-53","collectDate":null,"notes":null},{"num":"CHK-2363","bank":"بنك الإسكندرية","cust":"C-NE001","custName":"new event","amount":194858,"issue":null,"due":"2030-06-01","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"المشروع السكنى R8 - وحدة QR29-53","collectDate":null,"notes":null},{"num":"CHK-2364","bank":"بنك الإسكندرية","cust":"C-NE001","custName":"new event","amount":194858,"issue":null,"due":"2030-09-01","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"المشروع السكنى R8 - وحدة QR29-53","collectDate":null,"notes":null},{"num":"CHK-2365","bank":"بنك الإسكندرية","cust":"C-NE001","custName":"new event","amount":194858,"issue":null,"due":"2030-12-01","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"المشروع السكنى R8 - وحدة QR29-53","collectDate":null,"notes":null},{"num":"CHK-2366","bank":"بنك الإسكندرية","cust":"C-NE001","custName":"new event","amount":194858,"issue":null,"due":"2031-03-01","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"المشروع السكنى R8 - وحدة QR29-53","collectDate":null,"notes":null},{"num":"CHK-2367","bank":"بنك الإسكندرية","cust":"C-NE001","custName":"new event","amount":194858,"issue":null,"due":"2031-06-01","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"المشروع السكنى R8 - وحدة QR29-53","collectDate":null,"notes":null},{"num":"CHK-2368","bank":"بنك الإسكندرية","cust":"C-NE001","custName":"new event","amount":606225,"issue":null,"due":"2027-05-18","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"المشروع السكنى R8 - وحدة QR29-53","collectDate":null,"notes":null},{"num":"CHK-2369","bank":"بنك الإسكندرية","cust":"C-NE001","custName":"new event","amount":200000,"issue":null,"due":"2028-08-15","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"المشروع السكنى R8 - وحدة QR29-53","collectDate":null,"notes":null},{"num":"MODAD-2311220058834","bank":"بنك الإسكندرية","cust":"C-MD001","custName":"MODAD","amount":162792,"issue":"2024-07-01","due":"2024-07-01","status":"تم التحصيل","rep":null,"method":"شيك","ref":"كود الوحدة S1.1/518","collectDate":"2024-07-01","notes":null},{"num":"MODAD-2311220058835","bank":"بنك الإسكندرية","cust":"C-MD001","custName":"MODAD","amount":162792,"issue":"2024-10-01","due":"2024-10-01","status":"تم التحصيل","rep":null,"method":"شيك","ref":"كود الوحدة S1.1/518","collectDate":"2024-10-01","notes":null},{"num":"MODAD-2311220058836","bank":"بنك الإسكندرية","cust":"C-MD001","custName":"MODAD","amount":162792,"issue":"2025-01-01","due":"2025-01-01","status":"تم التحصيل","rep":null,"method":"شيك","ref":"كود الوحدة S1.1/518","collectDate":"2025-01-01","notes":null},{"num":"MODAD-2311220058837","bank":"بنك الإسكندرية","cust":"C-MD001","custName":"MODAD","amount":162792,"issue":"2025-04-01","due":"2025-04-01","status":"تم التحصيل","rep":null,"method":"شيك","ref":"كود الوحدة S1.1/518","collectDate":"2025-04-01","notes":null},{"num":"MODAD-2311220058838","bank":"بنك الإسكندرية","cust":"C-MD001","custName":"MODAD","amount":162792,"issue":"2025-07-01","due":"2025-07-01","status":"تم التحصيل","rep":null,"method":"شيك","ref":"كود الوحدة S1.1/518","collectDate":"2025-07-01","notes":null},{"num":"MODAD-2311220058839","bank":"بنك الإسكندرية","cust":"C-MD001","custName":"MODAD","amount":162792,"issue":"2025-10-01","due":"2025-10-01","status":"تم التحصيل","rep":null,"method":"شيك","ref":"كود الوحدة S1.1/518","collectDate":"2025-10-01","notes":null},{"num":"MODAD-2311220058840","bank":"بنك الإسكندرية","cust":"C-MD001","custName":"MODAD","amount":162792,"issue":"2026-01-01","due":"2026-01-01","status":"تم التحصيل","rep":null,"method":"شيك","ref":"كود الوحدة S1.1/518","collectDate":"2026-01-01","notes":null},{"num":"MODAD-2311220058841","bank":"بنك الإسكندرية","cust":"C-MD001","custName":"MODAD","amount":162792,"issue":"2026-04-01","due":"2026-04-01","status":"تم التحصيل","rep":null,"method":"شيك","ref":"كود الوحدة S1.1/518","collectDate":"2026-04-01","notes":null},{"num":"MODAD-2311220058842","bank":"بنك الإسكندرية","cust":"C-MD001","custName":"MODAD","amount":506465,"issue":"2026-04-01","due":"2026-04-01","status":"تم التحصيل","rep":null,"method":"شيك","ref":"كود الوحدة S1.1/518","collectDate":"2026-04-01","notes":"قسط صيانة"},{"num":"MODAD-2311220058843","bank":"بنك الإسكندرية","cust":"C-MD001","custName":"MODAD","amount":162792,"issue":"2026-07-01","due":"2026-07-01","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"كود الوحدة S1.1/518","collectDate":null,"notes":null},{"num":"MODAD-2403100002339","bank":"بنك الإسكندرية","cust":"C-MD001","custName":"MODAD","amount":162792,"issue":"2026-10-01","due":"2026-10-01","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"كود الوحدة S1.1/518","collectDate":null,"notes":null},{"num":"MODAD-2311220058844","bank":"بنك الإسكندرية","cust":"C-MD001","custName":"MODAD","amount":162792,"issue":"2027-01-01","due":"2027-01-01","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"كود الوحدة S1.1/518","collectDate":null,"notes":null},{"num":"MODAD-2311220058845","bank":"بنك الإسكندرية","cust":"C-MD001","custName":"MODAD","amount":162792,"issue":"2027-04-01","due":"2027-04-01","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"كود الوحدة S1.1/518","collectDate":null,"notes":null},{"num":"MODAD-2311220058846","bank":"بنك الإسكندرية","cust":"C-MD001","custName":"MODAD","amount":162792,"issue":"2027-07-01","due":"2027-07-01","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"كود الوحدة S1.1/518","collectDate":null,"notes":null},{"num":"MODAD-2311220058847","bank":"بنك الإسكندرية","cust":"C-MD001","custName":"MODAD","amount":162792,"issue":"2027-10-01","due":"2027-10-01","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"كود الوحدة S1.1/518","collectDate":null,"notes":null},{"num":"MODAD-2311220058848","bank":"بنك الإسكندرية","cust":"C-MD001","custName":"MODAD","amount":162792,"issue":"2028-01-01","due":"2028-01-01","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"كود الوحدة S1.1/518","collectDate":null,"notes":null},{"num":"MODAD-2311220058849","bank":"بنك الإسكندرية","cust":"C-MD001","custName":"MODAD","amount":162792,"issue":"2028-04-01","due":"2028-04-01","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"كود الوحدة S1.1/518","collectDate":null,"notes":null},{"num":"MODAD-2311220058850","bank":"بنك الإسكندرية","cust":"C-MD001","custName":"MODAD","amount":162792,"issue":"2028-07-01","due":"2028-07-01","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"كود الوحدة S1.1/518","collectDate":null,"notes":null},{"num":"MODAD-2403100002328","bank":"بنك الإسكندرية","cust":"C-MD001","custName":"MODAD","amount":162792,"issue":"2028-10-01","due":"2028-10-01","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"كود الوحدة S1.1/518","collectDate":null,"notes":null},{"num":"MODAD-2403100002329","bank":"بنك الإسكندرية","cust":"C-MD001","custName":"MODAD","amount":162792,"issue":"2029-01-01","due":"2029-01-01","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"كود الوحدة S1.1/518","collectDate":null,"notes":null},{"num":"MODAD-2403100002330","bank":"بنك الإسكندرية","cust":"C-MD001","custName":"MODAD","amount":162792,"issue":"2029-04-01","due":"2029-04-01","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"كود الوحدة S1.1/518","collectDate":null,"notes":null},{"num":"MODAD-2403100002331","bank":"بنك الإسكندرية","cust":"C-MD001","custName":"MODAD","amount":162792,"issue":"2029-07-01","due":"2029-07-01","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"كود الوحدة S1.1/518","collectDate":null,"notes":null},{"num":"MODAD-2403100002332","bank":"بنك الإسكندرية","cust":"C-MD001","custName":"MODAD","amount":162792,"issue":"2029-10-01","due":"2029-10-01","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"كود الوحدة S1.1/518","collectDate":null,"notes":null},{"num":"MODAD-2403100002333","bank":"بنك الإسكندرية","cust":"C-MD001","custName":"MODAD","amount":162792,"issue":"2030-01-01","due":"2030-01-01","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"كود الوحدة S1.1/518","collectDate":null,"notes":null},{"num":"MODAD-2403100002334","bank":"بنك الإسكندرية","cust":"C-MD001","custName":"MODAD","amount":162792,"issue":"2030-04-01","due":"2030-04-01","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"كود الوحدة S1.1/518","collectDate":null,"notes":null},{"num":"MODAD-2403100002335","bank":"بنك الإسكندرية","cust":"C-MD001","custName":"MODAD","amount":162792,"issue":"2030-07-01","due":"2030-07-01","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"كود الوحدة S1.1/518","collectDate":null,"notes":null},{"num":"MODAD-2403100002336","bank":"بنك الإسكندرية","cust":"C-MD001","custName":"MODAD","amount":162792,"issue":"2030-10-01","due":"2030-10-01","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"كود الوحدة S1.1/518","collectDate":null,"notes":null},{"num":"MODAD-2403100002337","bank":"بنك الإسكندرية","cust":"C-MD001","custName":"MODAD","amount":162792,"issue":"2031-01-01","due":"2031-01-01","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"كود الوحدة S1.1/518","collectDate":null,"notes":null},{"num":"MODAD-2403100002338","bank":"بنك الإسكندرية","cust":"C-MD001","custName":"MODAD","amount":162792,"issue":"2031-04-01","due":"2031-04-01","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"كود الوحدة S1.1/518","collectDate":null,"notes":null},{"num":"BR114-BOOKING","bank":"بنك مصر","cust":"C-MD002","custName":"MODAD tagamo3","amount":113981.02,"issue":null,"due":"2025-11-22","status":"تم التحصيل","rep":null,"method":"تحويل بنكي","ref":"مشروع [brackets] - وحدة BR/114","collectDate":"2025-11-22","notes":null},{"num":"BR114-DP","bank":"بنك مصر","cust":"C-MD002","custName":"MODAD tagamo3","amount":279253.5,"issue":null,"due":"2025-11-22","status":"تم التحصيل","rep":null,"method":"تحويل بنكي","ref":"مشروع [brackets] - وحدة BR/114","collectDate":"2025-11-22","notes":null},{"num":"BR114-INST-01","bank":"بنك مصر","cust":"C-MD002","custName":"MODAD tagamo3","amount":393030.98,"issue":null,"due":"2026-02-22","status":"تم التحصيل","rep":null,"method":"شيك","ref":"مشروع [brackets] - وحدة BR/114","collectDate":null,"notes":null},{"num":"BR114-INST-02","bank":"بنك مصر","cust":"C-MD002","custName":"MODAD tagamo3","amount":393030.98,"issue":null,"due":"2026-05-22","status":"تم التحصيل","rep":null,"method":"شيك","ref":"مشروع [brackets] - وحدة BR/114","collectDate":null,"notes":null},{"num":"BR114-INST-03","bank":"بنك مصر","cust":"C-MD002","custName":"MODAD tagamo3","amount":393030.98,"issue":null,"due":"2026-08-22","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"مشروع [brackets] - وحدة BR/114","collectDate":null,"notes":null},{"num":"BR114-INST-04","bank":"بنك مصر","cust":"C-MD002","custName":"MODAD tagamo3","amount":393030.98,"issue":null,"due":"2026-11-22","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"مشروع [brackets] - وحدة BR/114","collectDate":null,"notes":null},{"num":"BR114-INST-05","bank":"بنك مصر","cust":"C-MD002","custName":"MODAD tagamo3","amount":393030.98,"issue":null,"due":"2027-02-22","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"مشروع [brackets] - وحدة BR/114","collectDate":null,"notes":null},{"num":"BR114-INST-06","bank":"بنك مصر","cust":"C-MD002","custName":"MODAD tagamo3","amount":393030.98,"issue":null,"due":"2027-05-22","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"مشروع [brackets] - وحدة BR/114","collectDate":null,"notes":null},{"num":"BR114-INST-07","bank":"بنك مصر","cust":"C-MD002","custName":"MODAD tagamo3","amount":393030.98,"issue":null,"due":"2027-08-22","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"مشروع [brackets] - وحدة BR/114","collectDate":null,"notes":null},{"num":"BR114-INST-08","bank":"بنك مصر","cust":"C-MD002","custName":"MODAD tagamo3","amount":393030.98,"issue":null,"due":"2027-11-22","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"مشروع [brackets] - وحدة BR/114","collectDate":null,"notes":null},{"num":"BR114-INST-09","bank":"بنك مصر","cust":"C-MD002","custName":"MODAD tagamo3","amount":393030.98,"issue":null,"due":"2028-02-22","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"مشروع [brackets] - وحدة BR/114","collectDate":null,"notes":null},{"num":"BR114-INST-10","bank":"بنك مصر","cust":"C-MD002","custName":"MODAD tagamo3","amount":393030.98,"issue":null,"due":"2028-05-22","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"مشروع [brackets] - وحدة BR/114","collectDate":null,"notes":null},{"num":"BR114-INST-11","bank":"بنك مصر","cust":"C-MD002","custName":"MODAD tagamo3","amount":393030.98,"issue":null,"due":"2028-08-22","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"مشروع [brackets] - وحدة BR/114","collectDate":null,"notes":null},{"num":"BR114-INST-12","bank":"بنك مصر","cust":"C-MD002","custName":"MODAD tagamo3","amount":393030.98,"issue":null,"due":"2028-11-22","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"مشروع [brackets] - وحدة BR/114","collectDate":null,"notes":null},{"num":"BR114-INST-13","bank":"بنك مصر","cust":"C-MD002","custName":"MODAD tagamo3","amount":393030.98,"issue":null,"due":"2029-02-22","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"مشروع [brackets] - وحدة BR/114","collectDate":null,"notes":null},{"num":"BR114-INST-14","bank":"بنك مصر","cust":"C-MD002","custName":"MODAD tagamo3","amount":393030.98,"issue":null,"due":"2029-05-22","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"مشروع [brackets] - وحدة BR/114","collectDate":null,"notes":null},{"num":"BR114-INST-15","bank":"بنك مصر","cust":"C-MD002","custName":"MODAD tagamo3","amount":393030.98,"issue":null,"due":"2029-08-22","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"مشروع [brackets] - وحدة BR/114","collectDate":null,"notes":null},{"num":"BR114-INST-16","bank":"بنك مصر","cust":"C-MD002","custName":"MODAD tagamo3","amount":393030.98,"issue":null,"due":"2029-11-22","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"مشروع [brackets] - وحدة BR/114","collectDate":null,"notes":null},{"num":"BR114-INST-17","bank":"بنك مصر","cust":"C-MD002","custName":"MODAD tagamo3","amount":393030.98,"issue":null,"due":"2030-02-22","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"مشروع [brackets] - وحدة BR/114","collectDate":null,"notes":null},{"num":"BR114-INST-18","bank":"بنك مصر","cust":"C-MD002","custName":"MODAD tagamo3","amount":393030.98,"issue":null,"due":"2030-05-22","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"مشروع [brackets] - وحدة BR/114","collectDate":null,"notes":null},{"num":"BR114-INST-19","bank":"بنك مصر","cust":"C-MD002","custName":"MODAD tagamo3","amount":393030.98,"issue":null,"due":"2030-08-22","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"مشروع [brackets] - وحدة BR/114","collectDate":null,"notes":null},{"num":"BR114-INST-20","bank":"بنك مصر","cust":"C-MD002","custName":"MODAD tagamo3","amount":393030.98,"issue":null,"due":"2030-11-22","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"مشروع [brackets] - وحدة BR/114","collectDate":null,"notes":null},{"num":"BR114-INST-21","bank":"بنك مصر","cust":"C-MD002","custName":"MODAD tagamo3","amount":393030.98,"issue":null,"due":"2031-02-22","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"مشروع [brackets] - وحدة BR/114","collectDate":null,"notes":null},{"num":"BR114-INST-22","bank":"بنك مصر","cust":"C-MD002","custName":"MODAD tagamo3","amount":393030.98,"issue":null,"due":"2031-05-22","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"مشروع [brackets] - وحدة BR/114","collectDate":null,"notes":null},{"num":"BR114-INST-23","bank":"بنك مصر","cust":"C-MD002","custName":"MODAD tagamo3","amount":393030.98,"issue":null,"due":"2031-08-22","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"مشروع [brackets] - وحدة BR/114","collectDate":null,"notes":null},{"num":"BR114-INST-24","bank":"بنك مصر","cust":"C-MD002","custName":"MODAD tagamo3","amount":393030.98,"issue":null,"due":"2031-11-22","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"مشروع [brackets] - وحدة BR/114","collectDate":null,"notes":null},{"num":"BR114-INST-25","bank":"بنك مصر","cust":"C-MD002","custName":"MODAD tagamo3","amount":393030.98,"issue":null,"due":"2032-02-22","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"مشروع [brackets] - وحدة BR/114","collectDate":null,"notes":null},{"num":"BR114-INST-26","bank":"بنك مصر","cust":"C-MD002","custName":"MODAD tagamo3","amount":393030.98,"issue":null,"due":"2032-05-22","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"مشروع [brackets] - وحدة BR/114","collectDate":null,"notes":null},{"num":"BR114-INST-27","bank":"بنك مصر","cust":"C-MD002","custName":"MODAD tagamo3","amount":393030.98,"issue":null,"due":"2032-08-22","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"مشروع [brackets] - وحدة BR/114","collectDate":null,"notes":null},{"num":"BR114-INST-28","bank":"بنك مصر","cust":"C-MD002","custName":"MODAD tagamo3","amount":393030.98,"issue":null,"due":"2032-11-22","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"مشروع [brackets] - وحدة BR/114","collectDate":null,"notes":null},{"num":"BR114-MAINT","bank":"بنك مصر","cust":"C-MD002","custName":"MODAD tagamo3","amount":1169036.1,"issue":null,"due":"2028-11-22","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"مشروع [brackets] - وحدة BR/114","collectDate":null,"notes":null},{"num":"9785044963","bank":"بنك البركة","cust":"C-PR001","custName":"بيرلا للاستثمار والتطوير العقاري","amount":452000,"issue":null,"due":"2026-05-15","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"شيكات بنك البركة - فرع الزقازيق","collectDate":null,"notes":null},{"num":"9785044964","bank":"بنك البركة","cust":"C-PR001","custName":"بيرلا للاستثمار والتطوير العقاري","amount":452000,"issue":null,"due":"2026-05-09","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"شيكات بنك البركة - فرع الزقازيق","collectDate":null,"notes":null},{"num":"9785044965","bank":"بنك البركة","cust":"C-PR001","custName":"بيرلا للاستثمار والتطوير العقاري","amount":452000,"issue":null,"due":"2026-07-09","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"شيكات بنك البركة - فرع الزقازيق","collectDate":null,"notes":null},{"num":"9785044966","bank":"بنك البركة","cust":"C-PR001","custName":"بيرلا للاستثمار والتطوير العقاري","amount":452000,"issue":null,"due":"2026-12-29","status":"تحت التحصيل","rep":null,"method":"شيك","ref":"شيكات بنك البركة - فرع الزقازيق","collectDate":null,"notes":null}],"customers":[{"code":"C001","name":"مزرعة الأمل للدواجن","phone":"01012345678","address":"الشرقية - الزقازيق","region":"الشرقية","rep":"أحمد محمد","joined":"2024-01-15","notes":"عميل ممتاز"},{"code":"C002","name":"شركة النهضة للإنتاج الداجني","phone":"01098765432","address":"البحيرة - دمنهور","region":"البحيرة","rep":"محمود علي","joined":"2024-03-22","notes":null},{"code":"C003","name":"مزارع الوادي الأخضر","phone":"01155667788","address":"المنوفية - شبين الكوم","region":"المنوفية","rep":"كريم سامي","joined":"2023-11-10","notes":"يفضل الدفع بالشيكات"},{"code":"C004","name":"صيدلية البيطري الحديث","phone":"01233445566","address":"القاهرة - مدينة نصر","region":"القاهرة","rep":"هاني فاروق","joined":"2024-05-05","notes":null},{"code":"C005","name":"مجموعة الفجر للدواجن","phone":"01099887766","address":"الدقهلية - المنصورة","region":"الدقهلية","rep":"إسلام رضا","joined":"2024-02-18","notes":"يطلب فاتورة ضريبية"},{"code":"C006","name":"مزرعة بركة الخير","phone":"01277889900","address":"الفيوم","region":"الفيوم","rep":"أحمد محمد","joined":"2024-06-01","notes":null},{"code":"C007","name":"شركة الريف الأخضر","phone":"01533221100","address":"بني سويف","region":"بني سويف","rep":"محمود علي","joined":"2023-09-12","notes":"يدفع نقداً"},{"code":"C008","name":"مزارع المستقبل","phone":"01066778899","address":"كفر الشيخ","region":"كفر الشيخ","rep":"كريم سامي","joined":"2024-04-07","notes":null},{"code":"C-NE001","name":"محمد اسماعيل محمد محمد الصادق","phone":"01000000000","address":"مشروع R8","region":"القاهرة الجديدة","rep":"أحمد محمد","joined":"2024-09-01","notes":"مشروع سكنى R8 - وحدة QR29-53"},{"code":"C-MD001","name":"شركة موداد المتحدة للمقاولات","phone":"01100000000","address":"-","region":"-","rep":"محمود علي","joined":"2024-09-01","notes":"شركة مقاولات"},{"code":"C-PR001","name":"بيرلا للاستثمار والتطوير العقاري والمقاولات العامة والتوريدات","phone":"-","address":"فرع الزقازيق","region":"الشرقية","rep":"أحمد محمد","joined":"2026-05-09","notes":"شيكات بنك البركة - حساب محمد اسماعيل محمد الصادق 8370211504466985001"}],"banks":["البنك الأهلي المصري","بنك مصر","البنك التجاري الدولي CIB","بنك القاهرة","بنك الإسكندرية","البنك العربي الأفريقي","بنك QNB الأهلي","بنك HSBC","بنك أبو ظبي الأول FAB","بنك الكويت الوطني NBK","بنك التعمير والإسكان","البنك الزراعي المصري","بنك التنمية الصناعية","بنك ADIB","البنك المصري الخليجي","بنك الإمارات دبي الوطني","بنك CRÉDIT AGRICOLE","بنك البركة","البنك المركزي المصري"],"methods":["نقدًا","تحويل بنكي","شيك","فيزا","محفظة إلكترونية","كاش"],"reps":["أحمد محمد","محمود علي","كريم سامي","هاني فاروق","إسلام رضا"],"checkStatus":["تحت التحصيل","تم التحصيل","مرتجع","مؤجل"]};
-</script>
-<script>
 /* ============ طبقة Firebase — التزامن اللحظي + قفل بكلمة سر + نسخ سحابية ============ */
 /* تُحمَّل قبل app.js. توفّر: FB.init / FB.push / FB.onChange / القفل / إعدادات الاتصال */
 
 const FB_CFG_KEY = 'cheques_erp_fbcfg_v1';   // إعدادات Firebase (تُحفظ محلياً بالمتصفح)
-const FB_PIN_KEY = 'cheques_erp_pin_v1';     // كلمة السر (مُجزّأة hash) — للقفل البسيط
-const FB_UNLOCK = 'cheques_erp_unlocked';    // علامة فتح الجلسة (sessionStorage)
 
 const FB = {
   app:null, db:null, ready:false, ref:null, bkRef:null,
   suppress:false,          // لمنع حلقة التزامن عند الكتابة الذاتية
   onData:null,             // callback يُستدعى عند وصول بيانات من السحابة
 };
-
-/* ---------- أدوات تشفير بسيطة لكلمة السر ---------- */
-async function sha256(txt){
-  const buf=await crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt));
-  return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
-}
 
 /* ---------- إعدادات الاتصال ---------- */
 const FB_DEFAULT_CFG={apiKey:"AIzaSyAp3pbA-jRE1IhgZiBGsC18s8XOC9lWATs",authDomain:"my-app-sync-11ad9.firebaseapp.com",databaseURL:"https://my-app-sync-11ad9-default-rtdb.europe-west1.firebasedatabase.app",projectId:"my-app-sync-11ad9",appId:"1:177039534756:web:367ecccc684c2cdfdd1431",workspace:"checks"};
@@ -654,7 +644,7 @@ async function fbLoadLib(){
   await _loadScript('https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js');
   if(!window.firebase) throw new Error('مكتبة السحابة مااتحمّلتش');
   _fbLib={
-    initializeApp:cfg=>{ try{ return firebase.app('checks'); }catch(e){ return firebase.initializeApp(cfg,'checks'); } },
+    initializeApp:cfg=>{ try{ return firebase.app(); }catch(e){ return firebase.initializeApp(cfg); } },
     getDatabase:app=>app.database(),
     ref:(db,path)=>db.ref(path),
     onValue:(r,cb)=>r.on('value',cb,err=>{ CLOUD_ERR=(err&&(err.code||err.message))||'خطأ'; updateCloudBadge('offline'); }),
@@ -673,6 +663,10 @@ async function fbInit(onData){
     databaseURL:cfg.databaseURL, projectId:cfg.projectId,
     storageBucket:cfg.storageBucket||'', appId:cfg.appId||''
   });
+  /* الدخول الموحّد لكل البرامج (auth-gate.js) — قبل أي قراءة أو كتابة */
+  if(!window.AppAuth) throw new Error('ملف تسجيل الدخول مااتحمّلش');
+  if(typeof window.firebase.auth!=='function') await _loadScript('https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js');
+  await AppAuth.compat(window.firebase, FB.app);
   FB.db = L.getDatabase(FB.app);
   const root = cfg.workspace || 'main';
   FB.ref   = L.ref(FB.db, 'erp/'+root+'/data');
@@ -755,13 +749,8 @@ async function fbPruneBackups(days){
   for(const b of await fbReadBackups()) if(b.ts<cut) await FB._L.set(FB._L.ref(FB.db,FB.bkPath+'/'+b.key),null);
 }
 
-/* ---------- القفل بكلمة سر ---------- */
-function pinIsSet(){ return !!localStorage.getItem(FB_PIN_KEY); }
-async function pinSet(pin){ lsSafeSet(FB_PIN_KEY, await sha256(pin)); }
-async function pinCheck(pin){ return localStorage.getItem(FB_PIN_KEY) === await sha256(pin); }
-function pinClear(){ localStorage.removeItem(FB_PIN_KEY); }
-function isUnlocked(){ return sessionStorage.getItem(FB_UNLOCK)==='1'; }
-function setUnlocked(){ sessionStorage.setItem(FB_UNLOCK,'1'); }
+/* القفل القديم اتلغى: الدخول الموحّد (auth-gate.js) بقى مكانه */
+try{ localStorage.removeItem('cheques_erp_pin_v1'); }catch(e){}
 
 </script>
 <script type="module">
@@ -854,16 +843,18 @@ function applyCloudData(val,fromPush){
   if(!val) return;
   let needPush=false;
   if(!fromPush){
-    const r=SafeSync.mergeRemote('checks',JSON.parse(JSON.stringify(DB)),val,{localEmpty:!SafeSync.base('checks')&&(!!(DB&&DB._seeded)||!(DB&&DB.checks&&DB.checks.length))});
+    const r=SafeSync.mergeRemote('checks',JSON.parse(JSON.stringify(DB)),val,{localEmpty:!!(DB&&DB._seeded)||(!SafeSync.base('checks')&&!(DB&&DB.checks&&DB.checks.length))});
     if(r.blocked) return;
     val=JSON.parse(JSON.stringify(r.data)); needPush=r.push;
   }
   delete val._updatedAt;
+  /* جهاز جديد واتسجّل عليه حاجة قبل الدخول → تتضاف على بيانات السحابة بدل ما تضيع */
+  if(DB._seeded){ ['checks','customers'].forEach(k=>{ const arr=Array.isArray(val[k])?val[k]:Object.values(val[k]||{}), have=new Set(arr.map(x=>x&&x.id)); const add=(DB[k]||[]).filter(x=>!have.has(x.id)); if(add.length){ val[k]=arr.concat(add); needPush=true; } }); }
   const was=JSON.parse(JSON.stringify(DB));
   DB=Object.assign({statuses:['تحت التحصيل','تم التحصيل','مرتجع','مؤجل']},val);
   normDB();
   if(needPush) setTimeout(()=>fbPush(DB),300);
-  if(migratePerla2026()) setTimeout(()=>fbPush(DB),500);
+  if(afterLoad()) setTimeout(()=>fbPush(DB),500);
   lsSafeSet(LS_KEY, JSON.stringify(DB));
   if(SafeSync.same(was,DB)) return;   /* مفيش جديد — مانعيدش رسم الشاشة */
   toast('🔄 تم تحديث البيانات من جهاز آخر','ok');
@@ -884,62 +875,6 @@ function renderActive(){
     customers:renderCustomers,units:renderUnits,cash:renderCash,timeline:renderTimeline,partners:renderPartners,settings:renderSettings}[page]||renderDashboard)();
 }
 
-/* ---------- تحديث 2026-10: شيكات بيرلا الصحيحة (بنك البركة) + تحصيل كل الشيكات اللي فات ميعادها ---------- */
-const PERLA_REF='Perla Heights — وحدة R-B2-F6-A1 · بنك البركة فرع الزقازيق';
-function perlaRows(){
-  const C={cust:'C-PR001',custName:'بيرلا للاستثمار والتطوير العقاري',bank:'بنك البركة',method:'شيك',rep:'',issue:'',ref:PERLA_REF};
-  const r=[
-    ['9785044963','2026-05-15',250000,'الجزء الثاني من المقدم'],
-    ['9785044964','2026-05-29',250000,'الجزء الثالث من المقدم'],
-    ['9785044965','2026-07-29',250000,'الجزء الرابع من المقدم'],
-    ['9785044967','2026-09-30',260000,'الجزء الخامس من المقدم (خطة السداد 310,000)'],
-    ['9785044966','2026-12-29',250000,'الجزء الأخير من المقدم (خطة السداد 287,500)']];
-  const q=[['2027-03-29',252500,1],['2027-06-29',252500,2],['2027-09-29',252500,3],['2027-12-29',252500,4],['2028-03-29',252500,5],['2028-06-29',252500,6],
-    ['2028-06-29',424000,'م'],['2028-09-29',252500,7],['2028-12-29',215000,8],['2029-03-29',215000,9],['2029-06-29',215000,10],['2029-09-29',215000,11],
-    ['2029-12-29',215000,12],['2030-03-29',215000,13],['2030-06-29',215000,14],['2030-09-29',215000,15],['2030-12-29',215000,16]];
-  const out=r.map(x=>Object.assign({},C,{id:'perla_'+x[0],num:x[0],due:x[1],amount:x[2],status:'تحت التحصيل',collectDate:'',notes:x[3]}));
-  q.forEach(x=>{const m=x[2]==='م';out.push(Object.assign({},C,{id:'perla_'+(m?'maint':'q'+x[2]),num:m?'بيرلا-صيانة':'بيرلا-ق'+String(x[2]).padStart(2,'0'),due:x[0],amount:x[1],status:'تحت التحصيل',collectDate:'',
-    notes:(m?'وديعة الصيانة':'القسط '+x[2])+' — اكتب رقم الشيك'}))});
-  return out;
-}
-/* شيكين بيكمّلوا فرق المقدم: 50,000 اتدفع 30/9 و37,500 مستحق 29/12 */
-function migratePerla2026b(){
-  if(!DB||!Array.isArray(DB.checks)||DB._mig2==='perlaDiff') return false;
-  const C={cust:'C-PR001',custName:'بيرلا للاستثمار والتطوير العقاري',bank:'بنك البركة',method:'شيك',rep:'',issue:'',ref:PERLA_REF};
-  if(!DB.checks.some(c=>c.id==='perla_d1')) DB.checks.push(Object.assign({},C,{id:'perla_d1',num:'بيرلا-فرق1',due:'2026-09-30',amount:50000,status:'تم التحصيل',collectDate:'2026-09-30',notes:'تكملة الجزء الخامس من المقدم (260,000 + 50,000 = 310,000) — اكتب رقم الشيك'}));
-  if(!DB.checks.some(c=>c.id==='perla_d2')) DB.checks.push(Object.assign({},C,{id:'perla_d2',num:'بيرلا-فرق2',due:'2026-12-29',amount:37500,status:'تحت التحصيل',collectDate:'',notes:'تكملة الجزء الأخير من المقدم (250,000 + 37,500 = 287,500) — اكتب رقم الشيك'}));
-  DB._mig2='perlaDiff';
-  return true;
-}
-function migrateUnits(){
-  if(!DB||DB._mig3==='units1') return false;
-  DB.units=Array.isArray(DB.units)?DB.units:[];
-  const seed=[
-    {id:'u_perla',company:'بيرلا للاستثمار والتطوير العقاري (Perla Properties)',project:'Perla Heights',location:'الزقازيق',building:'B2',floor:'6',unitNo:'A1',code:'R-B2-F6-A1',type:'سكني',area:220,meterPrice:22500,price:5300000,maint:424000,extras:'2 جراج',cust:'C-PR001',contract:'',delivery:'',notes:'المقدم 1,597,500 على 6 أجزاء + 16 قسط ربع سنوي (3,702,500) + صيانة 424,000'},
-    {id:'u_r8',company:'New Event Developments',project:'المشروع السكني R8',location:'القاهرة الجديدة',building:'',floor:'',unitNo:'',code:'QR29-53',type:'سكني',area:'',meterPrice:'',price:'',maint:'',extras:'',cust:'C-NE001',contract:'',delivery:'',notes:'شيكات بنك الإسكندرية'},
-    {id:'u_md1',company:'موداد المتحدة للمقاولات (MODAD)',project:'',location:'',building:'',floor:'',unitNo:'',code:'S1.1/518',type:'',area:'',meterPrice:'',price:'',maint:'',extras:'',cust:'C-MD001',contract:'',delivery:'',notes:'شيكات بنك الإسكندرية'},
-    {id:'u_md2',company:'MODAD — التجمع',project:'',location:'التجمع',building:'',floor:'',unitNo:'',code:'BR/114',type:'',area:'',meterPrice:'',price:'',maint:'',extras:'',cust:'C-MD002',contract:'',delivery:'',notes:'شيكات بنك مصر'}];
-  seed.forEach(u=>{ if(!DB.units.some(x=>x.id===u.id)) DB.units.push(u); });
-  if(Array.isArray(DB.customers)&&!DB.customers.some(c=>c.code==='C-MD002')) DB.customers.push({id:'cust_md2',code:'C-MD002',name:'موداد — التجمع (MODAD tagamo3)',phone:'',address:'',region:'التجمع',rep:'',joined:'',notes:'وحدة BR/114 — شيكات بنك مصر'});
-  DB._mig3='units1'; return true;
-}
-/* تنظيف: 4 مطوّرين و3 بنوك بس + شيل البيانات التجريبية */
-const KEEP_DEV={'C-NE001':['نيو إيفنت (New Event)','مشروع قمري — وحدة QR29-53'],'C-MD001':['موداد بروبرتيز (MODAD Properties)','وحدة S1.1/518 — شيكات بنك الإسكندرية'],
-  'C-MD002':['موداد براكيتس (MODAD Brackets)','وحدة BR/114 — شيكات بنك مصر'],'C-PR001':['بيرلا (Perla Properties)','مشروع بيرلا الزقازيق — Perla Heights — وحدة R-B2-F6-A1']};
-function migrateClean(){
-  if(!DB||DB._mig5==='clean1') return false;
-  const used=new Set(DB.checks.map(c=>c.cust));
-  DB.customers=(DB.customers||[]).filter(c=>KEEP_DEV[c.code]||used.has(c.code));
-  Object.keys(KEEP_DEV).forEach(code=>{let c=DB.customers.find(x=>x.code===code);if(!c){c={id:'dev_'+code,code,phone:'',address:'',region:'',joined:''};DB.customers.push(c)}
-    c.name=KEEP_DEV[code][0];c.notes=KEEP_DEV[code][1];c.rep='';if(c.phone==='01000000000'||c.phone==='01100000000'||c.phone==='-')c.phone='';});
-  DB.checks.forEach(c=>{ if(KEEP_DEV[c.cust]) c.custName=KEEP_DEV[c.cust][0]; c.rep=''; });
-  const banksUsed=new Set(DB.checks.map(c=>c.bank).filter(Boolean));
-  DB.banks=['بنك مصر','بنك الإسكندرية','بنك البركة'].concat([...banksUsed].filter(b=>!['بنك مصر','بنك الإسكندرية','بنك البركة'].includes(b)));
-  DB.reps=[];
-  const U={u_r8:['نيو إيفنت (New Event)','قمري'],u_md1:['موداد (MODAD)','بروبرتيز (Properties)'],u_md2:['موداد (MODAD)','براكيتس (Brackets)'],u_perla:['بيرلا (Perla Properties)','مشروع بيرلا الزقازيق — Perla Heights']};
-  (DB.units||[]).forEach(u=>{ if(U[u.id]){ u.company=U[u.id][0]; u.project=U[u.id][1]; } });
-  DB._mig5='clean1'; return true;
-}
 /* الحذف بيتسجّل محلياً كمان، عشان لو جهاز تاني فيه نسخة قديمة رفعها، المحذوف مايرجعش */
 const RM_KEY='cheques_erp_removed_v1';
 function rmGet(){ try{ return JSON.parse(localStorage.getItem(RM_KEY))||{cust:[],checks:[]}; }catch(e){ return {cust:[],checks:[]}; } }
@@ -962,44 +897,17 @@ function applyRemoved(){
   DB.customers=(DB.customers||[]).filter(c=>!cust.includes(c.code)); DB.checks=DB.checks.filter(c=>!chk.includes(c.id));
   return n0!==(DB.customers.length+DB.checks.length);
 }
-function migratePerla2026(){
-  let ch=false;
-  [migratePerla2026_a,migratePerla2026b,migrateUnits,migratePlan,migrateClean,migratePartners,applyRemoved].forEach(f=>{ try{ if(f()) ch=true; }catch(e){ console.error(f.name,e); if(typeof showBootErr==='function') showBootErr(f.name+': '+e.message); } });
-  return ch;
-}
-function migratePerla2026_a(){
-  if(!DB||!Array.isArray(DB.checks)||DB._mig==='perla2026') return false;
-  if(Array.isArray(DB.banks)&&DB.banks.indexOf('بنك البركة')<0) DB.banks.push('بنك البركة');
-  DB.checks=DB.checks.filter(c=>c.cust!=='C-PR001');
-  DB.checks=DB.checks.concat(perlaRows());
-  const cutoff='2026-10-11';
-  DB.checks.forEach(c=>{ if(c.due&&c.due<=cutoff&&c.status==='تحت التحصيل'){ c.status='تم التحصيل'; if(!c.collectDate) c.collectDate=c.due; } });
-  DB._mig='perla2026';
-  return true;
-}
+/* تنضيف بعد أي تحميل أو دمج */
+function afterLoad(){ try{ return applyRemoved(); }catch(e){ console.error(e); showBootErr("applyRemoved: "+e.message); return false; } }
 function load(){
   const raw=localStorage.getItem(LS_KEY);
-  if(raw){ try{ DB=JSON.parse(raw); }catch(e){ seedFromExcel(); DB._seeded=1; } }
-  else { seedFromExcel(); DB._seeded=1; }   /* بيانات افتراضية — لو فيه سحابة تتشال وتاخد السحابة */
+  if(raw){ try{ DB=JSON.parse(raw); }catch(e){ DB=emptyDB(); } }
+  else DB=emptyDB();
   normDB();
-  if(migratePerla2026()) lsSafeSet(LS_KEY, JSON.stringify(DB));
+  if(afterLoad()) lsSafeSet(LS_KEY, JSON.stringify(DB));
 }
-function seedFromExcel(noSave){
-  const S=window.SEED;
-  DB.checks = S.checks.map(c=>({
-    id:uid(), num:c.num, bank:c.bank||'', cust:c.cust||'', custName:c.custName||'',
-    amount:Number(c.amount)||0, issue:c.issue||'', due:c.due||'', status:c.status||'تحت التحصيل',
-    rep:c.rep||'', method:c.method||'شيك', ref:c.ref||'', collectDate:c.collectDate||'', notes:c.notes||''
-  }));
-  DB.customers = S.customers.map(c=>({
-    id:uid(), code:c.code, name:c.name, phone:c.phone||'', address:c.address||'',
-    region:c.region||'', rep:c.rep||'', joined:c.joined||'', notes:c.notes||''
-  }));
-  DB.banks=[...S.banks]; DB.methods=[...S.methods]; DB.reps=[...S.reps];
-  DB.statuses=[...S.checkStatus];
-  if(!UI.stmtCustomer && DB.customers[0]) UI.stmtCustomer=DB.customers[0].code;
-  if(!noSave) save();
-}
+/* جهاز جديد: قاعدة فاضية — البيانات بتيجي من السحابة بعد تسجيل الدخول، ومفيش أي بيانات مكتوبة في الملف */
+function emptyDB(){ return {checks:[],customers:[],banks:[],methods:['شيك','تحويل بنكي','نقدي'],reps:[],units:[],partners:[],bankBal:{},statuses:['تحت التحصيل','تم التحصيل','مرتجع','مؤجل'],_seeded:1}; }
 
 /* ---------- Toast ---------- */
 let toastT;
@@ -1270,20 +1178,6 @@ function planModal(id){
     u.plan.sort((a,b)=>a.due<b.due?-1:1);keep();$('#pl_paste').value='';draw();toast('اتضاف '+n+' سطر')};
   draw();
 }
-function migratePlan(){
-  if(!DB||DB._mig4==='plan1'||!Array.isArray(DB.units)) return false;
-  const u=DB.units.find(x=>x.id==='u_perla');
-  if(u&&!(u.plan||[]).length){
-    const P=[['2025-12-03',250000,'الجزء الأول من المقدم'],['2026-05-15',250000,'الجزء الثاني من المقدم'],['2026-05-29',250000,'الجزء الثالث من المقدم'],['2026-07-29',250000,'الجزء الرابع من المقدم'],
-      ['2026-09-30',310000,'الجزء الخامس من المقدم'],['2026-12-29',287500,'الجزء الأخير من المقدم']];
-    const q=[['2027-03-29',252500],['2027-06-29',252500],['2027-09-29',252500],['2027-12-29',252500],['2028-03-29',252500],['2028-06-29',252500],['2028-09-29',252500],
-      ['2028-12-29',215000],['2029-03-29',215000],['2029-06-29',215000],['2029-09-29',215000],['2029-12-29',215000],['2030-03-29',215000],['2030-06-29',215000],['2030-09-29',215000],['2030-12-29',215000]];
-    u.plan=P.map(x=>({due:x[0],amount:x[1],label:x[2]})).concat(q.map((x,i)=>({due:x[0],amount:x[1],label:'القسط '+(i+1)})));
-    u.plan.push({due:'2028-06-29',amount:424000,label:'الصيانة'});u.plan.sort((a,b)=>a.due<b.due?-1:1);
-  }
-  DB._mig4='plan1';return true;
-}
-
 /* ---------- 5) صورة الشيك (IndexedDB على الجهاز + السحابة في مسار منفصل عشان المزامنة تفضل خفيفة) ---------- */
 let _idb=null;
 function idb(){ if(_idb) return _idb; _idb=new Promise((res,rej)=>{const r=indexedDB.open('cheques_imgs',1);r.onupgradeneeded=()=>r.result.createObjectStore('i');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}); return _idb; }
@@ -1379,13 +1273,6 @@ function tlDetail(k,L){
 
 /* ---------- 🤝 الشركاء: حصة كل شريك في كل مطوّر، والباقي ليّا ---------- */
 const OWNER='أنا (محمد الصادق)';
-function migratePartners(){
-  if(!DB||DB._mig6==='partners1') return false;
-  DB.partners=Array.isArray(DB.partners)?DB.partners:[];
-  const seed=[{id:'p_sameh',name:'سامح سمير',shares:{'C-MD001':40,'C-MD002':25}},{id:'p_eslam',name:'إسلام أحمد',shares:{'C-MD001':20,'C-MD002':25}},{id:'p_ahmed',name:'أحمد الصادق',shares:{'C-MD002':25}}];
-  seed.forEach(p=>{ if(!DB.partners.some(x=>x.id===p.id)) DB.partners.push(p); });
-  DB._mig6='partners1'; return true;
-}
 function partnerList(){ return [{id:'__me',name:OWNER,me:true}].concat(DB.partners||[]); }
 function shareOf(pid,cust){
   const ps=DB.partners||[];
@@ -2045,13 +1932,11 @@ function renderSettings(){
       </div>
     </div>
     <div class="panel" style="margin-bottom:16px">
-      <div class="panel-head"><h3>🔒 الأمان — قفل بكلمة سر</h3><span style="flex:1"></span>
-        <span class="pill ${pinIsSet()?'green':'gray'}">${pinIsSet()?'مُفعّل':'غير مفعّل'}</span></div>
-      <div style="padding:16px 18px;display:flex;gap:10px;flex-wrap:wrap">
-        <button class="btn primary" id="pinSetBtn">${pinIsSet()?'🔑 تغيير كلمة السر':'🔑 تعيين كلمة سر'}</button>
-        ${pinIsSet()?'<button class="btn danger" id="pinClearBtn">إلغاء القفل</button>':''}
-      </div>
-    </div>
+      <div class="panel-head"><h3>👤 الحساب</h3></div>
+      <div style="padding:16px 18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <span>${window.AppAuth&&AppAuth.user()?'داخل بحساب <b dir="ltr">'+esc(AppAuth.user().email||'')+'</b>':'مش مسجّل دخول'}</span>
+        ${window.AppAuth&&AppAuth.user()?'<button class="btn" id="authOut">خروج من كل البرامج على الجهاز ده</button>':''}
+      </div></div>
     <div class="panel" style="margin-bottom:16px">
       <div class="panel-head"><h3>🔔 التذكير التلقائي قبل الشيكات</h3></div>
       <div style="padding:16px 18px;display:flex;flex-direction:column;gap:12px">
@@ -2068,7 +1953,6 @@ function renderSettings(){
     ${listBox('حالات الشيكات','statuses','🚥')}
     <div class="panel"><div class="panel-head"><h3>⚠️ منطقة الخطر</h3></div>
       <div style="padding:16px 18px;display:flex;gap:10px;flex-wrap:wrap">
-        <button class="btn" id="resetSeed">🔄 إعادة تحميل البيانات الأصلية</button>
         <button class="btn danger" id="wipeAll">🗑 مسح كل البيانات</button>
       </div></div>`;
   // حالة الاتصال
@@ -2078,8 +1962,7 @@ function renderSettings(){
   $('#cfgBtn').onclick=fbConfigModal;
   $('#cloudGuide').onclick=cloudGuideModal;
   if($('#cfgClear')) $('#cfgClear').onclick=()=>{ if(confirm('سيتم قطع الاتصال بالسحابة والعودة للوضع المحلي. متأكد؟')){ fbClearConfig(); location.reload(); } };
-  $('#pinSetBtn').onclick=pinSetModal;
-  if($('#pinClearBtn')) $('#pinClearBtn').onclick=()=>{ if(confirm('إلغاء القفل بكلمة السر؟')){ pinClear(); renderSettings(); toast('تم إلغاء القفل'); } };
+  if($('#authOut')) $('#authOut').onclick=()=>{ if(confirm('هتخرج من الحساب على الجهاز ده. البيانات المحفوظة على الجهاز هتفضل. متأكد؟')) AppAuth.signOut(); };
   $('#remExport').onclick=()=>{
     const payload={checks:DB.checks,customers:DB.customers,_exportedAt:new Date().toISOString()};
     const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
@@ -2091,8 +1974,6 @@ function renderSettings(){
   $$('[data-add]').forEach(b=>b.onclick=()=>{ const k=b.dataset.add; const v=$('#add_'+k).value.trim();
     if(v&&!DB[k].includes(v)){ DB[k].push(v); save(); renderSettings(); toast('تمت الإضافة'); } });
   $$('[data-del]').forEach(b=>b.onclick=()=>{ const k=b.dataset.del; DB[k].splice(+b.dataset.i,1); save(); renderSettings(); });
-  $('#resetSeed').onclick=async()=>{ if(!askWord('هترجع لبيانات ملف الإكسل القديم، وكل اللي سجلته بعده (شيكات، تحصيل، ملاحظات) هيتشال من كل الأجهزة.')) return;
-    if(await replaceAllData(cur=>{ DB=cur; seedFromExcel(true); ['_mig','_mig2','_mig3','_mig4','_mig5'].forEach(k=>DB[k]=''); return fromSnapshot(DB,cur); },'قبل إعادة البيانات الأصلية')){ go('dashboard'); toast('تمت إعادة تحميل البيانات الأصلية'); } };
   $('#wipeAll').onclick=async()=>{ if(!askWord('هيتمسح كل حاجة من الجهاز ومن السحابة ومن كل الأجهزة.')) return;
     if(await replaceAllData(()=>({checks:[],customers:[],banks:[],methods:[],reps:[],units:[],partners:[],bankBal:{},statuses:['تحت التحصيل','تم التحصيل','مرتجع','مؤجل'],
       _mig:'perla2026',_mig2:'perlaDiff',_mig3:'units1',_mig4:'plan1',_mig5:'clean1',_mig6:'partners1'}),'قبل مسح الكل')){ go('dashboard'); toast('تم مسح كل البيانات'); } };
@@ -2137,8 +2018,8 @@ function cloudGuideModal(){
         <li>اضغط <b>Add project</b> ← اكتب اسم (مثلاً <code>checks-erp</code>) ← Continue ← أنشئ المشروع.</li>
         <li>من القائمة الجانبية: <b>Build ← Realtime Database</b> ← <b>Create Database</b> ← اختر منطقة ← ابدأ في وضع <b>Locked/Test</b>.</li>
         <li>في تبويب <b>Rules</b> اكتب القاعدة دي ثم Publish:<br>
-          <code style="display:block;background:var(--bg);padding:10px;border-radius:8px;margin-top:6px;direction:ltr;text-align:left;font-size:12px">{ "rules": { ".read": true, ".write": true } }</code>
-          <span style="color:#b7740a;font-size:12px">⚠️ ده يفتح القاعدة للجميع — لكن القفل بكلمة السر في البرنامج بيحميك. للأمان الأعلى لاحقاً نضيف Firebase Auth.</span></li>
+          <code style="display:block;background:var(--bg);padding:10px;border-radius:8px;margin-top:6px;direction:ltr;text-align:left;font-size:12px">{ "rules": { ".read": "auth != null", ".write": "auth != null" } }</code>
+          <span style="color:#b7740a;font-size:12px">⚠️ للمشروع الجديد بس — ماتلزقهاش فوق قواعد مشروع شغال.</span></li>
         <li>اضغط على أيقونة الترس ⚙️ ← <b>Project settings</b> ← انزل لـ <b>Your apps</b> ← اضغط أيقونة الويب <b>&lt;/&gt;</b> ← سجّل التطبيق.</li>
         <li>هيظهرلك كود فيه <code>firebaseConfig</code> — انسخ منه القيم والصقها في زر <b>«إعداد اتصال Firebase»</b>.</li>
         <li>تأكد إن <b>databaseURL</b> موجود (لو مش ظاهر، خده من صفحة Realtime Database فوق).</li>
@@ -2147,23 +2028,6 @@ function cloudGuideModal(){
     </div>
     <div class="modal-foot"><button class="btn primary" id="guideCfg">⚙️ افتح شاشة الإعداد</button><button class="btn" onclick="closeModal()">إغلاق</button></div>`);
   $('#guideCfg').onclick=fbConfigModal;
-}
-
-/* ---------- تعيين كلمة السر ---------- */
-function pinSetModal(){
-  openModal(`<div class="modal-head"><h3>🔑 ${pinIsSet()?'تغيير':'تعيين'} كلمة السر</h3><button class="x" onclick="closeModal()">×</button></div>
-    <div class="modal-body">
-      <div class="field full"><label>كلمة السر الجديدة *</label><input class="input" type="password" id="p_new"></div>
-      <div class="field full"><label>تأكيد كلمة السر *</label><input class="input" type="password" id="p_conf"></div>
-      <div class="full" style="font-size:12.5px;color:var(--muted)">تُحفظ مشفّرة في متصفحك (SHA-256)، وتُطلب عند فتح البرنامج. لو نسيتها يمكن مسحها بمسح بيانات المتصفح.</div>
-    </div>
-    <div class="modal-foot"><button class="btn primary" id="p_save">💾 حفظ</button><button class="btn" onclick="closeModal()">إلغاء</button></div>`);
-  $('#p_save').onclick=async ()=>{
-    const a=$('#p_new').value, b=$('#p_conf').value;
-    if(!a||a.length<4){ toast('كلمة السر 4 أحرف على الأقل','err'); return; }
-    if(a!==b){ toast('كلمتا السر غير متطابقتين','err'); return; }
-    await pinSet(a); setUnlocked(); closeModal(); renderSettings(); toast('تم تعيين كلمة السر');
-  };
 }
 
 /* ---------- دليل التذكير التلقائي ---------- */
@@ -2247,7 +2111,7 @@ async function replaceAllData(make,why){
   const before=DB;
   try{
     await safetyBackup(why);
-    DB=make(JSON.parse(JSON.stringify(before))); normDB(); migratePerla2026();
+    DB=make(JSON.parse(JSON.stringify(before))); normDB(); afterLoad();
     if(cloud) await fbReplace(DB);
     lsSafeSet(LS_KEY,JSON.stringify(DB)); try{CK_mirror()}catch(e){}
     return true;
@@ -2368,20 +2232,14 @@ async function boot(){
   /* قبل أي عرض أو مزامنة: نحدد أحدث نسخة على الجهاز، ونجهّز النسخ الاحتياطية */
   await Promise.race([(async()=>{ await pickLocal(); await initBackups(); })().catch(e=>console.warn('local',e)),new Promise(r=>setTimeout(r,4000))]);
   /* النت رجع أو البرنامج اتفتح تاني قدامك → نتصل لوحدنا */
-  const again=()=>{ if(isStarted&&!FB.ready) cloudConnect(true); };
+  const again=()=>{ if(isStarted&&!FB.ready&&!AUTH_SKIP) cloudConnect(true); };
   window.addEventListener('online',again);
   document.addEventListener('visibilitychange',()=>{ if(!document.hidden) again(); });
   setInterval(()=>{ if(!document.hidden&&navigator.onLine!==false) again(); },30000);
-  // 1) القفل بكلمة السر (لو مفعّل)
-  if(typeof pinIsSet==='function' && pinIsSet() && !isUnlocked()){
-    showLockScreen(startApp);
-  } else {
-    startApp();
-  }
+  startApp();
 }
-let CLOUD_ERR='',isStarted=false,_connecting=false;
+let AUTH_SKIP=false,CLOUD_ERR='',isStarted=false,_connecting=false;
 async function startApp(){
-  try{ setUnlocked && setUnlocked(); }catch(e){}
   /* اعرض لوحة التحكم فوراً من البيانات المحفوظة على الجهاز، والسحابة تتصل في الخلفية */
   try{ go('dashboard'); }catch(e){ console.error('dash',e); }
   isStarted=true;
@@ -2398,7 +2256,7 @@ async function cloudConnect(quiet){
   try{
     await SafeSync.loadBase('checks');
     FB.onApplyMerged=applyCloudData; FB.getLocal=()=>DB;
-    await Promise.race([fbInit(applyCloudData),timeout(15000)]);
+    await fbInit(applyCloudData);   /* من غير مهلة: ممكن يكون مستني تكتب الباسورد */
     const snap=await Promise.race([FB._L.get(FB.ref),timeout(15000)]);
     if(!snap.exists()){ delete DB._seeded; fbPush(DB); }
     else { const v=snap.val(); if(v) applyCloudData(v); }
@@ -2406,6 +2264,8 @@ async function cloudConnect(quiet){
     toast('☁️ متصل بالسحابة — التزامن اللحظي مُفعّل');
   }catch(e){
     CLOUD_ERR=(e&&(e.code||e.message))||String(e); FB.ready=false;
+    if(/appauth-skipped/.test(CLOUD_ERR)){ AUTH_SKIP=true; quiet=true; CLOUD_ERR='ماسجّلتش دخول'; toast('💾 شغال على الجهاز ده بس — دوس على الشارة فوق عشان تسجّل دخول'); }
+    else if(/permission|denied/i.test(CLOUD_ERR)) CLOUD_ERR='الحساب ده مالوش صلاحية على الشيكات';
     updateCloudBadge('offline');
     if(!quiet) toast('تعذّر الاتصال بالسحابة: '+CLOUD_ERR+' — هحاول تاني لوحدي','err');
   }finally{ _connecting=false; }
@@ -2415,6 +2275,7 @@ async function cloudConnect(quiet){
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('#cloudBadge'); if(!b) return;
   if(FB.ready){ toast('☁️ متصل — آخر مزامنة شغالة'); return; }
   try{ const c=JSON.parse(localStorage.getItem(FB_CFG_KEY)||'null'); if(c&&c.off) localStorage.removeItem(FB_CFG_KEY); }catch(_){ localStorage.removeItem(FB_CFG_KEY); }
+  AUTH_SKIP=false;
   if(CLOUD_ERR) toast('آخر خطأ: '+CLOUD_ERR+' — بحاول تاني…','err');
   cloudConnect(); });
 function updateCloudBadge(state){
@@ -2423,28 +2284,6 @@ function updateCloudBadge(state){
     offline:['⚠️ غير متصل','red'],local:['💾 وضع محلي','gray']};
   const [t,c]=map[state]||map.local;
   el.className='pill '+c; el.textContent=t;
-}
-
-/* ===== شاشة القفل ===== */
-function showLockScreen(onOk){
-  const ov=document.createElement('div');
-  ov.id='lockScreen';
-  ov.innerHTML=`<div class="lock-card">
-    <div class="lock-logo">🔒</div>
-    <h2>نظام إدارة الشيكات</h2>
-    <p>أدخل كلمة السر للدخول</p>
-    <input type="password" id="lockPin" class="input" placeholder="كلمة السر" autofocus>
-    <button class="btn primary" id="lockBtn" style="width:100%;justify-content:center;margin-top:6px">دخول</button>
-    <div id="lockErr" style="color:#c0262d;font-size:12.5px;min-height:18px;margin-top:8px"></div>
-  </div>`;
-  document.body.appendChild(ov);
-  const tryUnlock=async ()=>{
-    const v=$('#lockPin').value;
-    if(await pinCheck(v)){ setUnlocked(); ov.remove(); onOk(); }
-    else { $('#lockErr').textContent='كلمة السر غير صحيحة'; $('#lockPin').value=''; $('#lockPin').focus(); }
-  };
-  $('#lockBtn').onclick=tryUnlock;
-  $('#lockPin').onkeydown=e=>{ if(e.key==='Enter') tryUnlock(); };
 }
 
 boot();
