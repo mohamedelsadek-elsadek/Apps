@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <script src="shared/data.js"></script>
+<script src="shared/storage-clean.js"></script>
 <script>/*SAFESYNC BEGIN*/
 /* ===== SafeSync v1 — حماية البيانات المشتركة لكل البرامج =====
    1) merge3(base, local, remote): دمج ثلاثي سجل بسجل (حسب id) — جهاز قديم مايقدرش يمسح شغل جهاز تاني.
@@ -208,7 +209,7 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>نظام إدارة مزرعة الدجاج البياض v3.8</title>
+<title>نظام إدارة مزرعة الدجاج البياض v3.9</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -635,20 +636,12 @@ window.FARM_SEED={"houses":[{"id":"h1","name":"عنبر ١","breed":"لوهما�
 
 const FB_CFG_KEY = 'farm_erp_fbcfg_v1';   // إعدادات Firebase (تُحفظ محلياً بالمتصفح)
 const DEFAULT_FB = {"apiKey": "AIzaSyAp3pbA-jRE1IhgZiBGsC18s8XOC9lWATs", "authDomain": "my-app-sync-11ad9.firebaseapp.com", "databaseURL": "https://my-app-sync-11ad9-default-rtdb.europe-west1.firebasedatabase.app", "projectId": "my-app-sync-11ad9", "storageBucket": "my-app-sync-11ad9.firebasestorage.app", "messagingSenderId": "177039534756", "appId": "1:177039534756:web:367ecccc684c2cdfdd1431"}; // إعداد افتراضي محقون — مشروع my-app-sync
-const FB_PIN_KEY = 'farm_erp_pin_v1';     // كلمة السر (مُجزّأة hash) — للقفل البسيط
-const FB_UNLOCK = 'farm_erp_unlocked';    // علامة فتح الجلسة (sessionStorage)
 
 const FB = {
   app:null, db:null, ready:false, ref:null, bkRef:null,
   suppress:false,          // لمنع حلقة التزامن عند الكتابة الذاتية
   onData:null,             // callback يُستدعى عند وصول بيانات من السحابة
 };
-
-/* ---------- أدوات تشفير بسيطة لكلمة السر ---------- */
-async function sha256(txt){
-  const buf=await crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt));
-  return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
-}
 
 /* ---------- إعدادات الاتصال ---------- */
 function fbGetConfig(){
@@ -689,20 +682,23 @@ async function fbInit(onData){
   FB.ref   = L.ref(FB.db, 'farm/'+root+'/org');      // البنية الجديدة (شركات/مزارع)
   FB.oldRef= L.ref(FB.db, 'farm/'+root+'/data');      // البنية القديمة (للترحيل فقط - لا تُكتب)
   FB.bkRef = L.ref(FB.db, 'farm/'+root+'/backups');
+  FB.bkPath= 'farm/'+root+'/backups';
   FB._L = L;
   FB.onData = onData;
   FB.ready = true;
+  if(FB._sub) return true; FB._sub=true;
+  L.onValue(L.ref(FB.db,'.info/connected'),s=>{ FB.online=!!s.val(); if(FB.ready) updateCloudBadge(FB.online?'online':'offline'); });
 
   // الاشتراك في التحديثات اللحظية من كل الأجهزة
   L.onValue(FB.ref, (snap)=>{
     if(FB.suppress){ FB._pendingVal=snap.val(); return; }   // صدى كتابتنا — بس بنحتفظ بآخر قيمة عشان مانفوّتش تعديل جهاز تاني
     FB._replay(snap.val());
-  });
+  },(e)=>{ console.warn('sync',e); updateCloudBadge('offline'); });
   FB._replay=(val)=>{
     if(!val || !FB.onData) return;
     if(_pushBusy){ FB._pendingRemote=val; return; }
     /* SafeSync: دمج ثلاثي مع المحلي — اللي اتغير عندي بس يفضل، واللي اتغير في السحابة ييجي، ومفيش دهس */
-    const r=SafeSync.mergeRemote('layer',JSON.parse(JSON.stringify(FB.getLocal())),val,{localEmpty:!SafeSync.base('layer')&&!!FB.getLocal()._seeded});
+    const r=SafeSync.mergeRemote('layer',JSON.parse(JSON.stringify(FB.getLocal())),val,{localEmpty:!!FB.getLocal()._seeded});
     if(r.blocked) return;
     FB.onData(JSON.parse(JSON.stringify(r.data)));
     if(r.push && typeof fbPush==='function') fbPush(FB.getLocal());
@@ -742,23 +738,38 @@ function fbPush(dbObj){
   }, 250);
 }
 
-/* ---------- نسخة احتياطية سحابية ---------- */
-async function fbWriteBackups(arr){
-  if(!FB.ready) return;
-  try{ await FB._L.set(FB.bkRef, arr); }catch(e){}
+/* استبدال كامل مقصود (استعادة/استيراد/مسح) — من غير دمج ومن غير حارس الحذف الجماعي */
+async function fbReplace(org){
+  clearTimeout(_pushT);
+  for(let i=0;_pushBusy&&i<100;i++) await new Promise(r=>setTimeout(r,100));
+  if(_pushBusy) throw new Error('فيه رفع لسه شغال');
+  _pushBusy=true; _pushAgain=false; FB.suppress=true;
+  try{
+    const v=JSON.parse(JSON.stringify(org)); delete v._seeded; v._updatedAt=Date.now(); v._localStamp=v._localStamp||Date.now();
+    await FB._L.set(FB.ref,v); SafeSync.commitBase('layer',v); FB._pendingVal=null; FB._pendingRemote=null;
+    try{ localStorage.removeItem('layer_dirty'); }catch(e){}
+  }finally{
+    _pushBusy=false;
+    setTimeout(()=>{ FB.suppress=false; const pv=FB._pendingVal; FB._pendingVal=null; if(pv&&!_pushBusy) FB._replay(pv); },400);
+  }
 }
-async function fbReadBackups(){
-  if(!FB.ready) return [];
-  try{ const s=await FB._L.get(FB.bkRef); return s.exists()? (s.val()||[]) : []; }catch(e){ return []; }
+/* ---------- نسخة احتياطية سحابية: كل نسخة لوحدها، وفهرس صغير بالتواريخ ---------- */
+async function fbWriteBackup(key,snap,keepFirst){
+  if(!FB.ready) return false;
+  const L=FB._L, ix=L.ref(FB.db,FB.bkPath+'/_idx/'+key);
+  if(keepFirst&&(await L.get(ix)).exists()) return true;
+  await L.set(L.ref(FB.db,FB.bkPath+'/'+key),snap);
+  await L.set(ix,{ts:snap.ts,why:snap.why||'',counts:snap.counts||null}); return true;
+}
+async function fbBackupIndex(){ const s=await FB._L.get(FB._L.ref(FB.db,FB.bkPath+'/_idx')); return s.exists()?s.val():{}; }
+async function fbReadBackup(key){ const s=await FB._L.get(FB._L.ref(FB.db,FB.bkPath+'/'+key)); return s.exists()?s.val():null; }
+async function fbPruneBackups(days){
+  const ix=await fbBackupIndex(), cut=Date.now()-days*86400000;
+  for(const k of Object.keys(ix)) if(ix[k].ts<cut){ await FB._L.set(FB._L.ref(FB.db,FB.bkPath+'/'+k),null); await FB._L.set(FB._L.ref(FB.db,FB.bkPath+'/_idx/'+k),null); }
 }
 
-/* ---------- القفل بكلمة سر ---------- */
-function pinIsSet(){ return !!localStorage.getItem(FB_PIN_KEY); }
-async function pinSet(pin){ localStorage.setItem(FB_PIN_KEY, await sha256(pin)); }
-async function pinCheck(pin){ return localStorage.getItem(FB_PIN_KEY) === await sha256(pin); }
-function pinClear(){ localStorage.removeItem(FB_PIN_KEY); }
-function isUnlocked(){ return sessionStorage.getItem(FB_UNLOCK)==='1'; }
-function setUnlocked(){ sessionStorage.setItem(FB_UNLOCK,'1'); }
+/* القفل القديم اتلغى: الدخول الموحّد (auth-gate.js) بقى مكانه */
+try{ localStorage.removeItem('farm_erp_pin_v1'); }catch(e){}
 
 </script>
 <script>
@@ -996,19 +1007,50 @@ function bindDBToActiveFarm(){
   DB.samehOpeningDebit=DB.samehOpeningDebit||0; DB.samehOfficialBalance=DB.samehOfficialBalance||0;
 }
 
+/* الحفظ على الجهاز: لو المساحة مليانة بيروح للمخزن الكبير. ولما ينجح تاني، النسخة القديمة اللي هناك بتتشال عشان ماترجعش تكتب فوق الجديد */
+function storeORG(){
+  const v=JSON.stringify(ORG);
+  try{ localStorage.setItem(ORG_KEY,v); try{ localStorage.setItem(ORG_KEY+'.t',String(Date.now())); }catch(e){} SafeSync.idbDel('ls:'+ORG_KEY); return true; }
+  catch(e){ try{ SafeSync.lsSet(ORG_KEY,v); }catch(_){} return false; }
+}
+let PICKED=null;
+async function pickORG(){
+  const f=await SafeSync.idbGet('ls:'+ORG_KEY); if(!f||!f.v) return;
+  let ls=null,t=0,dirty=false; try{ ls=localStorage.getItem(ORG_KEY); t=+localStorage.getItem(ORG_KEY+'.t')||0; dirty=!!localStorage.getItem('layer_dirty'); }catch(e){}
+  const st=x=>{ try{ return JSON.parse(x)._localStamp||0; }catch(e){ return 0; } };
+  if(!ls||(t?f.t>t:(dirty&&st(f.v)>st(ls)))) PICKED=f.v;
+  else { await SafeSync.idbSet('layer:stash',{at:Date.now(),v:f.v}); SafeSync.idbDel('ls:'+ORG_KEY); }
+}
+/* تطبيق نسخة السحابة على نفس السجلات اللي في الذاكرة، بدل استبدالها كلها:
+   لو شاشة تعديل مفتوحة على سجل، تفضل ماسكة السجل الحقيقي والحفظ مايضيعش */
+function patchIn(old,val){
+  if(Array.isArray(old)&&Array.isArray(val)){
+    const key=k=>{ const a=old.map(x=>x&&x[k]), b=val.map(x=>x&&x[k]); return a.concat(b).every(x=>x!=null&&x!=='')&&new Set(a).size===a.length&&new Set(b).size===b.length?k:null; };
+    const k=old.length&&val.length&&old.concat(val).every(x=>x&&typeof x==='object')?(key('id')||key('date')):null;
+    const pool=new Map(); old.forEach(x=>{ const h=k?x[k]:JSON.stringify(x); if(!pool.has(h)) pool.set(h,[]); pool.get(h).push(x); });
+    const out=val.map(x=>{ const c=pool.get(k&&x?x[k]:JSON.stringify(x)); return c&&c.length?patchIn(c.shift(),x):x; });
+    old.length=0; out.forEach(x=>old.push(x)); return old;
+  }
+  if(old&&val&&typeof old==='object'&&typeof val==='object'&&!Array.isArray(old)&&!Array.isArray(val)){
+    Object.keys(old).forEach(k=>{ if(!(k in val)) delete old[k]; });
+    Object.keys(val).forEach(k=>{ old[k]=patchIn(old[k],val[k]); }); return old;
+  }
+  return val;
+}
+
 /* حفظ ORG كامل في localStorage + السحابة */
 let _localStamp = 0;   /* ختم آخر حفظة محلية */
 function saveORG(){
   _localStamp = Date.now();
   ORG._localStamp = _localStamp;
-  try{ localStorage.setItem(ORG_KEY,JSON.stringify(ORG)); }catch(e){ if(window.SafeSync) SafeSync.lsSet(ORG_KEY,JSON.stringify(ORG)); }
+  storeORG();
   try{ localStorage.setItem('layer_dirty','1'); }catch(e){}   /* شغل لسه ماترفعش */
   if(typeof fbPush==='function') fbPush(ORG);
 }
 
 /* تحميل ORG أو ترحيل البيانات القديمة (مزرعة واحدة) */
 function loadORG(){
-  const raw=localStorage.getItem(ORG_KEY);
+  const raw=PICKED||localStorage.getItem(ORG_KEY);
   if(raw){
     try{ ORG=JSON.parse(raw); }catch(e){ ORG={companies:[],activeCompany:null,activeFarm:null,_v:1}; }
   }
@@ -1232,6 +1274,8 @@ function LY_clean(o){var r={};for(var k in o){if(LY_SKIP[k])continue;var v=o[k];
 function LY_pick(x){var ks=['name','title','desc','label','no','code','date'];for(var i=0;i<ks.length;i++){var v=x[ks[i]];if(v!=null&&String(v).trim()!=='')return String(v);}return String(x.id==null?'':x.id);}
 function LY_mirror(){
   if(!window.FData)return 0;
+  /* نحمّل المخزن المشترك زي ما هو الأول، عشان سجلات البرامج التانية تفضل مكانها */
+  try{var fr=JSON.parse(localStorage.getItem(FData.KEY));if(fr&&typeof fr==='object')FData.replaceAll(fr);}catch(e){return 0;}
   var n=0;
   function go(ent,kind,list,linkField,linkPrefix,totalField){
     if(!list||!list.length)return;
@@ -1452,36 +1496,34 @@ function snapshotBeforeCloudLayer(){
   if(Date.now() - _lastCloudSnap < 120000) return;
   if(!ORG || !ORG.companies) return;
   _lastCloudSnap = Date.now();
-  try{
-    let snaps = JSON.parse(localStorage.getItem('layer_cloud_snaps')||'[]');
-    /* المزرعة النشطة بس (مش كل الشركات/المزارع) — أصغر بكتير من ORG كامل */
-    const f=getActiveFarm();
-    snaps.push({ t: Date.now(), date: new Date().toLocaleString('ar-EG'),
-      farmId:f?f.id:null, farmName:f?f.name:'', data: JSON.stringify(f?f.db:ORG) });
-    while(snaps.length > 3) snaps.shift();   /* 3 بدل 10 */
-    localStorage.setItem('layer_cloud_snaps', JSON.stringify(snaps));
-  }catch(e){
-    try{ pruneLocalStorage(); }catch(_e){}   /* لو فشلت، ننضّف ونسيب المحاولة دي */
-  }
+  const snap={ t:Date.now(), date:new Date().toLocaleString('ar-EG'), data:JSON.stringify(ORG) };
+  SafeSync.idbGet('layer:snaps').then(a=>SafeSync.idbSet('layer:snaps',(a||[]).concat(snap).slice(-5))).catch(()=>{});
 }
 
+let _drawWait=false;
 function applyCloudData(val,quiet){
   if(!val) return;
   /* لقطة أمان قبل ما السحابة تستبدل المحلي */
   try{ snapshotBeforeCloudLayer(); }catch(e){}
   delete val._updatedAt; delete val._localStamp;
   if(val.companies){  // بنية ORG الجديدة
-    ORG=val; if(!getActiveCompany()&&ORG.companies[0])ORG.activeCompany=ORG.companies[0].id;
+    ORG=patchIn(ORG,val); if(!getActiveCompany()&&ORG.companies[0])ORG.activeCompany=ORG.companies[0].id;
     const c=getActiveCompany(); if(c&&!getActiveFarm()&&(c.farms||[])[0])ORG.activeFarm=c.farms[0].id;
-    bindDBToActiveFarm(); try{localStorage.setItem(ORG_KEY,JSON.stringify(ORG));}catch(e){}
+    bindDBToActiveFarm(); storeORG();
     try{ importNovoSep26(); fixSamehNovoRecon(); }catch(e){}
   } else {  // بيانات قديمة (مزرعة واحدة) — نحطها في المزرعة النشطة
     const f=getActiveFarm(); if(f){ f.db=normalizeFarmDB(val); bindDBToActiveFarm(); saveORG(); }
   }
   try{ if(typeof sanitizeHouses==="function") sanitizeHouses(); }catch(e){}
   refreshOrgUI&&refreshOrgUI();
-  const active=document.querySelector('.nav-item.active'); const page=active?active.dataset.page:'dashboard';
-  try{ (PAGES[page]||renderDashboard)(); }catch(e){ console.error(e); } if(!quiet) toast('🔄 تم تحديث البيانات من جهاز آخر');
+  const draw=()=>{ const active=document.querySelector('.nav-item.active'); const page=active?active.dataset.page:'dashboard';
+    try{ (PAGES[page]||renderDashboard)(); }catch(e){ console.error(e); } };
+  /* بتكتب في خانة دلوقتي؟ نستنى لما تخلص بدل ما الشاشة تتعاد تحت إيدك */
+  const ae=document.activeElement;
+  if(ae&&/^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)&&ae.closest('.content')){
+    if(!_drawWait){ _drawWait=true; ae.addEventListener('focusout',()=>setTimeout(()=>{ _drawWait=false; draw(); },0),{once:true}); }
+  } else draw();
+  if(!quiet) toast('🔄 تم تحديث البيانات من جهاز آخر');
 }
 
 /* حسابات العنبر */
@@ -3296,16 +3338,14 @@ function renderSettings(){
         <button class="btn" id="cloudGuide">📖 دليل الإعداد</button>
         ${fbIsConfigured()?'<button class="btn danger" id="cfgClear">قطع الاتصال</button>':''}
       </div></div>
-    <div class="panel" style="margin-bottom:16px"><div class="panel-head"><h3>🔒 الأمان — قفل بكلمة سر</h3><span style="flex:1"></span>
-      <span class="pill ${pinIsSet()?'green':'gray'}">${pinIsSet()?'مُفعّل':'غير مفعّل'}</span></div>
-      <div style="padding:16px 18px;display:flex;gap:10px;flex-wrap:wrap">
-        <button class="btn primary" id="pinSetBtn">${pinIsSet()?'🔑 تغيير كلمة السر':'🔑 تعيين كلمة سر'}</button>
-        ${pinIsSet()?'<button class="btn danger" id="pinClearBtn">إلغاء القفل</button>':''}
+    <div class="panel" style="margin-bottom:16px"><div class="panel-head"><h3>👤 الحساب</h3></div>
+      <div style="padding:16px 18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <span>${window.AppAuth&&AppAuth.user()?'داخل بحساب <b dir="ltr">'+esc(AppAuth.user().email||'')+'</b>':'مش مسجّل دخول'}</span>
+        ${window.AppAuth&&AppAuth.user()?'<button class="btn" id="authOut">خروج من كل البرامج على الجهاز ده</button>':''}
       </div></div>
     <div class="panel"><div class="panel-head"><h3>⚠️ منطقة الخطر</h3></div>
       <div style="padding:16px 18px;display:flex;gap:10px;flex-wrap:wrap">
-        <button class="btn" id="resetSeed">🔄 إعادة تحميل بيانات الإكسل الأصلية</button>
-        <button class="btn danger" id="wipeAll">🗑 مسح كل البيانات</button>
+        <button class="btn danger" id="wipeAll">🗑 مسح بيانات المزرعة المفتوحة</button>
       </div></div>`;
   if($('#st_userSave')) $('#st_userSave').onclick=()=>{ setCurrentUser($('#st_user').value.trim()); toast('✅ اتحفظ الاسم'); };
   if($('#st_audClear')) $('#st_audClear').onclick=()=>{ if(confirm('مسح سجل العمليات كله؟')){ DB.audit=[]; save(); renderSettings(); } };
@@ -3313,13 +3353,14 @@ function renderSettings(){
   const cfgSt=$('#cfgState'); if(cfgSt) cfgSt.innerHTML=fbIsConfigured()?'<span class="pill green">مضبوط</span>':'<span class="pill gray">غير مضبوط</span>';
   $('#cfgBtn').onclick=fbConfigModal; $('#cloudGuide').onclick=cloudGuideModal;
   if($('#cfgClear')) $('#cfgClear').onclick=()=>{ if(confirm('قطع الاتصال بالسحابة؟')){ fbClearConfig(); location.reload(); } };
-  $('#pinSetBtn').onclick=pinSetModal;
-  if($('#pinClearBtn')) $('#pinClearBtn').onclick=()=>{ if(confirm('إلغاء القفل؟')){ pinClear(); renderSettings(); toast('تم إلغاء القفل'); } };
+  if($('#authOut')) $('#authOut').onclick=()=>{ if(confirm('هتخرج من الحساب على الجهاز ده. البيانات المحفوظة على الجهاز هتفضل. متأكد؟')) AppAuth.signOut(); };
   $$('[data-add]').forEach(b=>b.onclick=()=>{ const k=b.dataset.add; const v=$('#add_'+k).value.trim();
     if(v&&!(DB[k]||[]).includes(v)){ (DB[k]=DB[k]||[]).push(v); save(); renderSettings(); toast('تمت الإضافة'); } });
   $$('[data-dell]').forEach(b=>b.onclick=()=>{ const k=b.dataset.dell; DB[k].splice(+b.dataset.i,1); save(); renderSettings(); });
-  $('#resetSeed').onclick=()=>{ if(confirm('استبدال كل البيانات الحالية ببيانات الإكسل الأصلية؟')){ localStorage.removeItem(LS_KEY); seedFromExcel(); go('dashboard'); toast('تمت إعادة التحميل'); } };
-  $('#wipeAll').onclick=()=>{ if(confirm('مسح كل البيانات نهائياً؟')){ DB={houses:[],dishSize:30,feedBagKg:50,currency:'ج.م'}; save(); go('dashboard'); toast('تم المسح'); } };
+  $('#wipeAll').onclick=async()=>{ const f=getActiveFarm(); if(!f) return;
+    const w=prompt('هيتمسح كل اللي متسجل في «'+f.name+'» من كل الأجهزة. باقي المزارع مش هتتأثر.\n\nهاخد نسخة احتياطية الأول. للتأكيد اكتب كلمة: امسح'); if(w===null) return;
+    if(w.trim()!=='امسح'){ toast('الكلمة مش مظبوطة — مفيش حاجة اتغيرت','err'); return; }
+    if(await replaceData(()=>{ getActiveFarm().db=blankFarmDB(); },'قبل مسح '+f.name)){ go('dashboard'); toast('تم المسح'); } };
 }
 function fbConfigModal(){
   const c=fbGetConfig()||{};
@@ -3347,7 +3388,7 @@ function cloudGuideModal(){
       <ol style="padding-inline-start:20px;display:flex;flex-direction:column;gap:10px">
         <li>افتح <b>console.firebase.google.com</b> وأنشئ مشروع.</li>
         <li><b>Build ← Realtime Database ← Create Database</b> ← Test mode.</li>
-        <li>تبويب <b>Rules</b> اكتب: <code style="display:block;background:var(--bg);padding:8px;border-radius:6px;margin-top:5px;direction:ltr;text-align:left">{ "rules": { ".read": true, ".write": true } }</code> ثم Publish.</li>
+        <li>تبويب <b>Rules</b> اكتب: <code style="display:block;background:var(--bg);padding:8px;border-radius:6px;margin-top:5px;direction:ltr;text-align:left">{ "rules": { ".read": "auth != null", ".write": "auth != null" } }</code> ثم Publish.</li>
         <li>⚙️ <b>Project settings ← Your apps ← Web &lt;/&gt;</b> وانسخ القيم.</li>
         <li>الصقها في «إعداد اتصال Firebase» ونفس مساحة العمل على كل جهاز.</li>
       </ol>
@@ -3355,28 +3396,54 @@ function cloudGuideModal(){
     <div class="modal-foot"><button class="btn primary" id="gc">⚙️ افتح الإعداد</button><button class="btn" onclick="closeModal()">إغلاق</button></div>`);
   $('#gc').onclick=fbConfigModal;
 }
-function pinSetModal(){
-  openModal(`<div class="modal-head"><h3>🔑 ${pinIsSet()?'تغيير':'تعيين'} كلمة السر</h3><button class="x" onclick="closeModal()">×</button></div>
-    <div class="modal-body">
-      <div class="field full"><label>كلمة السر *</label><input class="input" type="password" id="p_new"></div>
-      <div class="field full"><label>تأكيد *</label><input class="input" type="password" id="p_conf"></div>
-    </div>
-    <div class="modal-foot"><button class="btn primary" id="p_save">💾 حفظ</button><button class="btn" onclick="closeModal()">إلغاء</button></div>`);
-  $('#p_save').onclick=async()=>{ const a=$('#p_new').value,b=$('#p_conf').value;
-    if(!a||a.length<4){ toast('4 أحرف على الأقل','err'); return; } if(a!==b){ toast('غير متطابقتين','err'); return; }
-    await pinSet(a); setUnlocked(); closeModal(); renderSettings(); toast('تم تعيين كلمة السر'); };
-}
-
 /* النسخ الاحتياطي التلقائي */
-function loadBackups(){ try{ return JSON.parse(localStorage.getItem(BK_KEY))||[]; }catch(e){ return []; } }
-function saveBackups(arr){ try{ localStorage.setItem(BK_KEY,JSON.stringify(arr)); }catch(e){ while(arr.length>5){ arr.shift(); try{ localStorage.setItem(BK_KEY,JSON.stringify(arr)); return; }catch(_){} } } }
-function autoBackup(){
-  const today=new Date().toLocaleDateString('en-CA'); let arr=loadBackups();
-  const snap={date:today,ts:Date.now(),auto:true,counts:{houses:DB.houses.length,days:DB.houses.reduce((a,h)=>a+h.days.length,0)},data:JSON.stringify(DB)};
-  const idx=arr.findIndex(b=>b.date===today&&b.auto); if(idx>-1)arr[idx]=snap; else arr.push(snap);
-  const cutoff=Date.now()-BK_KEEP_DAYS*86400000; arr=arr.filter(b=>!b.auto||b.ts>=cutoff);
-  let autos=arr.filter(b=>b.auto).sort((a,b)=>a.ts-b.ts); while(autos.length>BK_KEEP_DAYS){ const o=autos.shift(); arr=arr.filter(b=>b!==o); }
-  saveBackups(arr); if(typeof FB!=='undefined'&&FB.ready&&typeof fbWriteBackups==='function') fbWriteBackups(arr);
+/* النسخ في IndexedDB (مساحته كبيرة)، وكل نسخة فيها كل الشركات والمزارع مش المزرعة المفتوحة بس */
+const BK_IDB='layer:backups'; let BKS=[];
+async function initBackups(){
+  let old=[]; try{ old=JSON.parse(localStorage.getItem(BK_KEY))||[]; }catch(e){}
+  const cur=await SafeSync.idbGet(BK_IDB)||[];
+  BKS=cur.concat(old.filter(o=>o&&o.data&&!cur.some(c=>c.ts===o.ts)));
+  if(!old.length||await SafeSync.idbSet(BK_IDB,BKS)) localStorage.removeItem(BK_KEY);
+  /* اللقطات القديمة كانت واخدة من المساحة المشتركة */
+  const sn=localStorage.getItem('layer_cloud_snaps');
+  if(sn&&await SafeSync.idbSet('layer:snaps-old',sn)) localStorage.removeItem('layer_cloud_snaps');
+}
+function loadBackups(){ return BKS.slice(); }
+async function saveBackups(arr){
+  const cut=Date.now()-BK_KEEP_DAYS*86400000;
+  BKS=arr.filter(b=>b.auto&&b.ts>=cut).concat(arr.filter(b=>!b.auto).sort((a,b)=>a.ts-b.ts).slice(-15)).sort((a,b)=>a.ts-b.ts);
+  return await SafeSync.idbSet(BK_IDB,BKS);
+}
+function orgCounts(o){ let farms=0,houses=0,days=0; (o.companies||[]).forEach(c=>(c.farms||[]).forEach(f=>{ farms++; ((f.db&&f.db.houses)||[]).forEach(h=>{ houses++; days+=(h.days||[]).length; }); })); return {farms,houses,days}; }
+function mkSnap(auto,why){ return {date:new Date().toLocaleDateString('en-CA'),ts:Date.now(),auto:!!auto,why:why||'',org:1,counts:orgCounts(ORG),data:JSON.stringify(ORG)}; }
+/* أول نسخة سليمة في اليوم، ومابتتكتبش فوقها — على الجهاز وعلى السحابة */
+async function autoBackup(){
+  if(ORG._seeded||!orgCounts(ORG).houses) return;
+  const today=new Date().toLocaleDateString('en-CA');
+  let snap=BKS.find(b=>b.date===today&&b.auto&&b.org);
+  if(!snap){ snap=mkSnap(true); await saveBackups(BKS.concat(snap)); }
+  if(FB.ready){ await fbWriteBackup(today,snap,true); await fbPruneBackups(BK_KEEP_DAYS); }
+}
+/* استبدال بيانات: نسخة احتياطية ← السحابة ← الجهاز. لو أي خطوة فشلت مفيش حاجة بتتغير */
+async function replaceData(change,why){
+  const cloud=fbIsConfigured();
+  if(cloud&&!(FB.ready&&FB.online)){ toast('لازم تكون متصل بالسحابة الأول عشان الأجهزة كلها تبقى زي بعض','err'); return false; }
+  const before=JSON.stringify(ORG);
+  try{
+    const snap=mkSnap(false,why);
+    if(!await saveBackups(BKS.concat(snap))) throw new Error('مقدرتش أحفظ نسخة احتياطية الأول');
+    if(cloud) await fbWriteBackup('pre-'+snap.ts,snap);
+    change(); bindDBToActiveFarm(); sanitizeHouses(); ORG._localStamp=Date.now();
+    if(cloud) await fbReplace(ORG);
+    storeORG(); refreshOrgUI&&refreshOrgUI(); return true;
+  }catch(e){ ORG=JSON.parse(before); bindDBToActiveFarm(); toast('ماتمّش: '+((e&&e.message)||e)+' — بياناتك زي ما هي','err'); return false; }
+}
+async function restoreSnap(bk){
+  let d; try{ d=JSON.parse(bk.data); }catch(e){ toast('النسخة تالفة','err'); return; }
+  const all=!!d.companies, fn=(getActiveFarm()||{}).name||'';
+  if(!confirm(all?'استعادة نسخة '+bk.date+'؟ هترجّع كل المزارع زي ما كانت وقتها، على كل الأجهزة.'
+    :'النسخة دي قديمة وفيها مزرعة واحدة بس من غير اسمها. هتتحط مكان بيانات المزرعة المفتوحة دلوقتي: «'+fn+'». متأكد إنها بتاعتها؟')) return;
+  if(await replaceData(()=>{ if(all) ORG=d; else replaceActiveFarmData(d); },'قبل استعادة نسخة '+bk.date)){ closeModal(); go('dashboard'); toast('تمت الاستعادة'); }
 }
 
 /* يكتب بيانات (مزرعة واحدة) داخل المزرعة النشطة مع الحفاظ على المرجع */
@@ -3390,30 +3457,40 @@ function replaceActiveFarmData(newData){
 function backupModal(){
   const arr=loadBackups().sort((a,b)=>b.ts-a.ts);
   const rows=arr.map(b=>{ const t=new Date(b.ts).toLocaleString('ar-EG',{hour:'2-digit',minute:'2-digit'});
-    return `<tr><td><b>${esc(b.date)}</b><div style="font-size:11px;color:var(--muted2)">${b.auto?'🔄 تلقائي':'✋ يدوي'} • ${t}</div></td>
+    return `<tr><td><b>${esc(b.date)}</b><div style="font-size:11px;color:var(--muted2)">${b.auto?'🔄 تلقائي':'✋ '+esc(b.why||'يدوي')} • ${t}</div></td>
       <td class="num">${b.counts?b.counts.houses:'—'} عنبر<br><span style="color:var(--muted)">${b.counts?b.counts.days:'—'} يوم</span></td>
       <td style="white-space:nowrap"><button class="btn sm primary" data-r="${b.ts}">↩️</button> <button class="btn sm" data-dl="${b.ts}">⬇️</button> <button class="btn sm danger" data-x="${b.ts}">🗑</button></td></tr>`;
   }).join('');
   openModal(`<div class="modal-head"><h3>💾 النسخ الاحتياطي</h3><button class="x" onclick="closeModal()">×</button></div>
     <div style="padding:20px;display:flex;flex-direction:column;gap:14px">
-      <div style="background:var(--green-soft);border:1px solid var(--green);border-radius:12px;padding:12px 15px;font-size:12.5px;line-height:1.7">✅ نسخة تلقائية كل يوم عند الفتح، يُحتفظ بآخر ${BK_KEEP_DAYS} يوم.</div>
+      <div style="background:var(--green-soft);border:1px solid var(--green);border-radius:12px;padding:12px 15px;font-size:12.5px;line-height:1.7">✅ نسخة تلقائية كل يوم عند الفتح، بآخر ${BK_KEEP_DAYS} يوم، لكل المزارع، على الجهاز وعلى السحابة.</div>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
         <button class="btn primary" id="bkNow">💾 نسخة الآن</button>
         <button class="btn" id="bkExport">⬇️ تصدير JSON</button>
-        <button class="btn" id="bkImport">⬆️ استيراد</button></div>
+        <button class="btn" id="bkImport">⬆️ استيراد</button>
+        <button class="btn" id="bkCloud">☁️ نسخ السحابة</button></div>
       <div style="font-weight:700;font-size:13px;margin-top:4px">📚 النسخ المحفوظة (${arr.length})</div>
       ${arr.length?`<div class="tbl-wrap" style="max-height:300px;overflow-y:auto;border:1px solid var(--line);border-radius:12px"><table><thead><tr><th>التاريخ</th><th>المحتوى</th><th>إجراءات</th></tr></thead><tbody>${rows}</tbody></table></div>`:`<div class="empty" style="padding:24px"><div class="big">🗂️</div>لا نسخ بعد</div>`}
     </div><div class="modal-foot"><button class="btn" onclick="closeModal()">إغلاق</button></div>`);
-  $('#bkNow').onclick=()=>{ const today=new Date().toLocaleDateString('en-CA'); let a=loadBackups();
-    a.push({date:today,ts:Date.now(),auto:false,counts:{houses:DB.houses.length,days:DB.houses.reduce((x,h)=>x+h.days.length,0)},data:JSON.stringify(DB)}); saveBackups(a); toast('تم'); backupModal(); };
-  $('#bkExport').onclick=()=>{ const blob=new Blob([JSON.stringify(DB,null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='farm_backup_'+new Date().toISOString().slice(0,10)+'.json'; a.click(); toast('تم التصدير'); };
+  $('#bkNow').onclick=async()=>{ if(await saveBackups(BKS.concat(mkSnap(false)))){ toast('تم'); backupModal(); } else toast('مقدرتش أحفظ النسخة','err'); };
+  $('#bkCloud').onclick=async()=>{
+    if(!FB.ready){ toast('مش متصل بالسحابة','err'); return; }
+    let ix; try{ ix=await fbBackupIndex(); }catch(e){ toast('مقدرتش أقرا نسخ السحابة','err'); return; }
+    const L=Object.keys(ix).sort((a,b)=>ix[b].ts-ix[a].ts);
+    openModal(`<div class="modal-head"><h3>☁️ نسخ السحابة</h3><button class="x" onclick="closeModal()">×</button></div>
+      <div style="padding:20px">${L.length?`<div class="tbl-wrap"><table><thead><tr><th>التاريخ</th><th>المحتوى</th><th></th></tr></thead><tbody>${L.map(k=>`<tr><td><b>${new Date(ix[k].ts).toLocaleString('ar-EG')}</b><div style="font-size:11px">${esc(ix[k].why||'تلقائي')}</div></td><td class="num">${ix[k].counts?ix[k].counts.farms+' مزرعة · '+ix[k].counts.days+' يوم':'—'}</td><td><button class="btn sm primary" data-cr="${esc(k)}">↩️ استعادة</button></td></tr>`).join('')}</tbody></table></div>`:'لسه مفيش نسخ على السحابة'}</div>
+      <div class="modal-foot"><button class="btn" id="bkBack">رجوع</button></div>`);
+    $('#bkBack').onclick=backupModal;
+    $$('[data-cr]').forEach(x=>x.onclick=async()=>{ let b=null; try{ b=await fbReadBackup(x.dataset.cr); }catch(e){} if(b&&b.data) restoreSnap(b); else toast('مقدرتش أجيب النسخة','err'); });
+  };
+  $('#bkExport').onclick=()=>{ const blob=new Blob([JSON.stringify(ORG,null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='layer_backup_'+new Date().toISOString().slice(0,10)+'.json'; a.click(); toast('تم التصدير'); };
   $('#bkImport').onclick=()=>$('#importFile').click();
-  $$('[data-r]').forEach(b=>b.onclick=()=>{ const bk=loadBackups().find(x=>x.ts==b.dataset.r); if(!bk) return; confirmModal('استعادة نسخة '+bk.date+'؟ هيتم استبدال بيانات المزرعة النشطة الحالية.',()=>{ try{ replaceActiveFarmData(JSON.parse(bk.data)); save(); go('dashboard'); toast('تمت الاستعادة'); }catch(e){ toast('تعذّر','err'); } }); });
+  $$('[data-r]').forEach(b=>b.onclick=()=>{ const bk=loadBackups().find(x=>x.ts==b.dataset.r); if(bk) restoreSnap(bk); });
   $$('[data-dl]').forEach(b=>b.onclick=()=>{ const bk=loadBackups().find(x=>x.ts==b.dataset.dl); if(bk){ const blob=new Blob([bk.data],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='farm_backup_'+bk.date+'.json'; a.click(); } });
-  $$('[data-x]').forEach(b=>b.onclick=()=>{ saveBackups(loadBackups().filter(x=>x.ts!=b.dataset.x)); backupModal(); });
+  $$('[data-x]').forEach(b=>b.onclick=async()=>{ await saveBackups(loadBackups().filter(x=>x.ts!=b.dataset.x)); backupModal(); });
 }
 $('#importFile').onchange=e=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader();
-  r.onload=()=>{ try{ const d=JSON.parse(r.result); if(!d.houses) throw 0; replaceActiveFarmData(d); save(); closeModal(); go('dashboard'); toast('تم الاستيراد'); }catch(err){ toast('ملف غير صالح','err'); } };
+  r.onload=()=>{ let d; try{ d=JSON.parse(r.result); if(!d.houses&&!d.companies) throw 0; }catch(err){ toast('ملف غير صالح','err'); return; } restoreSnap({date:'من ملف',data:r.result}); };
   r.readAsText(f); e.target.value=''; };
 
 /* Sidebar */
@@ -4670,20 +4747,12 @@ $('#todayStr').textContent='📅 '+TODAY.toLocaleDateString('ar-EG',{weekday:'lo
 function updateCloudBadge(state){ const el=$('#cloudBadge'); if(!el) return;
   const m={connecting:['⏳ جارٍ الاتصال...','amber'],online:['☁️ متصل — تزامن لحظي','green'],offline:['⚠️ غير متصل','red'],local:['💾 وضع محلي','gray']};
   const [t,c]=m[state]||m.local; el.className='pill '+c; el.textContent=t; }
-function showLockScreen(onOk){
-  const ov=document.createElement('div'); ov.id='lockScreen';
-  ov.innerHTML=`<div class="lock-card"><div class="lock-logo">🔒</div><h2>مزرعة الدجاج البياض</h2><p>أدخل كلمة السر</p>
-    <input type="password" id="lockPin" class="input" placeholder="كلمة السر" autofocus>
-    <button class="btn primary" id="lockBtn" style="width:100%;justify-content:center;margin-top:6px">دخول</button>
-    <div id="lockErr" style="color:#dc2626;font-size:12.5px;min-height:18px;margin-top:8px"></div></div>`;
-  document.body.appendChild(ov);
-  const tryUnlock=async()=>{ if(await pinCheck($('#lockPin').value)){ setUnlocked(); ov.remove(); onOk(); } else { $('#lockErr').textContent='كلمة السر غير صحيحة'; $('#lockPin').value=''; } };
-  $('#lockBtn').onclick=tryUnlock; $('#lockPin').onkeydown=e=>{ if(e.key==='Enter') tryUnlock(); };
-}
 async function boot(){
   try{
+    /* الأول نحدد أحدث نسخة على الجهاز ونجهّز النسخ الاحتياطية */
+    await Promise.race([(async()=>{ await pickORG(); await initBackups(); })().catch(e=>console.warn('local',e)),new Promise(r=>setTimeout(r,4000))]);
     load();
-    if(typeof pinIsSet==='function'&&pinIsSet()&&!isUnlocked()){ showLockScreen(startApp); } else { startApp(); }
+    startApp();
   }catch(e){ showRecovery(e); }
 }
 /* شاشة إنقاذ: لو حصل أي خطأ يمنع الفتح، بدل الشاشة البيضا نعرض خيارات إصلاح */
@@ -4700,15 +4769,13 @@ function showRecovery(e){
       <button id="recClean" style="padding:12px;border-radius:10px;border:1px solid #1a8f3c;background:#1a8f3c22;color:#1a8f3c;font-family:inherit;font-size:14px;cursor:pointer;font-weight:700">🧹 نظّف المساحة تلقائياً وحاول تاني (آمن — من غير مسح بياناتك)</button>
       <button id="recReload" style="padding:12px;border-radius:10px;border:1px solid #d5dbe3;background:#f1f5f9;color:#1f2937;font-family:inherit;font-size:14px;cursor:pointer">🔄 إعادة المحاولة (تحديث الصفحة)</button>
       <button id="recBackup" style="padding:12px;border-radius:10px;border:1px solid #1f6feb;background:#1f6feb22;color:#2563eb;font-family:inherit;font-size:14px;cursor:pointer">💾 تنزيل نسخة احتياطية من بياناتي أولاً</button>
-      <div style="font-size:11px;color:#b45309;background:#fef3e2;border:1px solid #fde3b8;border-radius:8px;padding:10px;margin-top:4px;line-height:1.8">⛔ ماتدوسش "مسح البيانات" أو "إعادة تحميل الإكسل" — دي مش هتحل مشكلة التخزين ومعاها هتفقد بيانات حقيقية.</div>`;
+      <div style="font-size:11px;color:#b45309;background:#fef3e2;border:1px solid #fde3b8;border-radius:8px;padding:10px;margin-top:4px;line-height:1.8">⛔ ماتمسحش بيانات الموقع من إعدادات المتصفح — ده بيمسح بيانات كل برامجك.</div>`;
   } else {
     title='⚠️ حصلت مشكلة في فتح النظام';
     desc='النظام لقى بيانات محفوظة مش متوافقة أو تالفة فمنعت الفتح. جرّب بالترتيب:';
     btns=`
       <button id="recReload" style="padding:12px;border-radius:10px;border:1px solid #d5dbe3;background:#f1f5f9;color:#1f2937;font-family:inherit;font-size:14px;cursor:pointer">🔄 إعادة المحاولة (تحديث الصفحة)</button>
-      <button id="recBackup" style="padding:12px;border-radius:10px;border:1px solid #1f6feb;background:#1f6feb22;color:#2563eb;font-family:inherit;font-size:14px;cursor:pointer">💾 تنزيل نسخة احتياطية من بياناتي أولاً</button>
-      <button id="recSeed" style="padding:12px;border-radius:10px;border:1px solid #d29922;background:#d2992222;color:#b45309;font-family:inherit;font-size:14px;cursor:pointer">📥 إعادة تحميل بيانات الإكسل الأصلية (يمسح التعديلات المحلية)</button>
-      <button id="recWipe" style="padding:12px;border-radius:10px;border:1px solid #da3633;background:#da363322;color:#dc2626;font-family:inherit;font-size:14px;cursor:pointer">🗑️ مسح كل البيانات المحلية والبدء من جديد</button>`;
+      <button id="recBackup" style="padding:12px;border-radius:10px;border:1px solid #1f6feb;background:#1f6feb22;color:#2563eb;font-family:inherit;font-size:14px;cursor:pointer">💾 تنزيل نسخة احتياطية من بياناتي أولاً</button>`;
   }
   const html=`<div style="max-width:520px;margin:40px auto;padding:24px;background:#ffffff;border:1px solid #d5dbe3;border-radius:16px;color:#1f2937;font-family:system-ui,'Segoe UI',Tahoma,sans-serif;direction:rtl;text-align:right">
     <div style="font-size:20px;font-weight:800;margin-bottom:8px">${title}</div>
@@ -4721,39 +4788,55 @@ function showRecovery(e){
   const on=(id,fn)=>{ const b=document.getElementById(id); if(b) b.onclick=fn; };
   on('recClean',()=>{ try{ pruneLocalStorage(); toast&&toast('✓ اتنضّفت المساحة'); }catch(_e){} setTimeout(()=>location.reload(),500); });
   on('recReload',()=>location.reload());
-  on('recBackup',()=>{ try{ const raw=localStorage.getItem(LS_KEY)||localStorage.getItem('omda_org')||'{}';
+  on('recBackup',()=>{ try{ const raw=localStorage.getItem(ORG_KEY)||localStorage.getItem(LS_KEY)||'{}';
     const blob=new Blob([raw],{type:'application/json'}); const a=document.createElement('a');
     a.href=URL.createObjectURL(blob); a.download='omda-backup-'+new Date().toISOString().slice(0,10)+'.json'; a.click(); }catch(err){ alert('تعذّر التنزيل'); } });
-  on('recSeed',()=>{ if(confirm('استبدال البيانات المحلية ببيانات الإكسل الأصلية؟')){ try{ localStorage.removeItem(LS_KEY); }catch(_){}
-    try{ seedFromExcel(); }catch(_){} location.reload(); } });
-  on('recWipe',()=>{ if(confirm('مسح كل البيانات المحلية نهائياً؟')){ try{ localStorage.clear(); }catch(_){} location.reload(); } });
 }
+let isStarted=false,_connecting=false,AUTH_SKIP=false;
+async function cloudConnect(quiet){
+  if(_connecting) return;
+  if(!fbIsConfigured()){ updateCloudBadge('local'); return; }
+  if(FB.ready){ updateCloudBadge(FB.online===false?'offline':'online'); return; }
+  _connecting=true; updateCloudBadge('connecting');
+  const timeout=()=>new Promise((_,rej)=>setTimeout(()=>rej(new Error('الاتصال اتأخر')),20000));
+  try{
+    FB.getLocal=()=>ORG; await SafeSync.loadBase('layer'); await fbInit(applyCloudData);
+    const snap=await Promise.race([FB._L.get(FB.ref),timeout()]);
+    if(!snap.exists()){
+      // مفيش org على السحابة — جرّب ترحيل البيانات القديمة من data لو المزرعة المحلية لسه فاضية
+      try{
+        const f=getActiveFarm();
+        if(f&&(!f.db||!(f.db.houses||[]).length)&&FB.oldRef){
+          const o=await FB._L.get(FB.oldRef);
+          if(o.exists()){ const d=o.val(); delete d._updatedAt; if(d&&d.houses){ f.db=normalizeFarmDB(d); bindDBToActiveFarm(); toast('📥 تم ترحيل بياناتك القديمة من السحابة'); } }
+        }
+      }catch(e){}
+      fbPush(ORG);
+    } else for(let i=0;i<50&&ORG._seeded;i++) await new Promise(r=>setTimeout(r,100));   /* جهاز جديد: نستنى بيانات السحابة توصل */
+    updateCloudBadge('online'); toast('☁️ متصل بالسحابة');
+  }catch(e){
+    console.warn('cloud',e); FB.ready=false; updateCloudBadge('offline');
+    if(/appauth-skipped/.test(String(e&&e.message))){ AUTH_SKIP=true; toast('💾 شغال على الجهاز ده بس — دوس على الشارة فوق عشان تسجّل دخول'); }
+    else if(!quiet) toast('تعذّر الاتصال — هحاول تاني لوحدي','err');
+  }
+  _connecting=false;
+  if(quiet&&FB.ready) autoBackup().catch(()=>{});
+}
+{ const again=()=>{ if(isStarted&&!FB.ready&&!AUTH_SKIP) cloudConnect(true); };
+  window.addEventListener('online',again);
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden) again(); });
+  setInterval(()=>{ if(!document.hidden&&navigator.onLine!==false) again(); },30000);
+  document.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('#cloudBadge')&&!FB.ready){ AUTH_SKIP=false; cloudConnect(); } }); }
+/* السكربتات اللي فوق (السحابة والرسومات) بره الـmodule: لازم الدوال والبيانات تتعرض ليها صراحةً */
+Object.assign(window,{toast,updateCloudBadge,n0,fmtMoney,houseStats,samehStats,treasuryStats,MONTHS});
+Object.defineProperty(window,'DB',{get:()=>DB,configurable:true});
 async function startApp(){
   try{
-  setUnlocked&&setUnlocked();
   refreshOrgUI&&refreshOrgUI();
-  if(typeof fbIsConfigured==='function'&&fbIsConfigured()){
-    try{ updateCloudBadge('connecting'); FB.getLocal=()=>ORG; await SafeSync.loadBase('layer'); await fbInit(applyCloudData);
-      const snap=await FB._L.get(FB.ref);
-      if(!snap.exists()){
-        // مفيش org على السحابة — جرّب ترحيل البيانات القديمة من data لو المزرعة المحلية لسه فاضية
-        try{
-          const f=getActiveFarm();
-          const localEmpty = f && (!f.db || !(f.db.houses||[]).length);
-          if(localEmpty && FB.oldRef){
-            const oldSnap=await FB._L.get(FB.oldRef);
-            if(oldSnap.exists()){
-              const oldData=oldSnap.val(); delete oldData._updatedAt;
-              if(oldData && oldData.houses){ f.db=normalizeFarmDB(oldData); bindDBToActiveFarm(); toast('📥 تم ترحيل بياناتك القديمة من السحابة'); }
-            }
-          }
-        }catch(e){}
-        fbPush(ORG);
-      }
-      updateCloudBadge('online'); toast('☁️ متصل بالسحابة');
-    }catch(e){ updateCloudBadge('offline'); toast('تعذّر الاتصال — وضع محلي','err'); }
-  } else updateCloudBadge('local');
-  autoBackup(); go('dashboard');
+  go('dashboard');   /* البيانات المحفوظة تظهر فوراً، والسحابة تتصل في الخلفية */
+  isStarted=true;
+  await cloudConnect();
+  autoBackup().catch(e=>console.warn('backup',e));
   setTimeout(()=>{ try{ showEstimatesModal(false); }catch(e){} },900);
   }catch(e){ showRecovery(e); }
 }
