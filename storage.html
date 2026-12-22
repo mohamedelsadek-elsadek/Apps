@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"><meta name="robots" content="noindex">
+<title>مساحة التخزين</title>
+<style>
+*{box-sizing:border-box;margin:0}body{background:#10294d;color:#1b2a44;font:15px/1.7 Cairo,-apple-system,Tahoma,sans-serif;padding:16px;padding-bottom:110px}
+main{max-width:720px;margin:auto}h1{color:#fff;font-size:21px;border-bottom:2px solid #c9a24a;padding-bottom:8px;margin-bottom:14px}
+.c{background:#f7f2e8;border:1px solid #dfd3bb;border-radius:14px;padding:14px;margin-bottom:14px}h2{font-size:16px;color:#10294d;margin-bottom:8px}
+.big{font-size:26px;font-weight:800;color:#10294d}.m{color:#6b7385;font-size:13px}
+.p{display:inline-block;border-radius:20px;padding:2px 12px;color:#fff;font-weight:700;font-size:13px;background:#8a8f98}.g{background:#1e9a4f}.r{background:#c0262d}
+details{background:#fffdf8;border:1px solid #dfd3bb;border-radius:10px;margin-top:8px;padding:9px 12px}summary{cursor:pointer;min-height:30px}
+summary b{float:left}.bar{height:7px;background:#efe7d6;border-radius:9px;overflow:hidden;clear:both}.bar i{display:block;height:100%;background:#1f7a57}
+.k{display:flex;justify-content:space-between;gap:10px;font-size:12px;direction:ltr;border-top:1px dotted #dfd3bb;padding:4px 0;margin-top:4px}.k span:first-child{overflow-wrap:anywhere}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid #dfd3bb;padding:8px 0}
+button{min-height:42px;border:0;border-radius:10px;background:#1f7a57;color:#fff;font:700 14px inherit;font-family:inherit;padding:0 14px}
+</style></head><body><main>
+<h1>💾 مساحة التخزين على الجهاز ده</h1>
+<div class="c"><div class="big" id="tot">…</div><div id="free" style="margin-top:6px"></div><div class="m" id="clean" style="margin-top:6px"></div></div>
+<div class="c"><h2>مين واخد المساحة</h2><div id="apps"></div></div>
+<div class="c"><h2>النسخ القديمة المنقولة</h2><div class="m">محفوظة على نفس الجهاز في المخزن الكبير، ومابتاخدش من المساحة المشتركة.</div><div id="old"></div></div>
+</main>
+<script src="shared/storage-clean.js"></script>
+<script>
+/* عرض بس: الصفحة دي مابتمسحش أي بيانات */
+var MAP=[[/^cheques_/,'الشيكات والأقساط'],[/^fdata\./,'المخزن المشترك بين البرامج'],[/^amanat|^AM_/i,'أمانات'],[/^baladi/,'تسمين بلدي'],[/^calves/,'العجول'],[/^capa/,'CAPA'],[/^car[._]/,'سجل العربية'],[/^cattle/,'تسمين المواشي'],[/^cpay/,'مدفوعات الشركات'],[/^eggs/,'بيع وشراء البيض'],[/^expenses/,'المصاريف'],[/^family/i,'شجرة العيلة'],[/^faultsys/,'أعطال المزارع'],[/^feedprices/,'أسعار الخامات'],[/^feedstock/,'مخزون العلف'],[/^feedmill/,'مصنع الكوثر'],[/^poultry_lab/,'المعمل'],[/^genovet/,'فواتير جينوفيت'],[/^group/,'إدارة المجموعة'],[/^index|^hub/,'الصفحة الرئيسية'],[/^insta/,'إنستاباي'],[/^farm_erp|^layer|^omda/,'مزرعة البياض'],[/^siyanty/,'صيانتي'],[/^market/,'أسعار الدواجن'],[/^mathana/,'تركيبات العلف'],[/^wedding_mona/,'خطوبة منى'],[/^debtbook/,'دفتر الفلوس'],[/^places/,'دليل الأماكن'],[/^pcc_|^poultry_cost/,'تسمين الشركاء'],[/^provwh/,'مخزن بروفيجن'],[/^grdb/,'فواتير الاستلام'],[/^regmfg/,'تسجيل وتصنيع'],[/^tenders/,'عروض الأسعار'],[/^treasury/,'الخزينة'],[/^trade/,'التجارة والمخازن'],[/^vetcompare/,'مقارنة الأدوية'],[/^warehouse|^satih/,'مخزن سطيح']];
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
+function sz(n){return n>=1e6?(n/1e6).toFixed(2)+' مليون حرف':n>=1000?Math.round(n/1000)+' ألف حرف':n+' حرف'}
+function name(k){for(var i=0;i<MAP.length;i++)if(MAP[i][0].test(k))return MAP[i][1];return 'غير معروف: '+k.split(/[._:]/)[0]}
+function hasRoom(){var k='__room_test';try{localStorage.setItem(k,new Array(100001).join('x'));localStorage.removeItem(k);return true}catch(e){try{localStorage.removeItem(k)}catch(_){}return false}}
+function draw(){
+  var g={},t=0;for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i),n=k.length+(localStorage.getItem(k)||'').length,a=name(k);t+=n;(g[a]=g[a]||{n:0,k:[]}).n+=n;g[a].k.push([k,n])}
+  document.getElementById('tot').textContent=sz(t);
+  document.getElementById('free').innerHTML=hasRoom()?'<span class="p g">✅ فيه مساحة</span>':'<span class="p r">⚠️ المساحة مليانة</span>';
+  document.getElementById('apps').innerHTML=Object.keys(g).sort(function(a,b){return g[b].n-g[a].n}).map(function(a){var p=t?g[a].n/t*100:0;
+    return '<details><summary>'+esc(a)+' <b>'+Math.round(p)+'%</b><div class="m">'+sz(g[a].n)+'</div><div class="bar"><i style="width:'+p+'%"></i></div></summary>'+
+    g[a].k.sort(function(x,y){return y[1]-x[1]}).map(function(x){return '<div class="k"><span>'+esc(x[0])+'</span><span>'+x[1].toLocaleString('en-US')+'</span></div>'}).join('')+'</details>'}).join('')||'<div class="m">فاضي</div>';
+}
+function drawOld(){return StorageClean.list().then(function(L){var el=document.getElementById('old');
+  el.innerHTML=L.map(function(x,i){return '<div class="row"><div>'+esc(name(x.key.replace(/^premig:/,'')))+(/:last$/.test(x.key)?' (الأحدث)':'')+'<div class="m">'+sz(x.v.length)+' · '+new Date(x.at).toLocaleDateString('ar-EG')+'</div></div><button data-i="'+i+'">⬇️ تنزيل</button></div>'}).join('')||'<div class="m" style="margin-top:8px">لسه مفيش</div>';
+  el.querySelectorAll('button').forEach(function(b){b.onclick=function(){var x=L[+b.dataset.i],a=document.createElement('a');a.href=URL.createObjectURL(new Blob([x.v],{type:'application/json'}));a.download=x.key.replace(/[^\w.-]+/g,'_')+'.json';a.click()}})})}
+draw();
+StorageClean.run().then(function(n){document.getElementById('clean').textContent=n?'🧹 اتنقل دلوقتي '+sz(n)+' من النسخ القديمة':'🧹 مفيش نسخ قديمة محتاجة نقل';draw();return drawOld()}).catch(function(){document.getElementById('clean').textContent='مقدرتش أفتح المخزن الكبير على المتصفح ده — مفيش حاجة اتغيرت'});
+</script></body></html>
