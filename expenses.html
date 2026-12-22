@@ -113,12 +113,15 @@ td{background-color:#fffdf8}
 tr.grp td{background:#efe7d6!important;color:#10294d!important}
 tr.cur td{background:#f1f8f4!important}
 </style>
+<script src="auth-gate.js"></script>
 <script src="shared/data.js"></script>
+<script src="shared/storage-clean.js"></script>
+<script src="shared/app-kit.js"></script>
 </head>
 <body>
 <header>
-  <h1>🏠 مصاريف البيت <span class="ver">v4</span></h1>
-  <span id="syncTxt" class="mut">—</span><span id="syncDot" class="dot"></span>
+  <h1>🏠 مصاريف البيت <span class="ver">v5</span></h1>
+  <span id="syncBox" style="display:flex;align-items:center;gap:8px;cursor:pointer"><span id="syncTxt" class="mut">—</span><span id="syncDot" class="dot"></span></span>
 </header>
 
 <main>
@@ -233,6 +236,11 @@ tr.cur td{background:#f1f8f4!important}
     <div id="budgets"></div>
   </div>
   <div class="card">
+    <h2>👤 الحساب</h2>
+    <p class="mut" id="accInfo" style="margin-bottom:10px"></p>
+    <div class="row"><button class="btn sec sm" id="accBtn"></button></div>
+  </div>
+  <div class="card">
     <h2>المزامنة والنسخ الاحتياطي</h2>
     <p class="mut" id="syncInfo" style="margin-bottom:10px"></p>
     <div class="row">
@@ -244,7 +252,7 @@ tr.cur td{background:#f1f8f4!important}
     </div>
   </div>
   <div class="card">
-    <h2>نسخ احتياطية تلقائية (آخر 15 يوم)</h2>
+    <h2>نسخ احتياطية تلقائية (آخر 30 يوم)</h2>
     <p class="mut" style="margin-bottom:6px">بتتاخد نسخة يوميًا على الجهاز ده أول ما تفتح البرنامج.</p>
     <div id="bkList"></div>
   </div>
@@ -263,7 +271,7 @@ tr.cur td{background:#f1f8f4!important}
 <script>
 "use strict";
 /* ================= ثوابت ================= */
-var APP_VER = 4;
+var APP_VER = 5;
 var DEFAULT_FB = {
   apiKey:"AIzaSyAp3pbA-jRE1IhgZiBGsC18s8XOC9lWATs",
   authDomain:"my-app-sync-11ad9.firebaseapp.com",
@@ -275,7 +283,7 @@ var DEFAULT_FB = {
 };
 var FB_PATH = 'expenses';
 var LS_KEY = 'expenses.state.v1', LS_ON = 'expenses.sync.on', LS_DEV = 'expenses.sync.dev', LS_BK = 'expenses.bk.';
-var BK_KEEP = 15;
+var BK_KEEP = 30;
 var DEF_CATS = ['سوبر ماركت وبقالة','خضار وفاكهة','لحوم وفراخ وسمك','كهرباء ومياه وغاز','نت وموبايل','بنزين ومواصلات','مدارس ودروس','علاج وأدوية','لبس','صيانة البيت','خروجات ومطاعم','هدايا ومناسبات','نثريات'];
 /* بنود النسخة الأولى (مزارع) — بتتشال لو ماحدش عدّلها */
 var OLD_CATS = ['علف','أدوية وتحصينات','أجور وعمالة','كهرباء','مياه','وقود وانتقالات','صيانة','أكل وضيافة'];
@@ -371,7 +379,8 @@ function sharedLoad(){
   try{
     var fd=FData.dump();
     var house=fd.doc.filter(function(x){return !x.deleted&&x.kind==='house-expense';});
-    if(house.length){S.items={};house.forEach(function(x){var m=x.meta||{};if(m.id)S.items[m.id]=m;});}
+    /* دمج مش استبدال: لو الطبقة المشتركة أقدم (المساحة كانت مليانة) ماتمسحش اللي متسجل هنا */
+    house.forEach(function(x){var m=x.meta||{},l=S.items[m.id];if(m.id&&validItem(m.id,m)&&(!l||m.u>l.u))S.items[m.id]=m;});
     fd.doc.filter(function(x){return !x.deleted&&(x.kind==='car-fuel'||x.kind==='car-maint');}).forEach(function(x){
       var m=x.meta||{};
       if(m.del||m.t==='trip'||!(Number(x.total)>0)||!(x.date||m.d))return;   /* الرحلات والسطور الفاضية مش مصاريف */
@@ -511,6 +520,7 @@ function save(){
 }
 function editItem(id){
   var it=S.items[id]; if(!it||it.del) return;
+  if(it.from==='car'){toast('ده جاي من برنامج العربية — عدّله من هناك',true);return}
   editId=id; showPage('add');
   $('fDate').value=it.d; $('fAmt').value=it.a;
   if(cats().indexOf(it.c)<0) setMetaEntry('c',it.c,{});
@@ -522,6 +532,7 @@ function editItem(id){
 }
 function delItem(id){
   var it=S.items[id]; if(!it||it.del) return;
+  if(it.from==='car'){toast('ده جاي من برنامج العربية — احذفه من هناك',true);return}
   if(!confirm('حذف '+money(it.a)+' — '+it.c+'؟')) return;
   S.items[id]={id:id,del:1,u:stamp(it)};
   if(editId===id) resetForm();
@@ -754,7 +765,7 @@ function renderSettings(){
   var on=lsGet(LS_ON)!=='OFF';
   $('syncToggle').textContent= on?'إيقاف المزامنة':'تشغيل المزامنة';
   $('syncInfo').textContent='المزامنة على مشروعك my-app-sync — مسار: '+FB_PATH+'/ — الجهاز: '+devId()+' — عدد السجلات: '+live().length;
-  renderBackups();
+  accUI(); renderBackups();
 }
 function removeFrom(kind,name){
   var used=live().filter(function(x){return (kind==='c'?x.c:x.p)===name}).length;
@@ -775,9 +786,15 @@ function exportCSV(){
   download('expenses-'+today()+'.csv',csv,'text/csv;charset=utf-8');
 }
 /* دمج نسخة (ملف أو نسخة تلقائية) — مش استبدال: الأحدث في كل سجل هو اللي يكسب */
-function mergeData(o){
+function mergeData(o,undelete){
   if(!o||typeof o.items!=='object') return -1;
   var n=0, batch={};
+  /* استرجاع نسخة: اللي اتمسح بعدها يرجع (بختم جديد)، واللي اتعدّل بعدها يفضل على آخر تعديل */
+  if(undelete){
+    [['items',validItem],['safe',validSafe]].forEach(function(q){var src=o[q[0]]||{},dst=S[q[0]];
+      for(var k in src){var x=src[k],l=dst[k]; if(!q[1](k,x)||x.del||!l||!l.del) continue;
+        var c=JSON.parse(JSON.stringify(x)); c.u=stamp(l); dst[k]=c; n++; batch[q[0]+'/'+k]=c;}});
+  }
   if(o.safe&&typeof o.safe==='object'){ for(var sk in o.safe){var sx=o.safe[sk]; if(!validSafe(sk,sx)) continue; var sl=S.safe[sk]; if(!sl||sx.u>sl.u){S.safe[sk]=sx;n++;batch['safe/'+sk]=sx}} }
   for(var k in o.items){var it=o.items[k]; if(!validItem(k,it)) continue; var l=S.items[k];
     if(!l||it.u>l.u){S.items[k]=it;n++;batch['items/'+k]=it}}
@@ -796,47 +813,67 @@ function importJSON(file){
   };
   r.readAsText(file);
 }
+function bkData(){return JSON.stringify({items:S.items,meta:S.meta,safe:S.safe,at:Date.now()})}
 function dailyBackup(){
-  var k=LS_BK+today();
-  if(!lsGet(k) && live().length) lsSet(k,JSON.stringify({items:S.items,meta:S.meta,safe:S.safe,at:Date.now()}));
-  lsKeys().filter(function(x){return x&&x.indexOf(LS_BK)===0}).sort().slice(0,-BK_KEEP).forEach(lsDel);
+  var ks=lsKeys().filter(function(x){return x&&x.indexOf(LS_BK)===0}).sort(), B=AppKit.backup;
+  /* النسخ القديمة تتنقل للمخزن الكبير، وماتتشالش من مكانها غير بعد التأكد إنها اتنقلت */
+  ks.reduce(function(p,k){return p.then(function(){
+      var v=lsGet(k), id=k.slice(LS_BK.length), n=0, at=parse(id).getTime(); if(!v) return;
+      try{var o=JSON.parse(v);for(var i in o.items) if(!o.items[i].del) n++; at=o.at||at}catch(e){}
+      return B.put('expenses',id,v,n,at).then(function(){return B.get('expenses',id)}).then(function(c){if(c&&c.v===v) lsDel(k)});
+    })},Promise.resolve())
+  .then(function(){return B.get('expenses',today())})
+  .then(function(x){ if(!x&&live().length) return B.put('expenses',today(),bkData(),live().length); })
+  .then(function(){return B.prune('expenses',BK_KEEP)})
+  .then(function(){ if(curPage==='set') renderBackups(); })
+  .catch(function(e){ warn(e); var k=LS_BK+today(); if(!lsGet(k)&&live().length) lsSet(k,bkData()); lsKeys().filter(function(x){return x&&x.indexOf(LS_BK)===0}).sort().slice(0,-3).forEach(lsDel); });
 }
 function renderBackups(){
-  var ks=lsKeys().filter(function(x){return x&&x.indexOf(LS_BK)===0}).sort().reverse();
-  $('bkList').innerHTML = ks.length ? ks.map(function(k){
-    var d=k.slice(LS_BK.length), n=0; try{var o=JSON.parse(lsGet(k));for(var i in o.items) if(!o.items[i].del) n++}catch(e){}
-    return '<div class="bk"><span>'+nice(d)+' <span class="mut">('+n+' سجل)</span></span><span><button class="btn sec sm" data-act="bkget" data-k="'+esc(k)+'">تنزيل</button> <button class="btn sec sm" data-act="bkmerge" data-k="'+esc(k)+'">استرجاع</button></span></div>';
-  }).join('') : '<div class="empty">لسه مفيش نسخ</div>';
+  AppKit.backup.list('expenses').catch(function(){return []}).then(function(l){
+    $('bkList').innerHTML = l.length ? l.map(function(x){
+      return '<div class="bk"><span>'+esc(/^\d{4}-\d\d-\d\d$/.test(x.id)?nice(x.id):x.id)+' <span class="mut">('+x.n+' سجل)</span></span><span><button class="btn sec sm" data-act="bkget" data-k="'+esc(x.id)+'">تنزيل</button> <button class="btn sec sm" data-act="bkmerge" data-k="'+esc(x.id)+'">استرجاع</button></span></div>';
+    }).join('') : '<div class="empty">لسه مفيش نسخ</div>';
+  });
 }
 
 /* ================= المزامنة (Firebase) ================= */
 var fbDb=null, fbRoot=null, fbReady=false, fbListening=false;
 function warn(e){console.warn(e)}
 function syncUI(state,txt){ $('syncDot').className='dot '+(state||''); $('syncTxt').textContent=txt||''; }
-function loadScript(src){return new Promise(function(res,rej){var s=document.createElement('script');s.src=src;s.onload=res;s.onerror=function(){rej(new Error(src))};document.head.appendChild(s)})}
-function initSync(){
+var connecting=false, authSkip=false;
+function initSync(ask){
   if(lsGet(LS_ON)==='OFF'){syncUI('','محلي');return}
+  if(connecting||fbListening) return;
+  if(authSkip&&!ask){syncUI('err','🔐 سجّل دخول');return}
+  connecting=true; authSkip=false;
   syncUI('wait', navigator.onLine?'بيتصل...':'أوفلاين');
-  var V='https://www.gstatic.com/firebasejs/10.12.2/';
-  (window.firebase?Promise.resolve():loadScript(V+'firebase-app-compat.js').then(function(){return loadScript(V+'firebase-database-compat.js')}))
-  .then(function(){
-    var app = firebase.apps.length ? firebase.app() : firebase.initializeApp(DEFAULT_FB);
-    return (window.AppAuth?AppAuth.compat(firebase,app):Promise.resolve()).then(function(){   // تسجيل الدخول مرة واحدة على الجهاز
+  AppKit.signIn(DEFAULT_FB,['database']).then(function(app){   /* الدخول الموحّد — قبل أي قراءة أو كتابة */
+    connecting=false; accUI();
+    if(lsGet(LS_ON)==='OFF') return;
     if(!fbDb){
       fbDb=firebase.database(app);
       fbDb.ref('.info/serverTimeOffset').on('value',function(s){srvOff=+s.val()||0});
       fbDb.ref('.info/connected').on('value',function(s){
-        if(lsGet(LS_ON)==='OFF') return;
-        if(s.val()) syncUI('on','متزامن'); else syncUI(fbReady?'wait':'err', fbReady?'أوفلاين':'مش متصل');
+        if(lsGet(LS_ON)==='OFF'||!fbListening) return;
+        if(s.val()) syncUI(fbReady?'on':'wait',fbReady?'متزامن':'بيتصل...'); else syncUI(fbReady?'wait':'err', fbReady?'أوفلاين':'مش متصل');
       });
     }
     fbDb.goOnline();
-    fbRoot=fbDb.ref(FB_PATH);
-    if(!fbListening){
-      fbListening=true;
-      fbRoot.on('value',function(snap){ mergeCloud(snap.val()||{}); },function(err){syncUI('err','خطأ صلاحيات');warn(err)});
-    }
-  })}).catch(function(e){syncUI('err','مش متصل');warn(e)});
+    fbRoot=fbDb.ref(FB_PATH); fbListening=true;
+    fbRoot.on('value',function(snap){ var first=!fbReady; mergeCloud(snap.val()||{}); if(first) syncUI('on','متزامن'); },
+      function(err){ fbListening=false; fbReady=false; fbRoot=null; syncUI('err','الحساب مالوش صلاحية'); warn(err); });
+  }).catch(function(e){
+    connecting=false; warn(e);
+    if(/appauth-skipped/.test(String(e))){ authSkip=true; syncUI('err','🔐 سجّل دخول'); }
+    else syncUI('err','مش متصل');
+  });
+}
+function accUI(){
+  var u=window.AppAuth&&AppAuth.user();
+  $('accInfo').textContent=u?'داخل بحساب '+(u.email||''):'مش داخل بحساب — التسجيل بيتحفظ على الجهاز ده بس';
+  $('accBtn').textContent=u?'خروج من كل البرامج على الجهاز ده':'🔐 تسجيل دخول';
+  $('accBtn').onclick=function(){ if(!u){ if(lsGet(LS_ON)==='OFF') lsSet(LS_ON,'1'); initSync(true); return; }
+    if(confirm('تسجيل خروج من كل البرامج على الجهاز ده؟ البيانات مش هتتمسح.')) AppAuth.signOut(); };
 }
 /* يدمج خريطة meta جاية ويرجّع المفاتيح اللي محليًا أحدث (عشان تتبعت) */
 function mergeMetaMap(kind,incoming){
@@ -862,7 +899,7 @@ function mergeCloud(c){
   if(JSON.stringify(S.meta)!==before) changed=true;
   if(Object.keys(toPush).length){ toPush['lastDevice']=devId(); toPush['ver']=APP_VER; fbRoot.update(toPush).catch(warn); }
   fbReady=true;
-  if(changed){persist(); refreshSelects(); renderAll();}
+  if(changed){persist(); refreshSelects(); var ae=document.activeElement; if(!(ae&&ae.hasAttribute&&ae.hasAttribute('data-b'))) renderAll();}
 }
 function pushItem(it){ if(fbRoot){ var u={}; u['items/'+it.id]=it; u['lastDevice']=devId(); fbRoot.update(u).catch(warn); } }
 function pushSafe(x){ if(fbRoot){ var u={}; u['safe/'+x.id]=x; u['lastDevice']=devId(); fbRoot.update(u).catch(warn); } }
@@ -907,8 +944,12 @@ function onAction(e){
   else if(act==='rm') removeFrom(b.getAttribute('data-kind'),b.getAttribute('data-n'));
   else if(act==='openlist') openList(b.getAttribute('data-f'),b.getAttribute('data-t'));
   else if(act==='day'){ R.type='day'; R.anchor=b.getAttribute('data-d'); Array.prototype.forEach.call(document.querySelectorAll('#repSeg button'),function(x){x.classList.toggle('on',x.getAttribute('data-r')==='day')}); renderReport(); window.scrollTo(0,0); }
-  else if(act==='bkget'){ var k=b.getAttribute('data-k'); download('expenses-'+k.slice(LS_BK.length)+'.json',lsGet(k)||'{}','application/json'); }
-  else if(act==='bkmerge'){ var k2=b.getAttribute('data-k'); if(!confirm('دمج نسخة '+k2.slice(LS_BK.length)+' مع البيانات الحالية؟\n(مش هيمسح حاجة — بيرجّع اللي اتمسح أو اتغير بس لو أحدث)')) return; var o=null; try{o=JSON.parse(lsGet(k2))}catch(er){} var n=mergeData(o); toast(n<0?'النسخة تالفة':'اترجّع '+n+' سجل',n<0); }
+  else if(act==='bkget'||act==='bkmerge'){ var id=b.getAttribute('data-k');
+    if(act==='bkmerge'&&!confirm('استرجاع نسخة '+id+'؟\n(اللي اتمسح بعدها هيرجع، واللي اتعدّل أو اتسجل بعدها هيفضل زي ما هو)')) return;
+    AppKit.backup.get('expenses',id).then(function(x){
+      if(act==='bkget') return download('expenses-'+id+'.json',x.v,'application/json');
+      var n=mergeData(JSON.parse(x.v),true); toast(n<0?'النسخة تالفة':'اترجّع '+n+' سجل',n<0);
+    }).catch(function(e){warn(e);toast('النسخة تالفة',true)}); }
 }
 
 /* ================= تشغيل ================= */
@@ -942,12 +983,14 @@ function boot(){
   $('expBtn').onclick=exportJSON; $('csvBtn').onclick=exportCSV;
   $('impBtn').onclick=function(){$('impFile').click()};
   $('impFile').onchange=function(){if(this.files[0])importJSON(this.files[0]);this.value=''};
-  window.addEventListener('online',function(){if(fbDb&&lsGet(LS_ON)!=='OFF')fbDb.goOnline()});
+  window.addEventListener('online',function(){if(fbDb&&lsGet(LS_ON)!=='OFF')fbDb.goOnline();initSync()});
+  setInterval(function(){if(!document.hidden&&navigator.onLine)initSync()},30000);
+  $('syncBox').onclick=function(){if(!fbListening&&lsGet(LS_ON)!=='OFF')initSync(true)};
   /* تابين مفتوحين على نفس الجهاز: خليهم متطابقين */
   window.addEventListener('storage',function(e){ if(e.key===LS_KEY){ S.items={}; S.safe={}; load(); refreshSelects(); renderAll(); } });
   /* لو البرنامج فضل مفتوح لليوم اللي بعده */
   var bootDay=today();
-  document.addEventListener('visibilitychange',function(){ if(document.hidden) return; var t=today(); if(t!==bootDay){ if($('fDate').value===bootDay && !editId) $('fDate').value=t; bootDay=t; dailyBackup(); } renderAll(); });
+  document.addEventListener('visibilitychange',function(){ if(document.hidden) return; var t=today(); if(t!==bootDay){ if($('fDate').value===bootDay && !editId) $('fDate').value=t; bootDay=t; dailyBackup(); } renderAll(); initSync(); });
   renderAll(); initSync();
 }
 boot();

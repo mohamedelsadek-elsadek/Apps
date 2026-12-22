@@ -177,7 +177,7 @@ input,select,textarea{background-color:#fffdf8;color:#1b2a44}
 </head>
 <body>
 <header>
-  <div class="brand">🥚 بيع وشراء البيض<span class="ver">v2.1</span></div>
+  <div class="brand">🥚 بيع وشراء البيض<span class="ver">v2.2</span></div>
   <div class="hright"><div id="syncState">💾 محفوظ على الجهاز</div><button class="sm" id="themeBtn" title="الوضع الليلي">🌙</button></div>
 </header>
 <nav id="tabs">
@@ -264,10 +264,15 @@ input,select,textarea{background-color:#fffdf8;color:#1b2a44}
       <p class="hint">كل الكميات في الجداول بالوحدة دي، والسعر = سعر الوحدة.</p>
     </div>
     <div class="card">
+      <h3>👤 الحساب</h3>
+      <p class="hint" id="accInfo"></p>
+      <div class="bar"><button class="sm" id="accBtn"></button></div>
+    </div>
+    <div class="card">
       <h3>المزامنة (Firebase Realtime Database)</h3>
       <input class="f" id="sFb" dir="ltr" style="width:100%" placeholder="https://xxxx-default-rtdb.firebaseio.com">
       <div class="bar" style="margin-top:8px"><button class="sm" id="bPush">⬆️ رفع للسحابة</button><button class="sm" id="bPull">⬇️ تحميل من السحابة</button></div>
-      <p class="hint">البيانات بتتحفظ على الجهاز دايمًا. المزامنة شغالة تلقائي على قاعدة برامجك (المسار <span dir="ltr">/eggs_app</span>). كل يوم بيتزامن لوحده — لو جهازين سجّلوا في أيام مختلفة أو نفس الوقت الاتنين بيتحفظوا. زراير الرفع/التحميل للطوارئ بس.</p>
+      <p class="hint">البيانات بتتحفظ على الجهاز دايمًا. المزامنة شغالة تلقائي على قاعدة برامجك (المسار <span dir="ltr">/eggs_app</span>). المزامنة صف بصف — لو جهازين سجّلوا في نفس اليوم الاتنين بيتحفظوا. زراير الرفع/التحميل للطوارئ بس.</p>
     </div>
     <div class="card">
       <h3>القوايم المنسدلة</h3>
@@ -285,19 +290,25 @@ input,select,textarea{background-color:#fffdf8;color:#1b2a44}
       <h3>نسخة احتياطية</h3>
       <div class="bar"><button class="sm" id="bExp">تصدير نسخة (JSON)</button><label class="btn sm" style="padding:6px 10px;font-size:13px">استيراد نسخة<input type="file" id="bImp" accept=".json,application/json" hidden></label></div>
       <p class="hint" id="stats"></p>
+      <p class="hint">بتتاخد نسخة يوميًا على الجهاز ده، وقبل أي استيراد أو تحميل أو رفع (آخر 30 نسخة).</p>
+      <div id="bkList"></div>
     </div>
   </section>
 </main>
 
 <div id="sheet" class="hide"><div class="sh" id="shBox"></div></div><div id="ac" class="hide"></div><div id="modal" class="hide"><div class="box"><h4 id="mTitle"></h4><div class="hint" id="mSub"></div><div class="acts" id="mActs"></div></div></div><datalist id="dlCust"></datalist><datalist id="dlTown"></datalist><datalist id="dlFarm"></datalist>
 
+<script src="auth-gate.js"></script>
 <script src="shared/data.js"></script>
+<script src="shared/storage-clean.js"></script>
+<script src="shared/app-kit.js"></script>
 <script>
 'use strict';
-const VERSION='2.1';
+const VERSION='2.2';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const KEY='eggs_db_v1';
 const DEF_FB='https://my-app-sync-11ad9-default-rtdb.europe-west1.firebasedatabase.app';
+const FB_CFG={apiKey:"AIzaSyAp3pbA-jRE1IhgZiBGsC18s8XOC9lWATs",authDomain:"my-app-sync-11ad9.firebaseapp.com",databaseURL:DEF_FB,projectId:"my-app-sync-11ad9",storageBucket:"my-app-sync-11ad9.firebasestorage.app",messagingSenderId:"177039534756",appId:"1:177039534756:web:367ecccc684c2cdfdd1431"};
 const T=[{k:'w',n:'أبيض',c:'tw'},{k:'r',n:'أحمر',c:'tr'},{k:'b',n:'بلدي',c:'tb'}];
 const DAYS=['الأحد','الاتنين','التلات','الأربع','الخميس','الجمعة','السبت'];
 const MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
@@ -318,14 +329,15 @@ function seedLists(db,sales,buys){const L=db.lists;
     if(t&&!L.town.includes(t))L.town.push(t);});
   buys.forEach(r=>{const f=String(r.farm||'').trim();if(f&&!L.farm.includes(f))L.farm.push(f);});}
 function load(){try{return normalize(JSON.parse(localStorage.getItem(KEY)||'null'));}catch(e){return blankDB();}}
+const HAD_LOCAL=(()=>{try{return !!localStorage.getItem(KEY);}catch(e){return false;}})();
 let DB=load();
 function saveLocal(){sharedSave();try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){alert('تعذر الحفظ على الجهاز');}}
 /* ===== الطبقة المشتركة: العملاء أطراف، والمبيعات والمشتريات مستندات ===== */
-var MIG_KEY='eggs.migrated.v1', BK_KEY='eggs_db_v1.pre-migration';
+var MIG_KEY='eggs.migrated.v1';
 function sharedLoad(){
   if(!window.FData)return;
   try{
-    var raw=localStorage.getItem(KEY); if(raw&&!localStorage.getItem(BK_KEY)) localStorage.setItem(BK_KEY,raw);
+    if(HAD_LOCAL)return;   /* بيانات البرنامج موجودة: ماترجّعش صفوف ممسوحة من الطبقة المشتركة */
     FData.dump().doc.forEach(function(x){
       if(x.deleted||(x.kind!=='eggs-sale'&&x.kind!=='eggs-buy'))return;
       var m=x.meta||{};
@@ -408,7 +420,7 @@ const timers={sale:null,buy:null};
 const blankRow=()=>({id:uid()});
 function isEmpty(m,r){const g=CFG[m];return !String(r[g.party]||'').trim()&&!String(r.town||'').trim()&&recQty(r)===0&&isBlank(r.paid)&&!String(r.notes||'').trim();}
 
-function loadGrid(m){const g=G[m];g.rows=DB[CFG[m].store].filter(r=>r.date===g.date).map(r=>Object.assign({},r));
+function loadGrid(m){const g=G[m];g.rows=DB[CFG[m].store].filter(r=>r.date===g.date).map(r=>Object.assign({},r));g.orig=g.rows.map(r=>Object.assign({},r));
   const min=Math.max(g.rows.length+3,10);while(g.rows.length<min)g.rows.push(blankRow());renderGrid(m);}
 function calcVal(k,r){if(k==='total'){const t=recTotal(r);return t?money(t):'';}
   if(k==='rem'){if(recTotal(r)===0&&isBlank(r.paid))return '';const x=recRem(r);return x?money(x):'0';}return '';}
@@ -472,7 +484,10 @@ function saveGrid(m){const g=G[m],c=CFG[m],cols=colsOf(m);
   const recs=g.rows.filter(r=>!isEmpty(m,r)).map(r=>{if(!r.id)r.id=uid();const o={id:r.id,date:g.date};
     cols.forEach(col=>{if(col.ty==='calc')return;let v=r[col.k];if(col.ty==='t')o[col.k]=String(v||'').trim();else o[col.k]=isBlank(v)?null:v;});
     T.forEach(t=>{const pk=t.k+'p',ak=t.k+'a';if(num(o[t.k])>0&&isBlank(o[pk])){const p=defPrice(m,t.k,o[c.party]);if(!isBlank(p)){o[pk]=p;r[pk]=p;r[ak]=1;}}if(r[ak]&&!isBlank(o[pk]))o[ak]=1;});return o;});
-  DB[c.store]=DB[c.store].filter(x=>x.date!==g.date).concat(recs);DB.dayU[c.store+'|'+g.date]=Date.now();m==='sale'?seedLists(DB,recs,[]):seedLists(DB,[],recs);persist();renderLists();
+  /* g.orig = اللي كان معروض في الجدول. أي صف جه من جهاز تاني والجدول مفتوح بيفضل محفوظ */
+  const cur=DB[c.store].filter(x=>x.date===g.date),out=merge3(g.orig||[],recs,cur,r=>r.id,false);
+  if(canon(out)!==canon(recs))pendingRefresh=true;g.orig=recs.map(r=>Object.assign({},r));
+  DB[c.store]=DB[c.store].filter(x=>x.date!==g.date).concat(out);DB.dayU[c.store+'|'+g.date]=Date.now();m==='sale'?seedLists(DB,recs,[]):seedLists(DB,[],recs);persist();renderLists();
   $('#sv-'+m).textContent='✓ اتحفظ '+new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});daySum(m);}
 
 function daySum(m){const rows=filled(m);let h='';
@@ -755,25 +770,79 @@ function exportCsv(){const out=[[$('#printTitle').textContent]];
   const csv='\ufeff'+out.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\r\n');
   const [f,t]=range();download(csv,'text/csv;charset=utf-8',`بيض_${R.view}_${f}_${t}.csv`);}
 
-/* ---------- cloud sync (Firebase REST) — دمج يوم بيوم ---------- */
-/* كل يوم في البيع والشراء له ختم وقت؛ عند المزامنة الأحدث لكل يوم بيكسب، فجهازين يسجلوا أيام مختلفة أو في نفس الوقت من غير ما حد يمسح شغل التاني. */
-let pushT=null,syncing=false,syncAgain=false;
+/* ---------- cloud sync (Firebase REST) — دمج صف بصف ---------- */
+/* BASE = آخر نسخة الجهاز ده والسحابة اتفقوا عليها. بنقارن بيها: اللي اتغيّر هنا واللي اتغيّر هناك الاتنين بيتحفظوا حتى في نفس اليوم.
+   لو مفيش BASE (أول مرة) بنرجع لختم الوقت: الأحدث لكل يوم يكسب. */
+let pushT=null,syncing=false,syncAgain=false,BASE=null,baseReady=null,authSkip=false,signed=false;
 const setSync=s=>{$('#syncState').textContent=s;};
-const fbPath=()=>String(DB.settings.fbUrl||'').trim().replace(/\/+$/,'')+'/eggs_app.json';
+const cloudHost=()=>String(DB.settings.fbUrl||'').trim().replace(/\/+$/,'');
+/* ترتيب ثابت ومن غير الفاضي: فايربيز بيشيل null والقوايم الفاضية */
+function tidy(v){if(Array.isArray(v)){const a=v.map(tidy).filter(x=>x!==undefined);return a.length?a:undefined;}
+  if(v&&typeof v==='object'){const o={};Object.keys(v).sort().forEach(k=>{const x=tidy(v[k]);if(x!==undefined)o[k]=x;});return Object.keys(o).length?o:undefined;}
+  return v===null||v===undefined||v===''?undefined:v;}
+const js=v=>JSON.stringify(tidy(v))||'';
+function canon(rows){return rows.map(js).sort().join('\n');}
+function merge3(B,L,R,key,preferR){const mp=a=>new Map(a.map(x=>[key(x),x])),b=mp(B),l=mp(L),r=mp(R),out=[];
+  new Set([...l.keys(),...r.keys()]).forEach(k=>{const bv=b.get(k),lv=l.get(k),rv=r.get(k),J=js;
+    if(lv&&rv){const jb=J(bv),jl=J(lv),jr=J(rv);
+      if(jl===jr||jr===jb)out.push(lv);else if(jl===jb)out.push(rv);
+      else if(!bv||typeof bv!=='object')out.push(preferR?rv:lv);
+      else{const o={};new Set([...Object.keys(lv),...Object.keys(rv)]).forEach(f=>{const x=J(lv[f])===J(bv[f])?rv[f]:J(rv[f])===J(bv[f])?lv[f]:(preferR?rv:lv)[f];if(x!==undefined)o[f]=x;});out.push(o);}}
+    else{const v=lv||rv;if(!bv||J(v)!==J(bv))out.push(v);}   /* اتمسح في ناحية: يتمسح، إلا لو الناحية التانية عدّلته */
+  });return out;}
+/* الدخول الموحّد قبل أي قراءة أو كتابة على قاعدة البرامج */
+async function cloudUrl(){const h=cloudHost();if(h!==DEF_FB)return h+'/eggs_app.json';
+  if(!signed){await AppKit.signIn(FB_CFG);signed=true;accUI();}
+  return h+'/eggs_app.json?auth='+encodeURIComponent(await AppAuth.restToken());}
+async function cloudGet(){const r=await fetch(await cloudUrl(),{cache:'no-store',headers:{'X-Firebase-ETag':'true'}});if(!r.ok)throw new Error(r.status);return {etag:r.headers.get('ETag'),data:await r.json()};}
+async function cloudPut(body,etag){const r=await fetch(await cloudUrl(),{method:'PUT',body,headers:etag?{'if-match':etag}:{}});if(r.status===412)return false;if(!r.ok)throw new Error(r.status);return true;}
+function setBase(body){BASE=normalize(JSON.parse(body));AppKit.set('eggs:base',body).catch(()=>{});}
+function loadBase(){return baseReady||(baseReady=(HAD_LOCAL?AppKit.get('eggs:base'):Promise.resolve(null)).then(v=>{if(v&&!BASE)BASE=normalize(JSON.parse(v));}).catch(()=>{}));}
+function syncErr(e){console.warn(e);const s=String((e&&e.message)||e);
+  if(/appauth-skipped/.test(s)){authSkip=true;setSync('🔐 سجّل دخول – محفوظ على الجهاز');}
+  else if(/^40[13]$/.test(s))setSync('⚠️ الحساب مالوش صلاحية – محفوظ على الجهاز');
+  else setSync(navigator.onLine?'⚠️ مشكلة في السحابة – محفوظ على الجهاز':'📴 أوفلاين – محفوظ على الجهاز');}
+function accUI(){const u=window.AppAuth&&AppAuth.user();
+  $('#accInfo').textContent=u?'داخل بحساب '+(u.email||''):'مش داخل بحساب — التسجيل بيتحفظ على الجهاز ده بس';
+  $('#accBtn').textContent=u?'خروج من كل البرامج على الجهاز ده':'🔐 تسجيل دخول';
+  $('#accBtn').onclick=()=>{if(!u){authSkip=false;cloudSync();return;}if(confirm('تسجيل خروج من كل البرامج على الجهاز ده؟ البيانات مش هتتمسح.')){flush('sale');flush('buy');AppAuth.signOut();}};}
+/* نسخ احتياطية */
+const recCount=()=>DB.sales.length+DB.buys.length+DB.pays.length;
+async function backupNow(tag){try{const d=today();if(!tag&&await AppKit.backup.get('eggs',d))return;if(!recCount())return;
+  const id=tag?d+' '+new Date().toTimeString().slice(0,5)+' '+tag:d;await AppKit.backup.put('eggs',id,JSON.stringify(DB),recCount());await AppKit.backup.prune('eggs',30);renderBk();}catch(e){console.warn(e);}}
+async function renderBk(){const l=await AppKit.backup.list('eggs').catch(()=>[]);
+  $('#bkList').innerHTML=l.map(x=>`<div class="bar" style="justify-content:space-between"><span>${esc(x.id)} <span class="hint">(${x.n} قيد)</span></span><span><button class="sm" data-bkget="${esc(x.id)}">تنزيل</button> <button class="sm" data-bkres="${esc(x.id)}">استرجاع</button></span></div>`).join('')||'<p class="hint">لسه مفيش نسخ</p>';}
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-bkget],[data-bkres]');if(!b)return;const id=b.dataset.bkget||b.dataset.bkres;
+  const x=await AppKit.backup.get('eggs',id).catch(()=>null);if(!x)return alert('النسخة مش موجودة');
+  if(b.dataset.bkget)return download(x.v,'application/json','eggs_'+id.replace(/[: ]/g,'-')+'.json');
+  if(!confirm('استرجاع نسخة '+id+'؟ البيانات الحالية هتتحفظ في نسخة قبلها.'))return;
+  await replaceDB(normalize(JSON.parse(x.v)),'قبل الاسترجاع');alert('تم الاسترجاع');});
+async function replaceDB(d,tag){flush('sale');flush('buy');await backupNow(tag);const url=DB.settings.fbUrl,before=DB;d.settings.fbUrl=url||d.settings.fbUrl;DB=d;stampAll();
+  /* الأيام اللي مش في النسخة الجديدة تتختم كمان، عشان ماترجعش من السحابة */
+  const t=Date.now();['sales','buys','pays'].forEach(st=>before[st].forEach(r=>{DB.dayU[st+'|'+r.date]=t;}));persist();refreshAll();}
 function stampAll(){const t=Date.now();['sales','buys','pays'].forEach(st=>DB[st].forEach(r=>{DB.dayU[st+'|'+r.date]=t;}));Object.keys(DB.dp).forEach(m=>Object.keys(DB.dp[m]||{}).forEach(d=>{DB.dpU[m+'|'+d]=t;}));DB.listsU=t;DB.setU=t;}
-function mergeDB(L,R){
-  R=normalize(R);const o=normalize(JSON.parse(JSON.stringify(L)));
+function mergeDB(L,R,B){
+  R=normalize(R);
+  /* حماية: لو ناحية فضيت فجأة (مسح أو عطل) ماتتحسبش حذف */
+  const cnt=d=>d.sales.length+d.buys.length+d.pays.length;if(B&&cnt(B)>=10&&Math.min(cnt(L),cnt(R))<cnt(B)/2)B=null;
+  const day=(a,d)=>a.filter(r=>r.date===d);
+  const o=normalize(JSON.parse(JSON.stringify(L)));
   ['sales','buys','pays'].forEach(st=>{
     const byL={},byR={};L[st].forEach(r=>{(byL[r.date]=byL[r.date]||[]).push(r)});R[st].forEach(r=>{(byR[r.date]=byR[r.date]||[]).push(r)});
     const dates=new Set(Object.keys(byL).concat(Object.keys(byR)));
     Object.keys(L.dayU||{}).concat(Object.keys(R.dayU||{})).forEach(k=>{if(k.indexOf(st+'|')===0)dates.add(k.slice(st.length+1))});
     let out=[];
     dates.forEach(d=>{const k=st+'|'+d,lu=(L.dayU||{})[k]||0,ru=(R.dayU||{})[k]||0;
+      if(B){const l=byL[d]||[],r=byR[d]||[],v=merge3(day(B[st],d),l,r,x=>x.id,ru>lu);out=out.concat(v);
+        const t=Math.max(lu,ru);if(t||v.length)o.dayU[k]=t+(canon(v)!==canon(ru>lu?r:l)?1:0);return;}
       if(!lu&&!ru){const m=new Map();(byL[d]||[]).concat(byR[d]||[]).forEach(r=>{if(!m.has(r.id))m.set(r.id,r)});out=out.concat([...m.values()]);}
       else{out=out.concat(ru>lu?(byR[d]||[]):(byL[d]||[]));o.dayU[k]=Math.max(lu,ru);}});
     o[st]=JSON.parse(JSON.stringify(out));
   });
-  if((R.listsU||0)>(L.listsU||0)){o.lists=JSON.parse(JSON.stringify(R.lists));o.listsU=R.listsU;}
+  if(B){const pr=(R.listsU||0)>(L.listsU||0);
+    o.lists={cust:merge3(B.lists.cust,L.lists.cust,R.lists.cust,x=>x.n,pr),town:merge3(B.lists.town,L.lists.town,R.lists.town,x=>x,pr),farm:merge3(B.lists.farm,L.lists.farm,R.lists.farm,x=>x,pr)};
+    o.lists=JSON.parse(JSON.stringify(o.lists));const w=(pr?R:L).lists;o.listsU=Math.max(L.listsU||0,R.listsU||0)+(['cust','town','farm'].some(k=>canon(o.lists[k])!==canon(w[k]))?1:0);}
+  else if((R.listsU||0)>(L.listsU||0)){o.lists=JSON.parse(JSON.stringify(R.lists));o.listsU=R.listsU;}
   else if(!L.listsU&&!R.listsU){seedLists(o,R.sales,R.buys);R.lists.cust.forEach(x=>{if(!o.lists.cust.find(y=>y.n===x.n))o.lists.cust.push(x)});['town','farm'].forEach(k=>R.lists[k].forEach(x=>{if(!o.lists[k].includes(x))o.lists[k].push(x)}));}
   {const lu=o.listsU||0,ns=o.sales.filter(r=>((o.dayU||{})['sales|'+r.date]||0)>lu),nb=o.buys.filter(r=>((o.dayU||{})['buys|'+r.date]||0)>lu);seedLists(o,ns,nb);}
   ['sale','buy'].forEach(m=>{const ds=new Set(Object.keys(L.dp[m]||{}).concat(Object.keys(R.dp[m]||{})));o.dp[m]={};
@@ -783,34 +852,37 @@ function mergeDB(L,R){
   return o;
 }
 function sig(d){const x=Object.assign({},d);delete x.settings;delete x.updatedAt;x.unit=d.settings&&d.settings.unit;
-  ['sales','buys','pays'].forEach(k=>{x[k]=(d[k]||[]).slice().sort((a,b)=>a.id<b.id?-1:1)});return JSON.stringify(x);}
+  x.lists={};['cust','town','farm'].forEach(k=>{x.lists[k]=canon(d.lists[k]);});['sales','buys','pays'].forEach(k=>{x[k]=canon(d[k]||[]);});return js(x);}
 function schedPush(){if(!DB.settings.fbUrl)return;clearTimeout(pushT);pushT=setTimeout(cloudSync,1200);}
 async function cloudSync(){
-  if(!DB.settings.fbUrl)return;if(syncing){syncAgain=true;return;}syncing=true;
+  if(!DB.settings.fbUrl)return;if(authSkip){setSync('🔐 سجّل دخول – محفوظ على الجهاز');return;}if(syncing){syncAgain=true;return;}syncing=true;
   try{
-    setSync('🔄 بيزامن…');
-    const r=await fetch(fbPath(),{cache:'no-store'});if(!r.ok)throw new Error(r.status);
-    const remote=await r.json();
-    flush('sale');flush('buy');
-    const merged=remote?mergeDB(DB,remote):DB;
-    const changedLocal=sig(merged)!==sig(DB);
-    if(changedLocal){
-      const editing=SH||(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('table.grid, .grid, .dp'));
-      DB=merged;saveLocal();
-      if(editing)pendingRefresh=true;else refreshAll();
+    setSync('🔄 بيزامن…');await loadBase();let changedAny=false,done=false;
+    for(let n=0;n<5&&!done;n++){
+      const {etag,data:remote}=await cloudGet();
+      flush('sale');flush('buy');
+      const merged=remote?mergeDB(DB,remote,BASE):DB,changed=sig(merged)!==sig(DB);
+      if(changed){changedAny=true;DB=merged;saveLocal();
+        if(isEditing())pendingRefresh=true;else refreshAll();}
+      const body=JSON.stringify(DB);
+      if(!remote&&!recCount())done=true;
+      else if(!remote||sig(normalize(remote))!==sig(DB))done=await cloudPut(body,etag);   /* false = جهاز تاني كتب في نفس اللحظة: نقرا وندمج تاني */
+      else done=true;
+      if(done)setBase(body);
     }
-    if(!remote||sig(normalize(remote))!==sig(DB)){
-      const w=await fetch(fbPath(),{method:'PUT',body:JSON.stringify(DB)});if(!w.ok)throw new Error(w.status);
-    }
-    setSync(changedLocal?'☁️ اتحدّث من جهاز تاني':'☁️ متزامن');
-  }catch(e){console.warn(e);setSync(navigator.onLine?'⚠️ مشكلة في السحابة – محفوظ على الجهاز':'📴 أوفلاين – محفوظ على الجهاز');}
+    if(!done)throw new Error('busy');
+    setSync(changedAny?'☁️ اتحدّث من جهاز تاني':'☁️ متزامن');
+  }catch(e){syncErr(e);}
   finally{syncing=false;if(syncAgain){syncAgain=false;setTimeout(cloudSync,300);}}
 }
+const isEditing=()=>!!(SH||(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('table.grid, .grid, .dp')));
+function runPending(){if(!pendingRefresh||isEditing())return;flush('sale');flush('buy');pendingRefresh=false;refreshAll();}
+setInterval(runPending,1500);
 let pendingRefresh=false;
-document.addEventListener('focusout',()=>setTimeout(()=>{if(pendingRefresh&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('table.grid, .grid'))){pendingRefresh=false;refreshAll();}},400));
-async function cloudPush(){if(!DB.settings.fbUrl)return;try{setSync('⏫ جاري الرفع…');flush('sale');flush('buy');stampAll();saveLocal();const r=await fetch(fbPath(),{method:'PUT',body:JSON.stringify(DB)});if(!r.ok)throw new Error(r.status);setSync('☁️ متزامن');}catch(e){setSync('⚠️ غير متصل – محفوظ على الجهاز');}}
-async function cloudPull(force){if(!DB.settings.fbUrl)return;if(!force)return cloudSync();try{setSync('⏬ جاري التحميل…');const r=await fetch(fbPath(),{cache:'no-store'});if(!r.ok)throw new Error(r.status);const d=await r.json();
-  if(d){flush('sale');flush('buy');const url=DB.settings.fbUrl;DB=normalize(d);DB.settings.fbUrl=url;saveLocal();refreshAll();setSync('☁️ اتحمّلت نسخة السحابة');}}catch(e){setSync('⚠️ غير متصل – محفوظ على الجهاز');}}
+document.addEventListener('focusout',()=>setTimeout(runPending,400));
+async function cloudPush(){if(!DB.settings.fbUrl)return;authSkip=false;try{setSync('⏫ جاري الرفع…');flush('sale');flush('buy');await backupNow('قبل الرفع');stampAll();saveLocal();const body=JSON.stringify(DB);await cloudPut(body);setBase(body);setSync('☁️ متزامن');}catch(e){syncErr(e);}}
+async function cloudPull(force){if(!DB.settings.fbUrl)return;authSkip=false;if(!force)return cloudSync();try{setSync('⏬ جاري التحميل…');const {data:d}=await cloudGet();
+  if(d){flush('sale');flush('buy');await backupNow('قبل التحميل');const url=DB.settings.fbUrl;DB=normalize(d);DB.settings.fbUrl=url;saveLocal();setBase(JSON.stringify(DB));refreshAll();setSync('☁️ اتحمّلت نسخة السحابة');}else setSync('⚠️ السحابة فاضية – بيانات الجهاز زي ما هي');}catch(e){syncErr(e);}}
 function refreshAll(){buildLists();renderLists();$('#sUnit').value=unit();$('#sFb').value=DB.settings.fbUrl||'';['sale','buy'].forEach(m=>{fillDp(m);loadGrid(m);});if($('#tab-rep').classList.contains('on'))renderReport();}
 
 /* ---------- settings & tabs ---------- */
@@ -822,10 +894,10 @@ function bindSettings(){$('#sUnit').value=unit();$('#sFb').value=DB.settings.fbU
   $('#bExp').onclick=()=>{flush('sale');flush('buy');download(JSON.stringify(DB,null,1),'application/json','eggs_backup_'+today()+'.json');};
   $('#bImp').addEventListener('change',e=>{const file=e.target.files[0];if(!file)return;const rd=new FileReader();
     rd.onload=()=>{try{const d=normalize(JSON.parse(rd.result));if(!confirm(`استيراد ${d.sales.length} قيد بيع و ${d.buys.length} قيد شراء واستبدال البيانات الحالية؟`))return;
-      const url=DB.settings.fbUrl;DB=d;if(!DB.settings.fbUrl)DB.settings.fbUrl=url;stampAll();persist();refreshAll();alert('تم الاستيراد');}catch(x){alert('الملف مش سليم');}e.target.value='';};rd.readAsText(file);});}
+      replaceDB(d,'قبل الاستيراد').then(()=>alert('تم الاستيراد'));}catch(x){alert('الملف مش سليم');}e.target.value='';};rd.readAsText(file);});}
 function bindTabs(){$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;flush('sale');flush('buy');
   $$('#tabs button').forEach(x=>x.classList.toggle('on',x===b));$$('.tab').forEach(s=>s.classList.toggle('on',s.id==='tab-'+b.dataset.tab));
-  if(b.dataset.tab==='rep')renderReport();if(b.dataset.tab==='set')buildLists();});
+  if(b.dataset.tab==='rep')renderReport();if(b.dataset.tab==='set'){buildLists();accUI();renderBk();}});
   document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
     if(b.dataset.dd){const m=b.dataset.m;setDate(m,addDays(G[m].date,+b.dataset.dd));}
     else if(b.dataset.today){setDate(b.dataset.today,today());}
@@ -1026,6 +1098,7 @@ function bindCards(){
 function init(){buildLists();bindAc();bindLists();bindPdf();['sale','buy'].forEach(m=>{bindGrid(m);bindDate(m);bindDp(m);setDate(m,today());});
   bindTabs();bindReport();bindSettings();bindCards();
   const fl=()=>{$$('.dp input').forEach(i=>{if(i._dirty)i.dispatchEvent(new Event('change'));});flush('sale');flush('buy');};window.addEventListener('pagehide',fl);document.addEventListener('visibilitychange',()=>{if(document.hidden)fl();});
+  accUI();backupNow();$('#syncState').style.cursor='pointer';$('#syncState').onclick=()=>{authSkip=false;cloudSync();};
   if(DB.settings.fbUrl)cloudSync();
   setInterval(()=>{if(!document.hidden)cloudSync();},20000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)cloudSync();});
