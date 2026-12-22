@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <script src="shared/data.js"></script>
+<script src="auth-gate.js"></script>
 <script>
 /* تعدد المزارع/الدورات: كل مزرعة ليها مسار بيانات لوحدها. main = المسار القديم */
 (function(){
@@ -620,7 +621,7 @@
   const app = initializeApp(firebaseConfig);
   const db = getDatabase(app);
   const dataRef = ref(db, window.PCC_PATH+"/data");
-  window.__fb = {
+  const makeFb=()=>({
     ready:true,
     push:(obj)=>window.__fb.pushMerged(obj),
     /* SafeSync: transaction + دمج ثلاثي على آخر نسخة في السحابة (بدل set أعمى) */
@@ -640,13 +641,34 @@
         return {data:v, changed:!SafeSync.same(v,local)};
       });
     }),
-    subscribe:(cb)=>{ onValue(dataRef,(snap)=>{ const v=snap.val(); if(v&&v.payload) cb(v.payload, v.ts); }); },
+    subscribe:(cb)=>{ onValue(dataRef,(snap)=>{ const v=snap.val(); if(v&&v.payload) cb(v.payload, v.ts); },
+      (e)=>{ console.warn('sync',e); if(window.__pccSyncErr) window.__pccSyncErr(e); }); },
     getOnce:()=>get(dataRef).then(snap=>snap.val()),
     pushSnapshot:(id,obj)=>{ return set(ref(db,window.PCC_PATH+"/snapshots/"+id), obj); },
     listSnapshots:()=>get(ref(db,window.PCC_PATH+"/snapshots")).then(snap=>snap.val()||{}),
     farmsIndex:()=>get(ref(db,"poultry_cost_calc/farmsIndex")).then(snap=>snap.val()||{}),
     setFarmIndex:(id,obj)=>set(ref(db,"poultry_cost_calc/farmsIndex/"+id), obj)
+  });
+  /* الدخول الموحّد (auth-gate.js): مفيش قراءة ولا كتابة في السحابة قبل تسجيل الدخول */
+  let busy=false;
+  window.__pccLogin=async(byUser)=>{
+    if(window.__fb||busy||(window.__fbSkipped&&!byUser)) return;
+    busy=true; window.__fbSkipped=false; window.__fbWait=true;
+    try{
+      if(!window.AppAuth) throw new Error('auth-gate');
+      await AppAuth.modular(app,'10.12.2');
+      window.__fb=makeFb();
+    }catch(e){
+      if(/appauth-skipped/.test(String(e&&e.message))) window.__fbSkipped=true;
+      console.warn('login',e);
+    }
+    busy=false; window.__fbWait=false;
+    window.dispatchEvent(new Event(window.__fb?'pcc-login':'pcc-nologin'));
   };
+  window.__pccLogin();
+  /* النت رجع أو البرنامج اتفتح تاني: نحاول لوحدنا (إلا لو اختار يشتغل من غير مزامنة) */
+  window.addEventListener('online',()=>window.__pccLogin());
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden) window.__pccLogin(); });
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -1106,7 +1128,7 @@ function repairState(st){
 /* ═══════════ نظام المزامنة السحابية — نفس النمط المُثبت في باقي التطبيقات ═══════════ */
 let __fbApplying=false, __fbTimer=null, __lastTs=0, __gotCloud=false, __mySeq=0;
 let __lastCloudSnap=0, __updateChecking=false, __multiTabWarned=false;
-const APP_VERSION='v14.2 — الدورات السابقة: فتح كل بيانات أي دورة مقفولة';
+const APP_VERSION='v14.3 — الدخول الموحّد';
 
 /* عدّاد سجلات حقيقي — يشمل كل المصفوفات المهمة، أساس حارس التراجع */
 function totalRecords(st){
@@ -1133,7 +1155,7 @@ function cloudPush(){
   __fbTimer=setTimeout(()=>{ __lastTs=state.__ts; pushNow(); }, 600);
 }
 function pushNow(){
-  if(!window.__fb||!window.__fb.ready){ updateSyncBadge('offline'); return; }
+  if(!window.__fb||!window.__fb.ready){ updateSyncBadge(window.__fbSkipped?'nologin':'offline'); return; }
   if(window.__pccPushing){ window.__pccAgain=true; return; }
   updateSyncBadge('syncing');
   window.__pccPushing=true;
@@ -1203,15 +1225,23 @@ function conflictBannerHtml(){
     </div>
   </div>`;
 }
+let __syncStarted=false;
+window.__pccSyncErr=()=>updateSyncBadge('error');
+window.addEventListener('pcc-login',()=>startSync());
+window.addEventListener('pcc-nologin',()=>{ if(!__syncStarted) updateSyncBadge(window.__fbSkipped?'nologin':'offline'); });
+document.addEventListener('click',e=>{ if(e.target&&e.target.id==='hdrSyncBadge'&&!window.__fb&&window.__pccLogin) window.__pccLogin(true); });
 function startSync(attempt){
+  if(__syncStarted) return;
   attempt = attempt||0;
   if(!window.__fb||!window.__fb.ready){
     /* سكريبت Firebase (type=module) مؤجّل التنفيذ حسب مواصفات المتصفح — بيتأخر عن السكريبت
        الرئيسي العادي. لسه معندناش دليل حقيقي إننا أوفلاين، بس لسه مستنيين الوحدة تجهز.
        نحاول تاني كل 200ms لحد 10 ثواني قبل ما نستسلم فعلًا ونقول أوفلاين. */
+    if(window.__fbWait||window.__fbSkipped) return;   /* مستنيين الدخول — حدث pcc-login هيكمل */
     if(attempt < 50){ setTimeout(()=>startSync(attempt+1), 200); return; }
     updateSyncBadge('offline'); return;
   }
+  __syncStarted=true;
   __mySeq=state.__seq||0;
   SafeSync.loadBase(('pcc'+window.PCC_SFX)).then(()=>window.__fb.subscribe(window.__pccOnCloud=(payload)=>{
     if(window.__pccViewing){ window.__pccViewing.pending=payload; return; }   /* بنتفرج على دورة سابقة — التحديث يتطبق لما نرجع */
@@ -1245,7 +1275,7 @@ function startSync(attempt){
     }).catch(()=>{ updateSyncBadge('error'); });
   }
 }
-window.addEventListener('online', ()=>{ updateSyncBadge('syncing'); cloudPush(); });
+window.addEventListener('online', ()=>{ if(!window.__fb) return; updateSyncBadge('syncing'); cloudPush(); });
 window.addEventListener('offline', ()=>{ updateSyncBadge('offline'); });
 /* ===== كاشف فتح البرنامج في أكتر من تاب في نفس المتصفح ===== */
 function initTabConflictDetector(){
@@ -1340,7 +1370,7 @@ function save(){ try{PC_mirror()}catch(e){}
     try{ localStorage.removeItem(('pcc_cloud_snaps'+window.PCC_SFX)); }catch(e2){}
     let ok=false;
     try{ localStorage.setItem(STORAGE_KEY, payload); ok=true; }catch(e3){}
-    /* لسه مليان → امسح النسخ الاحتياطية المحلية لكل البرامج اللي على نفس الموقع (البيانات الأساسية متتلمسش) */
+    /* لسه مليان → امسح النسخ الاحتياطية المحلية بتاعة البرنامج ده (البيانات الأساسية متتلمسش) */
     if(!ok){ freeBrowserSpace(); try{ localStorage.setItem(STORAGE_KEY, payload); ok=true; }catch(e4){} }
     if(ok){
       saveFailed = false;
@@ -1407,22 +1437,23 @@ function storageKeys(){
   try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); const v=localStorage.getItem(k)||''; out.push({k, size:(k.length+v.length)*2}); } }catch(e){}
   return out.sort((a,b)=>b.size-a.size);
 }
-function freeBrowserSpace(){
+/* التلقائي بيمسح نسخ البرنامج ده بس. نسخ البرامج التانية مابتتمسحش غير لو دوست الزرار بنفسك */
+function freeBrowserSpace(all){
   let freed=0;
-  storageKeys().forEach(x=>{ if(isBackupKey(x.k)){ try{ localStorage.removeItem(x.k); freed+=x.size; }catch(e){} } });
+  storageKeys().forEach(x=>{ if(isBackupKey(x.k)&&(all||/^(poultry_cost_calc|pcc_)/.test(x.k))){ try{ localStorage.removeItem(x.k); freed+=x.size; }catch(e){} } });
   return freed;
 }
 function fmtBytes(n){ return n>=1048576 ? (n/1048576).toFixed(2)+' MB' : Math.round(n/1024)+' KB'; }
 function storageManagerHtml(){
   const ks=storageKeys(), total=ks.reduce((s,x)=>s+x.size,0), bk=ks.filter(x=>isBackupKey(x.k)).reduce((s,x)=>s+x.size,0);
   return `<div style="font-size:13px;margin-bottom:8px">المستخدم: <b>${fmtBytes(total)}</b> من حوالي 5 MB — منها نسخ احتياطية محلية: <b style="color:#b91c1c">${fmtBytes(bk)}</b></div>
-  <button class="btn" style="background:#1a7f4b;color:#fff;margin-bottom:10px" onclick="pccCleanStorage()">🧹 امسح كل النسخ الاحتياطية المحلية (آمن)</button>
+  <button class="btn" style="background:#1a7f4b;color:#fff;margin-bottom:10px" onclick="pccCleanStorage()">🧹 امسح النسخ الاحتياطية المحلية لكل البرامج</button>
   <div class="table-wrap"><table><thead><tr><th>المفتاح</th><th>الحجم</th><th></th></tr></thead><tbody>
   ${ks.slice(0,40).map(x=>`<tr><td class="rocell c-text" style="text-align:left;direction:ltr;font-size:12px">${esc(x.k)}${x.k===STORAGE_KEY?' ⭐':''}</td><td class="rocell c-num">${fmtBytes(x.size)}</td>
   <td class="rocell">${isBackupKey(x.k)?`<button class="btn btn-ghost btn-sm" data-k="${esc(x.k)}" onclick="pccDelKey(this.dataset.k)">🗑</button>`:''}</td></tr>`).join('')}
   </tbody></table></div>`;
 }
-function pccCleanStorage(){ const f=freeBrowserSpace(); toast('اتفضّى '+fmtBytes(f)); if(saveFailed) save(); renderStorageManager(); }
+function pccCleanStorage(){ if(!confirm('هيتمسح من الجهاز ده النسخ الاحتياطية المحلية لكل برامجك، مش البرنامج ده بس. البيانات نفسها مش هتتمسح. متأكد؟')) return; const f=freeBrowserSpace(true); toast('اتفضّى '+fmtBytes(f)); if(saveFailed) save(); renderStorageManager(); }
 function pccDelKey(k){ if(!isBackupKey(k)) return; try{localStorage.removeItem(k);}catch(e){} renderStorageManager(); }
 function renderStorageManager(){ const b=document.getElementById('storageMgrBody'); if(b) b.innerHTML=storageManagerHtml(); }
 function openStorageManager(){
@@ -2029,7 +2060,8 @@ function updateSyncBadge(state_){
     syncing:    ["⏳ بيرفع...", "#8a7a4a"],
     synced:     ["☁️ متزامن", "#1a7f4b"],
     offline:    ["📴 أوفلاين", "#B23A32"],
-    error:      ["⚠️ تعذّر الاتصال", "#B23A32"]
+    error:      ["⚠️ تعذّر الاتصال", "#B23A32"],
+    nologin:    ["🔐 سجّل دخول", "#B23A32"]
   };
   const [txt,color] = map[__syncState] || map.connecting;
   el.textContent = txt; el.style.color = color;
@@ -6583,6 +6615,7 @@ setInterval(checkForNewerVersion,60000);
     add.onclick=function(){
       var n=prompt('اسم المزرعة / الدورة الجديدة (مثال: النخاس بلدي)'); if(!n||!n.trim()) return;
       var id='f'+Date.now().toString(36);
+      if(!window.__fb){ alert('سجّل دخول الأول عشان تضيف مزرعة'); return; }
       window.__fb.setFarmIndex(id,{name:n.trim(),o:Date.now()}).then(function(){ go(id); }).catch(function(e){ alert('مقدرتش أضيف المزرعة: '+e.message); });
     };
   }
@@ -6591,6 +6624,7 @@ setInterval(checkForNewerVersion,60000);
     if(window.__fb&&window.__fb.farmsIndex){ window.__fb.farmsIndex().then(fill).catch(function(){fill({});}); }
     else if(tries++<100) setTimeout(wait,150); else fill({});
   })();
+  window.addEventListener('pcc-login',function(){ window.__fb.farmsIndex().then(fill).catch(function(){}); });
 })();
 </script>
 </body>
