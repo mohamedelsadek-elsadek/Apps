@@ -1,0 +1,121 @@
+{
+ "id": "sc-b3-u6-video-faster",
+ "title": "What Makes Dissolving Faster",
+ "lang": "en",
+ "subject": "Science",
+ "grade": "Grade 3",
+ "block": "Block 3",
+ "unit": "Unit 6: Dissolving — Matter around us",
+ "order": 3,
+ "duration": "2:25",
+ "source": "Unit 6: Dissolving — study sheet page 40",
+ "videos": [
+  {
+   "provider": "drive",
+   "id": "1KyEkNdYolZpemcb7YZjY208pVVty7Svf",
+   "t": "Lesson",
+   "portrait": false
+  }
+ ],
+ "worksheetDriveId": "13fh7-nFVoZRdB54J7WRVQD78sx6FFDNs",
+ "papers": [
+  {
+   "ico": "📄",
+   "title": "Worksheet — Questions & Answers",
+   "sub": "PDF · answer key included",
+   "driveId": "13fh7-nFVoZRdB54J7WRVQD78sx6FFDNs",
+   "name": "Worksheet 5 - What Makes Dissolving Faster"
+  },
+  {
+   "ico": "📝",
+   "title": "Review Sheet",
+   "sub": "PDF",
+   "driveId": "1CYLN9ZhXZ5mrTyXwOsq30gSBE2OfHqDX",
+   "name": "Review Sheet 3 - What Makes Dissolving Faster"
+  }
+ ],
+ "activities": [
+  {
+   "type": "story",
+   "title": "Quick review",
+   "ico": "📖",
+   "prompt": "Remember the main ideas from the episode",
+   "scenes": [
+    {
+     "e": "⏱️",
+     "t": "Three things make a solute dissolve faster: small particles, hot water and stirring."
+    },
+    {
+     "e": "🌡️",
+     "t": "Hot water and stirring make the particles move faster, so the solute dissolves in a shorter time."
+    },
+    {
+     "e": "🔍",
+     "t": "In a fair test we change only one thing, keep everything else the same, and measure the time with a stopwatch."
+    }
+   ]
+  },
+  {
+   "type": "quiz",
+   "title": "Lesson questions",
+   "ico": "🐣",
+   "prompt": "Choose the correct answer",
+   "items": [
+    {
+     "q": "Which three things make a solute dissolve faster?",
+     "o": [
+      "big particles, cold water, no stirring",
+      "small particles, hot water, stirring",
+      "big particles, hot water, no stirring"
+     ],
+     "a": 1
+    },
+    {
+     "q": "Small particles dissolve ...",
+     "o": [
+      "faster than large particles",
+      "slower than large particles",
+      "never"
+     ],
+     "a": 0
+    },
+    {
+     "q": "Hot water makes sugar dissolve ...",
+     "o": [
+      "slower",
+      "faster",
+      "not at all"
+     ],
+     "a": 1
+    },
+    {
+     "q": "What does stirring do?",
+     "o": [
+      "it makes the solute dissolve faster",
+      "it makes the solute insoluble",
+      "it stops dissolving"
+     ],
+     "a": 0
+    },
+    {
+     "q": "In a fair test you change ...",
+     "o": [
+      "all the factors",
+      "only one factor",
+      "nothing"
+     ],
+     "a": 1
+    },
+    {
+     "q": "What do you use to measure the time?",
+     "o": [
+      "a ruler",
+      "a stopwatch",
+      "a sieve"
+     ],
+     "a": 1
+    }
+   ]
+  }
+ ]
+}

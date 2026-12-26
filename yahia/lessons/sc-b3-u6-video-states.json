@@ -1,0 +1,121 @@
+{
+ "id": "sc-b3-u6-video-states",
+ "title": "Matter and Its Three States",
+ "lang": "en",
+ "subject": "Science",
+ "grade": "Grade 3",
+ "block": "Block 3",
+ "unit": "Unit 6: Dissolving — Matter around us",
+ "order": 1,
+ "duration": "2:36",
+ "source": "Unit 6: Dissolving — study sheet pages 36-37",
+ "videos": [
+  {
+   "provider": "drive",
+   "id": "1Hj1tSu-1VxQdUPjC7geNJV7fNpDwdWbX",
+   "t": "Lesson",
+   "portrait": false
+  }
+ ],
+ "worksheetDriveId": "1zxxUEYAeR0jqPT00qNbvubMsRruuPG_o",
+ "papers": [
+  {
+   "ico": "📄",
+   "title": "Worksheet — Questions & Answers",
+   "sub": "PDF · answer key included",
+   "driveId": "1zxxUEYAeR0jqPT00qNbvubMsRruuPG_o",
+   "name": "Worksheet 3 - Matter and Its Three States"
+  },
+  {
+   "ico": "📝",
+   "title": "Review Sheet",
+   "sub": "PDF",
+   "driveId": "1Qh5ivyvJ6V8sVCU7qCoY6cZuwQA4y8y3",
+   "name": "Review Sheet 1 - Matter and Its Three States"
+  }
+ ],
+ "activities": [
+  {
+   "type": "story",
+   "title": "Quick review",
+   "ico": "📖",
+   "prompt": "Remember the main ideas from the episode",
+   "scenes": [
+    {
+     "e": "🔬",
+     "t": "Matter is anything that has mass and takes up space. A stone, a cup of juice and the air in the room are all matter."
+    },
+    {
+     "e": "🧊",
+     "t": "A solid keeps its own shape, a liquid takes the shape of its container, and a gas fills all the space it can."
+    },
+    {
+     "e": "🎈",
+     "t": "The particles are packed tightly in a solid, close together but sliding in a liquid, and far apart and free in a gas."
+    }
+   ]
+  },
+  {
+   "type": "quiz",
+   "title": "Lesson questions",
+   "ico": "🐣",
+   "prompt": "Choose the correct answer",
+   "items": [
+    {
+     "q": "What is matter?",
+     "o": [
+      "only things we can see",
+      "anything that has mass and takes up space",
+      "only water"
+     ],
+     "a": 1
+    },
+    {
+     "q": "Which one is a solid?",
+     "o": [
+      "juice",
+      "steam",
+      "a chair"
+     ],
+     "a": 2
+    },
+    {
+     "q": "Which one is a gas?",
+     "o": [
+      "ice",
+      "smoke",
+      "oil"
+     ],
+     "a": 1
+    },
+    {
+     "q": "In which state are the particles packed tightly together?",
+     "o": [
+      "solid",
+      "liquid",
+      "gas"
+     ],
+     "a": 0
+    },
+    {
+     "q": "A liquid takes ...",
+     "o": [
+      "its own shape",
+      "the shape of its container",
+      "no space at all"
+     ],
+     "a": 1
+    },
+    {
+     "q": "Which one takes up space but you cannot see it?",
+     "o": [
+      "air",
+      "a stone",
+      "juice"
+     ],
+     "a": 0
+    }
+   ]
+  }
+ ]
+}

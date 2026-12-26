@@ -1,0 +1,121 @@
+{
+ "id": "sc-b3-u6-video-dissolving",
+ "title": "Dissolving — Soluble and Insoluble",
+ "lang": "en",
+ "subject": "Science",
+ "grade": "Grade 3",
+ "block": "Block 3",
+ "unit": "Unit 6: Dissolving — Matter around us",
+ "order": 2,
+ "duration": "2:50",
+ "source": "Unit 6: Dissolving — study sheet pages 38-39",
+ "videos": [
+  {
+   "provider": "drive",
+   "id": "17_DKs1azk0kCeYIwI_G8WoIcaOtQGrwx",
+   "t": "Lesson",
+   "portrait": false
+  }
+ ],
+ "worksheetDriveId": "1Wr-BylCj9qmumilBKPfUWFpoiXGKREMv",
+ "papers": [
+  {
+   "ico": "📄",
+   "title": "Worksheet — Questions & Answers",
+   "sub": "PDF · answer key included",
+   "driveId": "1Wr-BylCj9qmumilBKPfUWFpoiXGKREMv",
+   "name": "Worksheet 4 - Dissolving Soluble and Insoluble"
+  },
+  {
+   "ico": "📝",
+   "title": "Review Sheet",
+   "sub": "PDF",
+   "driveId": "1GGBzll_Bs3ipKTZETo57fvzfF17TVzX_",
+   "name": "Review Sheet 2 - Dissolving Soluble and Insoluble"
+  }
+ ],
+ "activities": [
+  {
+   "type": "story",
+   "title": "Quick review",
+   "ico": "📖",
+   "prompt": "Remember the main ideas from the episode",
+   "scenes": [
+    {
+     "e": "🥤",
+     "t": "When a solid dissolves, it mixes into the water and we cannot see it any more — but it is still there."
+    },
+    {
+     "e": "🧂",
+     "t": "Soluble means the solid dissolves in water, like sugar and salt. Insoluble means it does not, like sand and oil."
+    },
+    {
+     "e": "⚗️",
+     "t": "In salt water the salt is the solute, the water is the solvent, and together they make a solution."
+    }
+   ]
+  },
+  {
+   "type": "quiz",
+   "title": "Lesson questions",
+   "ico": "🐣",
+   "prompt": "Choose the correct answer",
+   "items": [
+    {
+     "q": "What does \"dissolve\" mean?",
+     "o": [
+      "the solid goes away for ever",
+      "the solid mixes into the water and we cannot see it",
+      "the water turns into ice"
+     ],
+     "a": 1
+    },
+    {
+     "q": "Which one is soluble in water?",
+     "o": [
+      "sand",
+      "sugar",
+      "plastic"
+     ],
+     "a": 1
+    },
+    {
+     "q": "Which one is insoluble in water?",
+     "o": [
+      "salt",
+      "sugar",
+      "sand"
+     ],
+     "a": 2
+    },
+    {
+     "q": "In salt water, the salt is the ...",
+     "o": [
+      "solvent",
+      "solute",
+      "solution"
+     ],
+     "a": 1
+    },
+    {
+     "q": "In salt water, the water is the ...",
+     "o": [
+      "solvent",
+      "solute",
+      "solid"
+     ],
+     "a": 0
+    },
+    {
+     "q": "A solution is made of ...",
+     "o": [
+      "two solids",
+      "a solute and a solvent",
+      "water only"
+     ],
+     "a": 1
+    }
+   ]
+  }
+ ]
+}

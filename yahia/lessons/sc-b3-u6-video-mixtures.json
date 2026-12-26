@@ -1,0 +1,121 @@
+{
+ "id": "sc-b3-u6-video-mixtures",
+ "title": "Mixtures and How to Separate Them",
+ "lang": "en",
+ "subject": "Science",
+ "grade": "Grade 3",
+ "block": "Block 3",
+ "unit": "Unit 6: Dissolving — Matter around us",
+ "order": 4,
+ "duration": "3:00",
+ "source": "Unit 6: Dissolving — study sheet pages 41-42",
+ "videos": [
+  {
+   "provider": "drive",
+   "id": "1DWVcJZ28lBdhL1Wq-SF8iJOxmd4XJvv0",
+   "t": "Lesson",
+   "portrait": false
+  }
+ ],
+ "worksheetDriveId": "1zrhAVd8w1_1Cpmqb-LkkJA_u1vw7PcKV",
+ "papers": [
+  {
+   "ico": "📄",
+   "title": "Worksheet — Questions & Answers",
+   "sub": "PDF · answer key included",
+   "driveId": "1zrhAVd8w1_1Cpmqb-LkkJA_u1vw7PcKV",
+   "name": "Worksheet 6 - Mixtures and How to Separate Them"
+  },
+  {
+   "ico": "📝",
+   "title": "Review Sheet",
+   "sub": "PDF",
+   "driveId": "1APD5-i1uNU-rMRUQEtFf6GKQQ88fHSC6",
+   "name": "Review Sheet 4 - Mixtures and How to Separate Them"
+  }
+ ],
+ "activities": [
+  {
+   "type": "story",
+   "title": "Quick review",
+   "ico": "📖",
+   "prompt": "Remember the main ideas from the episode",
+   "scenes": [
+    {
+     "e": "🥗",
+     "t": "A mixture is two or more substances mixed together, like sand and water."
+    },
+    {
+     "e": "🫙",
+     "t": "Sieving separates large from small, like gravel and sand. Filtration separates a solid that does not dissolve from water."
+    },
+    {
+     "e": "☀️",
+     "t": "Evaporation separates salt from salt water: the water goes up as vapour and the salt stays behind."
+    }
+   ]
+  },
+  {
+   "type": "quiz",
+   "title": "Lesson questions",
+   "ico": "🐣",
+   "prompt": "Choose the correct answer",
+   "items": [
+    {
+     "q": "What is a mixture?",
+     "o": [
+      "one substance only",
+      "two or more substances mixed together",
+      "a solution only"
+     ],
+     "a": 1
+    },
+    {
+     "q": "Which one is a mixture?",
+     "o": [
+      "sand and water",
+      "a stone",
+      "ice"
+     ],
+     "a": 0
+    },
+    {
+     "q": "Which method separates sand from gravel?",
+     "o": [
+      "sieving",
+      "filtration",
+      "evaporation"
+     ],
+     "a": 0
+    },
+    {
+     "q": "Which method separates sand from water?",
+     "o": [
+      "sieving",
+      "filtration",
+      "evaporation"
+     ],
+     "a": 1
+    },
+    {
+     "q": "Which method separates salt from salt water?",
+     "o": [
+      "sieving",
+      "filtration",
+      "evaporation"
+     ],
+     "a": 2
+    },
+    {
+     "q": "What do we use for filtration?",
+     "o": [
+      "a sieve",
+      "a funnel and filter paper",
+      "a spoon"
+     ],
+     "a": 1
+    }
+   ]
+  }
+ ]
+}

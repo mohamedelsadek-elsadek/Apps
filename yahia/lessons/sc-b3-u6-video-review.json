@@ -1,0 +1,175 @@
+{
+ "id": "sc-b3-u6-video-review",
+ "title": "Block 3 Revision — Units 5 and 6",
+ "lang": "en",
+ "subject": "Science",
+ "grade": "Grade 3",
+ "block": "Block 3",
+ "unit": "Block 3 revision — Humans and Health + Dissolving",
+ "order": 5,
+ "duration": "3:29",
+ "source": "Block 3 revision — Units 5 and 6 (Humans and health, Matter around us)",
+ "videos": [
+  {
+   "provider": "drive",
+   "id": "1dCukKKE7uZTQ-5eZQO1g97hiuVscnsYw",
+   "t": "Lesson",
+   "portrait": false
+  }
+ ],
+ "worksheetDriveId": "1VPOWEnktdKXVncZDDPdfcvlp-HN0DY9E",
+ "papers": [
+  {
+   "ico": "📄",
+   "title": "Worksheet — Questions & Answers",
+   "sub": "PDF · answer key included",
+   "driveId": "1VPOWEnktdKXVncZDDPdfcvlp-HN0DY9E",
+   "name": "Worksheet 7 - Block 3 Revision"
+  },
+  {
+   "ico": "📝",
+   "title": "Review Sheet",
+   "sub": "PDF",
+   "driveId": "1K7dDi6NIGunckgDhtN437aDA9ovrdkkB",
+   "name": "Review Sheet 5 - Block 3 Revision"
+  }
+ ],
+ "activities": [
+  {
+   "type": "story",
+   "title": "Quick review",
+   "ico": "📖",
+   "prompt": "Remember the main ideas from the episode",
+   "scenes": [
+    {
+     "e": "🍎",
+     "t": "Unit 5: the food groups, a balanced meal, sleep, exercise and hygiene keep the body healthy."
+    },
+    {
+     "e": "🦷",
+     "t": "Teeth: incisors cut, canines tear and molars chew. The skull protects the brain and muscles work in pairs."
+    },
+    {
+     "e": "🧪",
+     "t": "Unit 6: matter has three states; dissolving, soluble and insoluble; small particles, hot water and stirring speed it up; mixtures are separated by sieving, filtration and evaporation."
+    }
+   ]
+  },
+  {
+   "type": "quiz",
+   "title": "Lesson questions",
+   "ico": "🐣",
+   "prompt": "Choose the correct answer",
+   "items": [
+    {
+     "q": "Which food group gives us energy?",
+     "o": [
+      "fruits and vegetables",
+      "carbohydrates",
+      "fats and oils only"
+     ],
+     "a": 1
+    },
+    {
+     "q": "Protein and dairy help to ...",
+     "o": [
+      "build our body",
+      "cut our food",
+      "make us sleepy"
+     ],
+     "a": 0
+    },
+    {
+     "q": "Sleep helps the body to ...",
+     "o": [
+      "fight diseases",
+      "become weaker",
+      "stop growing"
+     ],
+     "a": 0
+    },
+    {
+     "q": "Which type of teeth tears food?",
+     "o": [
+      "incisors",
+      "canines",
+      "molars"
+     ],
+     "a": 1
+    },
+    {
+     "q": "The skull protects the ...",
+     "o": [
+      "heart",
+      "brain",
+      "lungs"
+     ],
+     "a": 1
+    },
+    {
+     "q": "Muscles work in ...",
+     "o": [
+      "pairs",
+      "one only",
+      "bones"
+     ],
+     "a": 0
+    },
+    {
+     "q": "What is matter?",
+     "o": [
+      "anything that has mass and takes up space",
+      "only liquids",
+      "only air"
+     ],
+     "a": 0
+    },
+    {
+     "q": "In a solid the particles are ...",
+     "o": [
+      "far apart",
+      "packed tightly together",
+      "moving freely"
+     ],
+     "a": 1
+    },
+    {
+     "q": "Which one is insoluble in water?",
+     "o": [
+      "sugar",
+      "salt",
+      "sand"
+     ],
+     "a": 2
+    },
+    {
+     "q": "In salt water, the water is the ...",
+     "o": [
+      "solute",
+      "solvent",
+      "solution"
+     ],
+     "a": 1
+    },
+    {
+     "q": "Which method separates salt from salt water?",
+     "o": [
+      "sieving",
+      "filtration",
+      "evaporation"
+     ],
+     "a": 2
+    },
+    {
+     "q": "Stirring makes a solute dissolve ...",
+     "o": [
+      "faster",
+      "slower",
+      "never"
+     ],
+     "a": 0
+    }
+   ]
+  }
+ ]
+}
