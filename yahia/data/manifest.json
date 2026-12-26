@@ -192,6 +192,90 @@
          "ico": "📝",
          "file": "lessons/ar-b3-u3-video-review.json",
          "episode": true
+        },
+        {
+         "id": "ar-b3-u3-video-ibnhaytham",
+         "title": "ابن الهيثم",
+         "ico": "🔬",
+         "file": "lessons/ar-b3-u3-video-ibnhaytham.json",
+         "episode": true
+        },
+        {
+         "id": "ar-b3-u3-video-kana",
+         "title": "كان وأخواتها",
+         "ico": "✏️",
+         "file": "lessons/ar-b3-u3-video-kana.json",
+         "episode": true
+        },
+        {
+         "id": "ar-b3-u3-video-nafy",
+         "title": "أدوات النفي: لا ولم ولن",
+         "ico": "🚫",
+         "file": "lessons/ar-b3-u3-video-nafy.json",
+         "episode": true
+        },
+        {
+         "id": "ar-b3-u3-video-jumla",
+         "title": "الجملة الاسمية والفعلية",
+         "ico": "🧩",
+         "file": "lessons/ar-b3-u3-video-jumla.json",
+         "episode": true
+        },
+        {
+         "id": "ar-b3-u3-video-zamana",
+         "title": "الأزمنة: الماضي والمضارع والمستقبل",
+         "ico": "⏳",
+         "file": "lessons/ar-b3-u3-video-zamana.json",
+         "episode": true
+        },
+        {
+         "id": "ar-b3-u3-video-rabet",
+         "title": "أدوات الربط: الواو وثم",
+         "ico": "🔗",
+         "file": "lessons/ar-b3-u3-video-rabet.json",
+         "episode": true
+        },
+        {
+         "id": "ar-b3-u3-video-tarqeem",
+         "title": "علامات الترقيم",
+         "ico": "✍️",
+         "file": "lessons/ar-b3-u3-video-tarqeem.json",
+         "episode": true
+        },
+        {
+         "id": "ar-b3-u3-video-hurouf",
+         "title": "الحروف المفخمة والمرققة",
+         "ico": "🗣️",
+         "file": "lessons/ar-b3-u3-video-hurouf.json",
+         "episode": true
+        },
+        {
+         "id": "ar-b3-u3-video-masdar",
+         "title": "المصدر وجمع التكسير",
+         "ico": "🌱",
+         "file": "lessons/ar-b3-u3-video-masdar.json",
+         "episode": true
+        },
+        {
+         "id": "ar-b3-u3-video-jarr",
+         "title": "حروف الجر",
+         "ico": "🧭",
+         "file": "lessons/ar-b3-u3-video-jarr.json",
+         "episode": true
+        },
+        {
+         "id": "ar-b3-u3-video-maharat",
+         "title": "مهارات الكتابة والتحدث",
+         "ico": "✉️",
+         "file": "lessons/ar-b3-u3-video-maharat.json",
+         "episode": true
+        },
+        {
+         "id": "ar-b3-u3-video-review2",
+         "title": "مراجعة الوحدة الشاملة",
+         "ico": "🏆",
+         "file": "lessons/ar-b3-u3-video-review2.json",
+         "episode": true
         }
        ],
        "anchor": "arab-scientists-episodes"
