@@ -1052,6 +1052,48 @@
        ]
       },
       {
+       "id": "u6-videos",
+       "title": "🎬 حلقات Unit 6 — Dissolving",
+       "ico": "🎬",
+       "lessons": [
+        {
+         "id": "sc-b3-u6-video-states",
+         "title": "Matter and Its Three States",
+         "ico": "🧊",
+         "file": "lessons/sc-b3-u6-video-states.json",
+         "episode": true
+        },
+        {
+         "id": "sc-b3-u6-video-dissolving",
+         "title": "Dissolving — Soluble and Insoluble",
+         "ico": "💧",
+         "file": "lessons/sc-b3-u6-video-dissolving.json",
+         "episode": true
+        },
+        {
+         "id": "sc-b3-u6-video-faster",
+         "title": "What Makes Dissolving Faster",
+         "ico": "🌀",
+         "file": "lessons/sc-b3-u6-video-faster.json",
+         "episode": true
+        },
+        {
+         "id": "sc-b3-u6-video-mixtures",
+         "title": "Mixtures and How to Separate Them",
+         "ico": "🥣",
+         "file": "lessons/sc-b3-u6-video-mixtures.json",
+         "episode": true
+        },
+        {
+         "id": "sc-b3-u6-video-review",
+         "title": "Block 3 Revision — Units 5 and 6",
+         "ico": "🏆",
+         "file": "lessons/sc-b3-u6-video-review.json",
+         "episode": true
+        }
+       ]
+      },
+      {
        "id": "u7",
        "title": "Unit 7: Our Body — جسم الإنسان",
        "ico": "🧍",
