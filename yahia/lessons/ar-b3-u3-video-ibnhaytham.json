@@ -9,19 +9,19 @@
    "id": "11trTqsVj2h0YvGhkkbIlgbHdIu4b9v28",
    "t": "عرضي",
    "portrait": false
+  },
+  {
+   "provider": "drive",
+   "id": "1oDN1HvdsHb2WPFdC63tPPW6V_iU3dtY2",
+   "t": "رأسي للموبايل",
+   "portrait": true
   }
  ],
  "papers": [
   {
    "ico": "📝",
-   "title": "ورقة ابن الهيثم — شرح وتدريبات",
+   "title": "ورقة ابن الهيثم — شرح وتدريبات — مع الإجابات",
    "sub": "٣ صفحات · PDF",
-   "driveId": "1QUP3r6B3CE5w2TqPDpZQJIVschevktIm"
-  },
-  {
-   "ico": "✅",
-   "title": "الإجابات النموذجية",
-   "sub": "داخل نفس الورقة (ص ٣)",
    "driveId": "1QUP3r6B3CE5w2TqPDpZQJIVschevktIm"
   }
  ],
