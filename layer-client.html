@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>مزرعة البياض — دخول</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#0b1f3d;color:#1b2a44;font-family:Cairo,-apple-system,"Segoe UI",Tahoma,sans-serif;display:flex;align-items:center;justify-content:center;padding:16px}
+.card{background:#f7f2e8;border:1px solid #dfd3bb;border-top:4px solid #c9a24a;border-radius:16px;padding:22px 18px;width:100%;max-width:400px}
+h1{margin:0 0 4px;font-size:21px;color:#10294d}h2{font-size:16px;color:#10294d;margin:22px 0 4px}p{margin:0 0 12px;font-size:14px;color:#5b6475}
+label{display:block;font-size:13px;font-weight:700;color:#10294d;margin:12px 0 4px}
+input{width:100%;min-height:46px;border:1px solid #cdbf9f;border-radius:10px;padding:10px;font:inherit;font-size:16px;background:#fffdf8;color:#1b2a44}
+input.ltr{direction:ltr;text-align:left}
+button{width:100%;min-height:48px;border:0;border-radius:11px;background:#1f7a57;color:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer;margin-top:14px}
+button:disabled{opacity:.6}button.c{background:#fffdf8;color:#10294d;border:1px solid #dfd3bb;text-align:right;padding:0 14px;margin-top:8px}button.out{background:none;color:#5b6475;font-size:14px;font-weight:400}
+.msg{font-size:14px;font-weight:700;color:#b3232a;min-height:20px;margin-top:10px}.msg.ok{color:#1f7a57}
+[hidden]{display:none!important}
+</style></head><body>
+<main class="card">
+ <div id="wait"><h1>🐔 مزرعة البياض</h1><p>جاري التحميل…</p><div class="msg" id="wMsg"></div></div>
+ <form id="login" hidden><h1>🐔 مزرعة البياض</h1><p>هتدخل مرة واحدة على الجهاز ده.</p>
+  <label for="u">اسم المستخدم</label><input class="ltr" id="u" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+  <label for="p">الباسورد</label><input class="ltr" id="p" type="password" autocomplete="current-password" required>
+  <label style="font-weight:400"><input type="checkbox" id="show" style="width:20px;min-height:20px;vertical-align:middle"> إظهار الباسورد</label>
+  <button>دخول</button><div class="msg" id="lMsg" role="alert"></div></form>
+ <div id="admin" hidden><h1>👑 مزارع العملاء</h1><p>اختار المزرعة اللي عايز تتابعها.</p><div id="list"></div>
+  <form id="add"><h2>➕ عميل جديد</h2>
+   <label for="aN">اسم الشركة أو المزرعة</label><input id="aN" maxlength="60" required>
+   <label for="aU">اسم المستخدم (إنجليزي من غير مسافات)</label><input class="ltr" id="aU" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+   <label for="aP">الباسورد (8 حروف أو أكتر)</label><input class="ltr" id="aP" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" minlength="8" required>
+   <button>اعمل الحساب</button><div class="msg" id="aMsg" role="alert"></div></form>
+  <button class="out" id="out">خروج من حسابي</button></div>
+</main>
+<script type="module">
+const CFG={apiKey:"AIzaSyCkHFswzw1lMfuYlvAgFr5YBXMNmsoEJYA",authDomain:"layer-clients.firebaseapp.com",databaseURL:"https://layer-clients-default-rtdb.europe-west1.firebasedatabase.app",projectId:"layer-clients",appId:"1:778421379463:web:a7479b92979d7658547322"};
+const V='https://www.gstatic.com/firebasejs/10.12.0/', $=i=>document.getElementById(i);
+const show=id=>['wait','login','admin'].forEach(x=>$(x).hidden=x!==id);
+const email=u=>{ u=u.replace(/\s+/g,'').toLowerCase(); return u.includes('@')?u:u+'@layer-clients.app'; };
+const err=e=>{ const c=String(e&&(e.code||e.message)||e);
+  return /network|fetch|offline/i.test(c)?'مفيش إنترنت، جرّب تاني':/too-many/i.test(c)?'محاولات كتير، استنى دقيقة وجرّب':/permission/i.test(c)?'الحساب ده لسه ماتفعّلش. كلّم د. محمد الصادق'
+  :/EMAIL_EXISTS/.test(c)?'اسم المستخدم ده موجود قبل كده، اختار غيره':/INVALID_EMAIL/.test(c)?'اسم المستخدم لازم يكون حروف إنجليزي وأرقام بس':/WEAK_PASSWORD/.test(c)?'الباسورد ضعيف، خليه 8 حروف أو أكتر':/credential|password|user-not|invalid-email/i.test(c)?'اسم المستخدم أو الباسورد غلط':'حصلت مشكلة: '+c; };
+let A,D,auth,db,busy=false;
+function open(ws,name,admin){ localStorage.setItem('lc.ws',ws); localStorage.setItem('lc.name',name||''); localStorage.setItem('lc.admin',admin?'1':'0'); location.replace('layer-client-app.html'); }
+async function route(u){
+  if((await D.get(D.ref(db,'admins/'+u.uid))).val()===true){ await list(); show('admin'); return; }
+  const c=await D.get(D.ref(db,'clients/'+u.uid));
+  if(!c.exists()) throw new Error('permission');
+  open(u.uid,c.val().name,false);
+}
+async function list(){
+  const v=(await D.get(D.ref(db,'clients'))).val()||{}, box=$('list'); box.textContent='';
+  Object.entries(v).forEach(([id,c])=>{ const b=document.createElement('button'); b.className='c'; b.type='button'; b.textContent='🏠 '+(c.name||'من غير اسم')+(c.user?' · '+c.user:''); b.onclick=()=>open(id,c.name,true); box.append(b); });
+  if(!box.childElementCount) box.textContent='لسه مفيش عملاء. ضيف أول واحد من تحت.';
+}
+$('show').onchange=()=>{ $('p').type=$('show').checked?'text':'password'; };
+$('login').onsubmit=async ev=>{ ev.preventDefault(); if(busy) return; busy=true; const b=ev.submitter||$('login').querySelector('button'); b.disabled=true; $('lMsg').textContent='';
+  try{ const r=await A.signInWithEmailAndPassword(auth,email($('u').value),$('p').value); await route(r.user); $('p').value=''; }
+  catch(e){ $('lMsg').textContent=err(e); if(auth.currentUser&&/permission/i.test(String(e.code||e.message))) await A.signOut(auth); }
+  b.disabled=false; busy=false; };
+$('add').onsubmit=async ev=>{ ev.preventDefault(); if(busy) return; busy=true; const m=$('aMsg'), b=$('add').querySelector('button'); b.disabled=true; m.className='msg'; m.textContent='';
+  try{
+    const name=$('aN').value.trim(), user=$('aU').value.replace(/\s+/g,'').toLowerCase();
+    const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key='+CFG.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email(user),password:$('aP').value})});
+    const j=await r.json(); if(!r.ok) throw new Error(j.error&&j.error.message||'HTTP '+r.status);
+    await D.set(D.ref(db,'clients/'+j.localId),{name,user,at:Date.now()});
+    $('add').reset(); await list(); m.className='msg ok'; m.textContent='✅ الحساب اتعمل. ابعتله اللينك واسم المستخدم «'+user+'» والباسورد.';
+  }catch(e){ m.textContent=err(e); }
+  b.disabled=false; busy=false; };
+$('out').onclick=async()=>{ await A.signOut(auth); show('login'); };
+try{
+  const X=await import(V+'firebase-app.js'); A=await import(V+'firebase-auth.js'); D=await import(V+'firebase-database.js');
+  const app=X.initializeApp(CFG); auth=A.getAuth(app); db=D.getDatabase(app);
+  const u=await new Promise(r=>{ const un=A.onAuthStateChanged(auth,x=>{ setTimeout(()=>un(),0); r(x); }); });
+  if(u) await route(u); else show('login');
+}catch(e){ if(A&&auth&&/permission/i.test(String(e.code||e.message))){ await A.signOut(auth); show('login'); $('lMsg').textContent=err(e); } else $('wMsg').textContent=err(e); }
+</script></body></html>
