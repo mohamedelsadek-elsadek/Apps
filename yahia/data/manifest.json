@@ -178,6 +178,13 @@
         "ico": "👉",
         "file": "lessons/ar-b3-nahw-06-asmaa-ishara.json",
         "episode": true
+       },
+       {
+        "id": "ar-b3-nahw-07-asmaa-mawsula",
+        "title": "الأسماء الموصولة",
+        "ico": "🔗",
+        "file": "lessons/ar-b3-nahw-07-asmaa-mawsula.json",
+        "episode": true
        }
       ]
      },
