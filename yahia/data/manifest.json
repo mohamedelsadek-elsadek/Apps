@@ -132,6 +132,20 @@
      "id": "b3",
      "title": "البلوك الثالث",
      "units": [
+     {
+      "id": "nahw",
+      "title": "النحو — قواعد الصف الثالث",
+      "ico": "✏️",
+      "lessons": [
+       {
+        "id": "ar-b3-nahw-01-ism-walfe3l",
+        "title": "الاسم والفعل",
+        "ico": "✏️",
+        "file": "lessons/ar-b3-nahw-01-ism-walfe3l.json",
+        "episode": true
+       }
+      ]
+     },
       {
        "id": "u3-videos",
        "title": "حلقات العلماء العرب",
