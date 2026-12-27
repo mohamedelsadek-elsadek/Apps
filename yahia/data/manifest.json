@@ -164,6 +164,13 @@
         "ico": "🔢",
         "file": "lessons/ar-b3-nahw-04-anwa3-jam3.json",
         "episode": true
+       },
+       {
+        "id": "ar-b3-nahw-05-damaer-munfasila",
+        "title": "الضمائر المنفصلة",
+        "ico": "🙋",
+        "file": "lessons/ar-b3-nahw-05-damaer-munfasila.json",
+        "episode": true
        }
       ]
      },
