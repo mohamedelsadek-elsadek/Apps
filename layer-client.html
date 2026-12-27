@@ -20,12 +20,14 @@ button:disabled{opacity:.6}button.c{background:#fffdf8;color:#10294d;border:1px 
   <label for="u">اسم المستخدم</label><input class="ltr" id="u" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
   <label for="p">الباسورد</label><input class="ltr" id="p" type="password" autocomplete="current-password" required>
   <label style="font-weight:400"><input type="checkbox" id="show" style="width:20px;min-height:20px;vertical-align:middle"> إظهار الباسورد</label>
-  <button>دخول</button><div class="msg" id="lMsg" role="alert"></div></form>
+  <button>دخول</button><div class="msg" id="lMsg" role="alert"></div>
+  <button type="button" class="out" id="g">دخول المدير بحساب Google</button></form>
  <div id="admin" hidden><h1>👑 مزارع العملاء</h1><p>اختار المزرعة اللي عايز تتابعها.</p><div id="list"></div>
   <form id="add"><h2>➕ عميل جديد</h2>
    <label for="aN">اسم الشركة أو المزرعة</label><input id="aN" maxlength="60" required>
    <label for="aU">اسم المستخدم (إنجليزي من غير مسافات)</label><input class="ltr" id="aU" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" required>
    <label for="aP">الباسورد (8 حروف أو أكتر)</label><input class="ltr" id="aP" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" minlength="8" required>
+   <button type="button" class="c" id="gen">🎲 اقترحلي باسورد</button>
    <button>اعمل الحساب</button><div class="msg" id="aMsg" role="alert"></div></form>
   <button class="out" id="out">خروج من حسابي</button></div>
 </main>
@@ -40,7 +42,9 @@ const err=e=>{ const c=String(e&&(e.code||e.message)||e);
 let A,D,auth,db,busy=false;
 function open(ws,name,admin){ localStorage.setItem('lc.ws',ws); localStorage.setItem('lc.name',name||''); localStorage.setItem('lc.admin',admin?'1':'0'); location.replace('layer-client-app.html'); }
 async function route(u){
-  if((await D.get(D.ref(db,'admins/'+u.uid))).val()===true){ await list(); show('admin'); return; }
+  /* المدير بس هو اللي قواعد Firebase بتسمحله يقرا قايمة العملاء كلها */
+  let boss=false; try{ await list(); boss=true; }catch(e){ if(!/permission/i.test(String(e.code||e.message))) throw e; }
+  if(boss){ show('admin'); return; }
   const c=await D.get(D.ref(db,'clients/'+u.uid));
   if(!c.exists()) throw new Error('permission');
   open(u.uid,c.val().name,false);
@@ -55,15 +59,20 @@ $('login').onsubmit=async ev=>{ ev.preventDefault(); if(busy) return; busy=true;
   try{ const r=await A.signInWithEmailAndPassword(auth,email($('u').value),$('p').value); await route(r.user); $('p').value=''; }
   catch(e){ $('lMsg').textContent=err(e); if(auth.currentUser&&/permission/i.test(String(e.code||e.message))) await A.signOut(auth); }
   b.disabled=false; busy=false; };
-$('add').onsubmit=async ev=>{ ev.preventDefault(); if(busy) return; busy=true; const m=$('aMsg'), b=$('add').querySelector('button'); b.disabled=true; m.className='msg'; m.textContent='';
+$('add').onsubmit=async ev=>{ ev.preventDefault(); if(busy) return; busy=true; const m=$('aMsg'), b=$('add').querySelector('button:not([type])'); b.disabled=true; m.className='msg'; m.textContent='';
   try{
     const name=$('aN').value.trim(), user=$('aU').value.replace(/\s+/g,'').toLowerCase();
     const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key='+CFG.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email(user),password:$('aP').value})});
     const j=await r.json(); if(!r.ok) throw new Error(j.error&&j.error.message||'HTTP '+r.status);
     await D.set(D.ref(db,'clients/'+j.localId),{name,user,at:Date.now()});
-    $('add').reset(); await list(); m.className='msg ok'; m.textContent='✅ الحساب اتعمل. ابعتله اللينك واسم المستخدم «'+user+'» والباسورد.';
+    const pw=$('aP').value; $('add').reset(); await list(); m.className='msg ok'; m.style.whiteSpace='pre-line'; m.textContent='✅ الحساب اتعمل. انسخ البيانات دي دلوقتي، الباسورد مش هيظهر تاني:\nاللينك: '+location.href+'\nاسم المستخدم: '+user+'\nالباسورد: '+pw;
   }catch(e){ m.textContent=err(e); }
   b.disabled=false; busy=false; };
+$('g').onclick=async()=>{ $('lMsg').textContent='';
+  try{ const r=await A.signInWithPopup(auth,new A.GoogleAuthProvider()); await route(r.user); }
+  catch(e){ if(/popup-closed|cancelled-popup/.test(String(e.code))) return; $('lMsg').textContent=/popup-blocked/.test(String(e.code))?'المتصفح منع نافذة Google. اسمح بالنوافذ وجرّب تاني':err(e); if(auth.currentUser&&/permission/i.test(String(e.code||e.message))) await A.signOut(auth); } };
+/* باسورد مقترح سهل يتكتب: من غير حروف وأرقام بتتلخبط */
+$('gen').onclick=()=>{ const c='abcdefghjkmnpqrstuvwxyz23456789', v=crypto.getRandomValues(new Uint32Array(10)); $('aP').value=[...v].map(x=>c[x%c.length]).join(''); };
 $('out').onclick=async()=>{ await A.signOut(auth); show('login'); };
 try{
   const X=await import(V+'firebase-app.js'); A=await import(V+'firebase-auth.js'); D=await import(V+'firebase-database.js');
