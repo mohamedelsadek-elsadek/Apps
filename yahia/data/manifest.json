@@ -192,6 +192,13 @@
         "ico": "🎨",
         "file": "lessons/ar-b3-nahw-08-sifa-mawsuf.json",
         "episode": true
+       },
+       {
+        "id": "ar-b3-nahw-09-mudaf-mudaf-ilayh",
+        "title": "المضاف والمضاف إليه",
+        "ico": "🧩",
+        "file": "lessons/ar-b3-nahw-09-mudaf-mudaf-ilayh.json",
+        "episode": true
        }
       ]
      },
