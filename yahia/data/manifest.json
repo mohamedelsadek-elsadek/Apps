@@ -185,6 +185,13 @@
         "ico": "🔗",
         "file": "lessons/ar-b3-nahw-07-asmaa-mawsula.json",
         "episode": true
+       },
+       {
+        "id": "ar-b3-nahw-08-sifa-mawsuf",
+        "title": "الصفة والموصوف",
+        "ico": "🎨",
+        "file": "lessons/ar-b3-nahw-08-sifa-mawsuf.json",
+        "episode": true
        }
       ]
      },
