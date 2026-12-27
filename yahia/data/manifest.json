@@ -150,6 +150,13 @@
         "ico": "🔁",
         "file": "lessons/ar-b3-nahw-02-tahweel-jumla.json",
         "episode": true
+       },
+       {
+        "id": "ar-b3-nahw-03-mufrad-muthanna",
+        "title": "المفرد والمثنى",
+        "ico": "👥",
+        "file": "lessons/ar-b3-nahw-03-mufrad-muthanna.json",
+        "episode": true
        }
       ]
      },
