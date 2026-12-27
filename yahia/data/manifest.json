@@ -171,6 +171,13 @@
         "ico": "🙋",
         "file": "lessons/ar-b3-nahw-05-damaer-munfasila.json",
         "episode": true
+       },
+       {
+        "id": "ar-b3-nahw-06-asmaa-ishara",
+        "title": "أسماء الإشارة",
+        "ico": "👉",
+        "file": "lessons/ar-b3-nahw-06-asmaa-ishara.json",
+        "episode": true
        }
       ]
      },
