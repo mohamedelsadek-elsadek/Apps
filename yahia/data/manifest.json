@@ -220,6 +220,13 @@
         "ico": "❓",
         "file": "lessons/ar-b3-nahw-12-adawat-istifham.json",
         "episode": true
+       },
+       {
+        "id": "ar-b3-nahw-13-sin-sawfa",
+        "title": "السين وسوف",
+        "ico": "⏭️",
+        "file": "lessons/ar-b3-nahw-13-sin-sawfa.json",
+        "episode": true
        }
       ]
      },
