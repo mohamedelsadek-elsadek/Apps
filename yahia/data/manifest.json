@@ -213,6 +213,13 @@
         "ico": "➕",
         "file": "lessons/ar-b3-nahw-11-adawat-rabt.json",
         "episode": true
+       },
+       {
+        "id": "ar-b3-nahw-12-adawat-istifham",
+        "title": "أدوات الاستفهام",
+        "ico": "❓",
+        "file": "lessons/ar-b3-nahw-12-adawat-istifham.json",
+        "episode": true
        }
       ]
      },
