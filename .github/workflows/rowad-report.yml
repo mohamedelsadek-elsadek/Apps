@@ -1,0 +1,29 @@
+name: تقرير الرواد الليلي
+# جدولة GitHub بتتأخر ساعات، فبنحاول كل ساعة: اللي يوصل قبل 12 بشوية بيستنى، واللي بعدها بيبعت لو لسه ما اتبعتش.
+on:
+  schedule:
+    - cron: '17 12-23 * * *'
+    - cron: '17 0-4 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: rowad-report
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    env:
+      ROWAD_USER: ${{ secrets.ROWAD_USER }}
+      ROWAD_PASS: ${{ secrets.ROWAD_PASS }}
+      FORCE: ${{ github.event_name == 'workflow_dispatch' }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: gate
+        run: python3 tools/rowad_report.py --gate
+      - if: steps.gate.outputs.go == 'true'
+        run: |
+          pip install -q playwright
+          python3 -m playwright install --with-deps chromium >/dev/null
+      - if: steps.gate.outputs.go == 'true'
+        run: python3 tools/rowad_report.py
