@@ -75,6 +75,7 @@ def main():
     if len(sys.argv) > 1:  # تجربة: python fb_prices.py "نص البوست"
         print(parse(sys.argv[1])); return
     posts = apify_posts()
+    print("رجع", len(posts), "بوست:", [(p.get("time") or p.get("error"), p.get("pageName"), (p.get("text") or "")[:40]) for p in posts])
     for p in posts:
         date, prices = parse(p.get("text") or p.get("postText") or "")
         if date and len(prices) >= 2:
