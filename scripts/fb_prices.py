@@ -5,6 +5,7 @@ import html, json, os, re, sys, time, urllib.request, urllib.parse
 
 TOKEN = os.environ.get("APIFY_TOKEN", "")
 TEST_URL = os.environ.get("FB_TEST_URL", "").strip()  # لينك للتجربة من Run workflow (اختياري)
+DRY = os.environ.get("FB_DRY", "") == "true"  # قراية بس من غير تسجيل
 PAGE = TEST_URL or "https://www.facebook.com/share/1AJqogpz6h/"
 DB = "https://my-app-sync-11ad9-default-rtdb.europe-west1.firebasedatabase.app/poultry_prices/m"
 ACTOR = "apify~facebook-posts-scraper"
@@ -76,6 +77,11 @@ def main():
         print(parse(sys.argv[1])); return
     posts = apify_posts()
     print("رجع", len(posts), "بوست:", [p.get("time") or p.get("error") for p in posts])
+    if DRY:
+        for p in posts:
+            t = (p.get("text") or "").translate(AR)
+            print("-", p.get("time") or p.get("error"), "| فيه أسعار:", bool(re.search("ساسو|روز|رز[يى]|بلد[يى]", t) and re.search(r"\d{2,3}", t)), "| بعد القراية:", parse(t))
+        return
     for p in posts:
         date, prices = parse(p.get("text") or p.get("postText") or "")
         if date and len(prices) >= 2:

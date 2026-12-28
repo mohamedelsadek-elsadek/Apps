@@ -9,6 +9,10 @@ on:
       url:
         description: لينك للتجربة (سيبه فاضي في العادي)
         required: false
+      dry:
+        description: قراية بس من غير تسجيل
+        type: boolean
+        default: false
 jobs:
   pull:
     runs-on: ubuntu-latest
@@ -21,3 +25,4 @@ jobs:
         env:
           APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
           FB_TEST_URL: ${{ inputs.url }}
+          FB_DRY: ${{ inputs.dry }}
