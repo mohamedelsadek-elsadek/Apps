@@ -1,0 +1,18 @@
+name: أسعار المرشدي (فيسبوك)
+on:
+  schedule:
+    - cron: "0 10 * * *"   # 12 الضهر بتوقيت القاهرة
+    - cron: "0 13 * * *"   # 3 العصر
+    - cron: "0 16 * * *"   # 6 المغرب
+  workflow_dispatch: {}
+jobs:
+  pull:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python scripts/fb_prices.py
+        env:
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
