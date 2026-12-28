@@ -248,6 +248,13 @@
         "ico": "🎯",
         "file": "lessons/ar-b3-nahw-16-tanween.json",
         "episode": true
+       },
+       {
+        "id": "ar-b3-nahw-17-lam-shamsiyya-qamariyya",
+        "title": "اللام الشمسية والقمرية",
+        "ico": "🌞",
+        "file": "lessons/ar-b3-nahw-17-lam-shamsiyya-qamariyya.json",
+        "episode": true
        }
       ]
      },
