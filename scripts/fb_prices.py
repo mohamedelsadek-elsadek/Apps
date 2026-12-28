@@ -75,17 +75,14 @@ def main():
     if len(sys.argv) > 1:  # تجربة: python fb_prices.py "نص البوست"
         print(parse(sys.argv[1])); return
     posts = apify_posts()
-    print("رجع", len(posts), "بوست:", [(p.get("time") or p.get("error"), p.get("pageName"), (p.get("text") or "")[:40]) for p in posts])
+    print("رجع", len(posts), "بوست:", [p.get("time") or p.get("error") for p in posts])
     for p in posts:
         date, prices = parse(p.get("text") or p.get("postText") or "")
         if date and len(prices) >= 2:
             for n, v in prices.items():
                 print(date, n, v, put(n, date, v))
             return
-    print("مفيش بوست أسعار في بوستات آخر 4 أيام — اللي رجع:")
-    for p in posts:
-        print("-", p.get("time") or "", p.get("error") or "", p.get("errorDescription") or "",
-              p.get("pageName") or "", p.get("url") or "", json.dumps(p.get("user"), ensure_ascii=False), repr((p.get("text") or p.get("postText") or "")[:400]), "| حقول:", ",".join(sorted(p)))
+    print("مفيش بوست أسعار في بوستات آخر 4 أيام")
     sys.exit(1)
 
 if __name__ == "__main__":
