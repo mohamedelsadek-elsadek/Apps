@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """يسحب آخر بوست من صفحة «بورصه المرشدي لتسويق الدواجن» عن طريق Apify (الخطة المجانية)
 ويسجل أسعار البلدي والرزي والساسو في Firebase (poultry_prices/m) — نفس مكان «كل الأصناف» في prices.html."""
-import json, os, re, sys, time, urllib.request, urllib.parse
+import html, json, os, re, sys, time, urllib.request, urllib.parse
 
 TOKEN = os.environ.get("APIFY_TOKEN", "")
-PAGE = os.environ.get("FB_PAGE_URL", "https://www.facebook.com/share/1AJqogpz6h/")
+TEST_URL = os.environ.get("FB_TEST_URL", "").strip()  # لينك للتجربة من Run workflow (اختياري)
+PAGE = TEST_URL or "https://www.facebook.com/share/1AJqogpz6h/"
 DB = "https://my-app-sync-11ad9-default-rtdb.europe-west1.firebasedatabase.app/poultry_prices/m"
 ACTOR = "apify~facebook-posts-scraper"
 AR = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
@@ -40,16 +41,22 @@ def resolve(url):
             final, body = f.geturl(), f.read().decode("utf-8", "replace")
         m = re.search(r'property="og:url" content="([^"]+)"', body) or re.search(r'rel="canonical" href="([^"]+)"', body)
         cand = (m.group(1) if m else final).replace("&amp;", "&")
-        print("اللينك بعد التحويل:", cand)
+        print("اللينك بعد التحويل:", cand, "| النهائي:", final)
+        for k in ("og:title", "og:description"):
+            g = re.search(r'property="%s" content="([^"]*)"' % k, body)
+            if g: print(k, ":", html.unescape(g.group(1))[:500])
         if "/share/" not in cand and "/login" not in cand:
-            return cand if "profile.php" in cand else cand.split("?")[0]
+            return cand if re.search(r"profile\.php|permalink\.php|story\.php|[?&]fbid=", cand) else cand.split("?")[0]
     except Exception as e:
         print("تحويل اللينك فشل:", type(e).__name__, getattr(e, "code", ""))
     return url
 
 def apify_posts():
     url = f"https://api.apify.com/v2/acts/{ACTOR}/run-sync-get-dataset-items?token={urllib.parse.quote(TOKEN)}"
-    body = json.dumps({"startUrls": [{"url": resolve(PAGE)}], "resultsLimit": 10, "onlyPostsNewerThan": "4 days"}).encode()
+    inp = {"startUrls": [{"url": resolve(PAGE)}], "resultsLimit": 10}
+    if not TEST_URL:
+        inp["onlyPostsNewerThan"] = "4 days"
+    body = json.dumps(inp).encode()
     r = urllib.request.Request(url, data=body, method="POST", headers={"Content-Type": "application/json"})
     return json.loads(urllib.request.urlopen(r, timeout=280).read())
 
@@ -77,7 +84,7 @@ def main():
     print("مفيش بوست أسعار في بوستات آخر 4 أيام — اللي رجع:")
     for p in posts:
         print("-", p.get("time") or "", p.get("error") or "", p.get("errorDescription") or "",
-              repr((p.get("text") or p.get("postText") or "")[:400]), "| حقول:", ",".join(sorted(p)))
+              p.get("pageName") or "", p.get("url") or "", json.dumps(p.get("user"), ensure_ascii=False), repr((p.get("text") or p.get("postText") or "")[:400]), "| حقول:", ",".join(sorted(p)))
     sys.exit(1)
 
 if __name__ == "__main__":

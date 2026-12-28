@@ -4,7 +4,11 @@ on:
     - cron: "0 10 * * *"   # 12 الضهر بتوقيت القاهرة
     - cron: "0 13 * * *"   # 3 العصر
     - cron: "0 16 * * *"   # 6 المغرب
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      url:
+        description: لينك للتجربة (سيبه فاضي في العادي)
+        required: false
 jobs:
   pull:
     runs-on: ubuntu-latest
@@ -16,3 +20,4 @@ jobs:
       - run: python scripts/fb_prices.py
         env:
           APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+          FB_TEST_URL: ${{ inputs.url }}
