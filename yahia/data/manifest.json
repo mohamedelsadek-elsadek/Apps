@@ -227,6 +227,13 @@
         "ico": "⏭️",
         "file": "lessons/ar-b3-nahw-13-sin-sawfa.json",
         "episode": true
+       },
+       {
+        "id": "ar-b3-nahw-14-sahih-mu3tall",
+        "title": "الصحيح والمعتل",
+        "ico": "🔤",
+        "file": "lessons/ar-b3-nahw-14-sahih-mu3tall.json",
+        "episode": true
        }
       ]
      },
