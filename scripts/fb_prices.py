@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""يسحب آخر بوست من صفحة «بورصه المرشدي لتسويق الدواجن» عن طريق Apify (الخطة المجانية)
-ويسجل أسعار البلدي والرزي والساسو في Firebase (poultry_prices/m) — نفس مكان «كل الأصناف» في prices.html."""
-import html, json, os, re, sys, time, urllib.request, urllib.parse
+"""يسحب آخر بوستات جروب «اولاد ابو عوض للدواجن» عن طريق Apify (الخطة المجانية)، أو بوست المرشدي لو اتحط لينكه في Run workflow،
+ويسجل أسعار الروزي والساسو (والبلدي من المرشدي) في Firebase (poultry_prices/m) — نفس مكان «كل الأصناف» في prices.html."""
+import datetime, html, json, os, re, sys, time, zoneinfo, urllib.request, urllib.parse
 
 TOKEN = os.environ.get("APIFY_TOKEN", "")
 TEST_URL = os.environ.get("FB_TEST_URL", "").strip()  # لينك للتجربة من Run workflow (اختياري)
 DRY = os.environ.get("FB_DRY", "") == "true"  # قراية بس من غير تسجيل
-PAGE = TEST_URL or "https://www.facebook.com/share/1AJqogpz6h/"
+PAGE = TEST_URL or "https://www.facebook.com/groups/733560591649066/"  # جروب «اولاد ابو عوض للدواجن» (عام)
 DB = "https://my-app-sync-11ad9-default-rtdb.europe-west1.firebasedatabase.app/poultry_prices/m"
 ACTOR = "apify~facebook-posts-scraper"
 AR = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
@@ -31,6 +31,52 @@ def parse(text):
                 if n:
                     out[name] = float(n[0]); break
     return date, out
+
+ROZ = r"رو?ز[يى]"
+GROUP_ITEMS = [
+    ("ديوك روزي (أبو عوض)", r"ديوك\s*" + ROZ),
+    ("أحمر×روزي (أبو عوض)", r"[أا]حمر\s*(?:[×xX*]|في|ف)?\s*" + ROZ),
+    ("لحم ساسو (أبو عوض)", r"ساسو"),
+]
+CAIRO = zoneinfo.ZoneInfo("Africa/Cairo")
+
+def parse_group(post):
+    """بوستات الجروب: الصنف والسعر في نفس السطر ولازم بعد الرقم «ج». من غير تاريخ في النص = يوم نشر البوست."""
+    t = (post.get("text") or "").translate(AR)
+    ts = post.get("time")
+    if not ts:
+        return None, {}
+    day = datetime.datetime.fromisoformat(ts.replace("Z", "+00:00")).astimezone(CAIRO).date()
+    m = re.search(r"(\d{1,2})\s*/\s*(\d{1,2})\s*/\s*(\d{4})", t)
+    if m:
+        try:
+            d = datetime.date(int(m.group(3)), int(m.group(2)), int(m.group(1)))
+            if abs((d - day).days) > 1:
+                return None, {}  # تاريخ غريب: ماتسجلش
+            day = d
+        except ValueError:
+            pass
+    out = {}
+    for line in t.splitlines():
+        if re.search(r"عتاق|كتكوت|كتاكيت|أمهات|امهات", line):
+            continue
+        n = re.findall(r"(\d{2,3}(?:\.\d+)?)\s*ج", line)
+        if len(n) != 1 or not 40 <= float(n[0]) <= 300:
+            continue
+        for name, pat in GROUP_ITEMS:
+            if re.search(pat, line):
+                out[name] = float(n[0])
+    return day.isoformat(), out
+
+def group_days(posts):
+    """أقل وأعلى سعر اتكتب في اليوم لكل صنف."""
+    days = {}
+    for p in posts:
+        d, o = parse_group(p)
+        for n, v in o.items():
+            lo, hi = days.get((d, n), (v, v))
+            days[(d, n)] = (min(lo, v), max(hi, v))
+    return days
 
 def resolve(url):
     """لينك المشاركة (/share/...) مابيتقريش في Apify — نحوّله للينك الصفحة الأصلي."""
@@ -61,18 +107,26 @@ def apify_posts():
     if not TEST_URL:
         inp["onlyPostsNewerThan"] = "4 days"
     if "/groups/" in PAGE:
-        inp = {"startUrls": [{"url": PAGE}], "resultsLimit": 20, "viewOption": "CHRONOLOGICAL"}
+        inp = {"startUrls": [{"url": PAGE}], "resultsLimit": 20 if TEST_URL else 6, "viewOption": "CHRONOLOGICAL"}
     body = json.dumps(inp).encode()
     r = urllib.request.Request(url, data=body, method="POST", headers={"Content-Type": "application/json"})
     return json.loads(urllib.request.urlopen(r, timeout=280).read())
 
-def put(name, date, v):
-    key = urllib.parse.quote(name, safe="").replace(".", "%2E")
-    cur = json.loads(urllib.request.urlopen(f"{DB}/{key}/{date}.json", timeout=30).read() or "null")
-    if cur and cur.get("lo") == v and cur.get("hi") == v and not cur.get("del"):
+def get(url):
+    return json.loads(urllib.request.urlopen(url, timeout=30).read() or "null") or {}
+
+def put(name, date, lo, hi=None):
+    hi = lo if hi is None else hi
+    url = f"{DB}/{urllib.parse.quote(name, safe='')}/{date}.json"
+    # البرنامج نفسه بيحفظ التعديل اليدوي تحت المفتاح المشفّر (psKey) — لو أحدث من بتاعنا نسيبه
+    enc = urllib.parse.quote(name, safe="!'()*~-_.").replace(".", "%2E")
+    cur, man = get(url), get(f"{DB}/{urllib.parse.quote(enc, safe='')}/{date}.json")
+    if man and man.get("u", 0) > cur.get("u", 0):
+        return "معدّل بإيدك - اتساب"
+    if cur and cur.get("lo") == lo and cur.get("hi") == hi and not cur.get("del"):
         return "same"
-    rec = {"u": int(time.time() * 1000), "lo": v, "hi": v}
-    r = urllib.request.Request(f"{DB}/{key}/{date}.json", data=json.dumps(rec).encode(), method="PUT",
+    rec = {"u": int(time.time() * 1000), "lo": lo, "hi": hi}
+    r = urllib.request.Request(url, data=json.dumps(rec).encode(), method="PUT",
                                headers={"Content-Type": "application/json"})
     urllib.request.urlopen(r, timeout=30).read()
     return "saved"
@@ -82,13 +136,18 @@ def main():
         print(parse(sys.argv[1])); return
     posts = apify_posts()
     print("رجع", len(posts), "بوست:", [p.get("time") or p.get("error") for p in posts])
+    if "/groups/" in PAGE:
+        if not any(p.get("time") for p in posts):
+            print("الجروب مارجعش بوستات"); sys.exit(1)
+        days = group_days(posts)
+        for (d, n), (lo, hi) in sorted(days.items()):
+            print(d, n, lo, hi, "تجربة" if DRY else put(n, d, lo, hi))
+        if not days:
+            print("مفيش أسعار مكتوبة في آخر البوستات (ممكن تكون صورة)")
+        return
     if DRY:
         for p in posts:
-            t = (p.get("text") or "").translate(AR)
-            print("-", p.get("time") or p.get("error"), "| فيه أسعار:", bool(re.search("ساسو|روز|رز[يى]|بلد[يى]", t) and re.search(r"\d{2,3}", t)), "| بعد القراية:", parse(t))
-            if re.search(r"ساسو|روز|بلد|سعار", t):
-                a = p.get("attachments") or []
-                print("   الناشر:", (p.get("user") or {}).get("name"), "| مرفقات:", [x.get("__typename") for x in a if isinstance(x, dict)], "| النص:", repr(re.sub(r"\d{9,}", "#", t)[:700]))
+            print("-", p.get("time") or p.get("error"), parse(p.get("text") or ""))
         return
     for p in posts:
         date, prices = parse(p.get("text") or p.get("postText") or "")
