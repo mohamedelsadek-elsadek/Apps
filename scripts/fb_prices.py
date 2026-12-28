@@ -61,7 +61,7 @@ def apify_posts():
     if not TEST_URL:
         inp["onlyPostsNewerThan"] = "4 days"
     if "/groups/" in PAGE:
-        inp = {"startUrls": [{"url": PAGE}], "resultsLimit": 6, "viewOption": "CHRONOLOGICAL"}
+        inp = {"startUrls": [{"url": PAGE}], "resultsLimit": 20, "viewOption": "CHRONOLOGICAL"}
     body = json.dumps(inp).encode()
     r = urllib.request.Request(url, data=body, method="POST", headers={"Content-Type": "application/json"})
     return json.loads(urllib.request.urlopen(r, timeout=280).read())
@@ -86,8 +86,9 @@ def main():
         for p in posts:
             t = (p.get("text") or "").translate(AR)
             print("-", p.get("time") or p.get("error"), "| فيه أسعار:", bool(re.search("ساسو|روز|رز[يى]|بلد[يى]", t) and re.search(r"\d{2,3}", t)), "| بعد القراية:", parse(t))
-            ocr = re.findall(r'"(?:ocrText|accessibility_caption|accessibilityCaption)": "((?:[^"\\]|\\.)*)"', json.dumps(p, ensure_ascii=False))
-            print("   كلام الصورة:", [re.sub(r"\d{9,}", "#", x.translate(AR))[:700] for x in ocr[:2]], "| خطأ:", p.get("errorDescription"))
+            if re.search(r"ساسو|روز|بلد|سعار", t):
+                a = p.get("attachments") or []
+                print("   الناشر:", (p.get("user") or {}).get("name"), "| مرفقات:", [x.get("__typename") for x in a if isinstance(x, dict)], "| النص:", repr(re.sub(r"\d{9,}", "#", t)[:700]))
         return
     for p in posts:
         date, prices = parse(p.get("text") or p.get("postText") or "")
