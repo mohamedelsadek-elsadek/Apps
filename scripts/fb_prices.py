@@ -49,7 +49,7 @@ def resolve(url):
 
 def apify_posts():
     url = f"https://api.apify.com/v2/acts/{ACTOR}/run-sync-get-dataset-items?token={urllib.parse.quote(TOKEN)}"
-    body = json.dumps({"startUrls": [{"url": resolve(PAGE)}], "resultsLimit": 3}).encode()
+    body = json.dumps({"startUrls": [{"url": resolve(PAGE)}], "resultsLimit": 10, "onlyPostsNewerThan": "4 days"}).encode()
     r = urllib.request.Request(url, data=body, method="POST", headers={"Content-Type": "application/json"})
     return json.loads(urllib.request.urlopen(r, timeout=280).read())
 
@@ -74,7 +74,7 @@ def main():
             for n, v in prices.items():
                 print(date, n, v, put(n, date, v))
             return
-    print("مفيش بوست أسعار في آخر 3 بوستات — اللي رجع:")
+    print("مفيش بوست أسعار في بوستات آخر 4 أيام — اللي رجع:")
     for p in posts:
         print("-", p.get("time") or "", p.get("error") or "", p.get("errorDescription") or "",
               repr((p.get("text") or p.get("postText") or "")[:400]), "| حقول:", ",".join(sorted(p)))
