@@ -255,6 +255,13 @@
         "ico": "🌞",
         "file": "lessons/ar-b3-nahw-17-lam-shamsiyya-qamariyya.json",
         "episode": true
+       },
+       {
+        "id": "ar-b3-nahw-18-taa-marbuta-maftuha",
+        "title": "التاء المربوطة والمفتوحة",
+        "ico": "🅣",
+        "file": "lessons/ar-b3-nahw-18-taa-marbuta-maftuha.json",
+        "episode": true
        }
       ]
      },
