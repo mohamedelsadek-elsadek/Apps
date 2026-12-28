@@ -53,10 +53,15 @@ def resolve(url):
     return url
 
 def apify_posts():
-    url = f"https://api.apify.com/v2/acts/{ACTOR}/run-sync-get-dataset-items?token={urllib.parse.quote(TOKEN)}"
+    actor = ACTOR
+    if "/groups/" in PAGE:  # الجروبات العامة ليها أداة لوحدها
+        actor = "apify~facebook-groups-scraper"
+    url = f"https://api.apify.com/v2/acts/{actor}/run-sync-get-dataset-items?token={urllib.parse.quote(TOKEN)}"
     inp = {"startUrls": [{"url": resolve(PAGE)}], "resultsLimit": 10}
     if not TEST_URL:
         inp["onlyPostsNewerThan"] = "4 days"
+    if "/groups/" in PAGE:
+        inp = {"startUrls": [{"url": PAGE}], "resultsLimit": 6, "viewOption": "CHRONOLOGICAL"}
     body = json.dumps(inp).encode()
     r = urllib.request.Request(url, data=body, method="POST", headers={"Content-Type": "application/json"})
     return json.loads(urllib.request.urlopen(r, timeout=280).read())
@@ -81,6 +86,8 @@ def main():
         for p in posts:
             t = (p.get("text") or "").translate(AR)
             print("-", p.get("time") or p.get("error"), "| فيه أسعار:", bool(re.search("ساسو|روز|رز[يى]|بلد[يى]", t) and re.search(r"\d{2,3}", t)), "| بعد القراية:", parse(t))
+            ocr = re.findall(r'"(?:ocrText|accessibility_caption|accessibilityCaption)": "((?:[^"\\]|\\.)*)"', json.dumps(p, ensure_ascii=False))
+            print("   كلام الصورة:", [re.sub(r"\d{9,}", "#", x.translate(AR))[:700] for x in ocr[:2]], "| خطأ:", p.get("errorDescription"))
         return
     for p in posts:
         date, prices = parse(p.get("text") or p.get("postText") or "")
