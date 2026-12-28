@@ -234,6 +234,13 @@
         "ico": "🔤",
         "file": "lessons/ar-b3-nahw-14-sahih-mu3tall.json",
         "episode": true
+       },
+       {
+        "id": "ar-b3-nahw-15-qiyas-wazn",
+        "title": "القياس على الوزن",
+        "ico": "⚖️",
+        "file": "lessons/ar-b3-nahw-15-qiyas-wazn.json",
+        "episode": true
        }
       ]
      },
