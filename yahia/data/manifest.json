@@ -262,6 +262,13 @@
         "ico": "🅣",
         "file": "lessons/ar-b3-nahw-18-taa-marbuta-maftuha.json",
         "episode": true
+       },
+       {
+        "id": "ar-b3-nahw-19-muraja3a-khitamiyya",
+        "title": "المراجعة الختامية",
+        "ico": "🏁",
+        "file": "lessons/ar-b3-nahw-19-muraja3a-khitamiyya.json",
+        "episode": true
        }
       ]
      },
