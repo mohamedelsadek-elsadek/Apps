@@ -199,6 +199,13 @@
         "ico": "🧩",
         "file": "lessons/ar-b3-nahw-09-mudaf-mudaf-ilayh.json",
         "episode": true
+       },
+       {
+        "id": "ar-b3-nahw-10-nakra-marefa",
+        "title": "النكرة والمعرفة",
+        "ico": "🔎",
+        "file": "lessons/ar-b3-nahw-10-nakra-marefa.json",
+        "episode": true
        }
       ]
      },
