@@ -206,6 +206,13 @@
         "ico": "🔎",
         "file": "lessons/ar-b3-nahw-10-nakra-marefa.json",
         "episode": true
+       },
+       {
+        "id": "ar-b3-nahw-11-adawat-rabt",
+        "title": "أدوات الربط",
+        "ico": "➕",
+        "file": "lessons/ar-b3-nahw-11-adawat-rabt.json",
+        "episode": true
        }
       ]
      },
