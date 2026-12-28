@@ -30,9 +30,26 @@ def parse(text):
                     out[name] = float(n[0]); break
     return date, out
 
+def resolve(url):
+    """لينك المشاركة (/share/...) مابيتقريش في Apify — نحوّله للينك الصفحة الأصلي."""
+    if "/share/" not in url:
+        return url
+    try:
+        q = urllib.request.Request(url, headers={"User-Agent": "facebookexternalhit/1.1", "Accept-Language": "ar,en;q=0.8"})
+        with urllib.request.urlopen(q, timeout=30) as f:
+            final, body = f.geturl(), f.read().decode("utf-8", "replace")
+        m = re.search(r'property="og:url" content="([^"]+)"', body) or re.search(r'rel="canonical" href="([^"]+)"', body)
+        cand = (m.group(1) if m else final).replace("&amp;", "&")
+        print("اللينك بعد التحويل:", cand)
+        if "/share/" not in cand and "/login" not in cand:
+            return cand if "profile.php" in cand else cand.split("?")[0]
+    except Exception as e:
+        print("تحويل اللينك فشل:", type(e).__name__, getattr(e, "code", ""))
+    return url
+
 def apify_posts():
     url = f"https://api.apify.com/v2/acts/{ACTOR}/run-sync-get-dataset-items?token={urllib.parse.quote(TOKEN)}"
-    body = json.dumps({"startUrls": [{"url": PAGE}], "resultsLimit": 3}).encode()
+    body = json.dumps({"startUrls": [{"url": resolve(PAGE)}], "resultsLimit": 3}).encode()
     r = urllib.request.Request(url, data=body, method="POST", headers={"Content-Type": "application/json"})
     return json.loads(urllib.request.urlopen(r, timeout=280).read())
 
@@ -57,7 +74,11 @@ def main():
             for n, v in prices.items():
                 print(date, n, v, put(n, date, v))
             return
-    print("مفيش بوست أسعار في آخر 3 بوستات"); sys.exit(1)
+    print("مفيش بوست أسعار في آخر 3 بوستات — اللي رجع:")
+    for p in posts:
+        print("-", p.get("time") or "", p.get("error") or "", p.get("errorDescription") or "",
+              repr((p.get("text") or p.get("postText") or "")[:400]), "| حقول:", ",".join(sorted(p)))
+    sys.exit(1)
 
 if __name__ == "__main__":
     main()
