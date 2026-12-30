@@ -141,6 +141,11 @@ tbody tr:nth-child(even) td{background-color:#fbf7ee}
 input,select,textarea{background-color:#fffdf8;color:#1b2a44}
 .hero,[class*=hero]{background:linear-gradient(160deg,#173a6b,#0b1f3d)!important;border:1px solid #c9a24a}
 #ph>div:first-child{background:linear-gradient(160deg,#173a6b,#0b1f3d)!important;border:1px solid #c9a24a}
+/* وضوح الأرقام على الخلفية الفاتحة */
+.up{color:#147a3c}.dn{color:#c0262d}.fl{color:#4e5a70}
+tr:hover td{background-color:#eaf6f0}
+.ms-h b,.ms-tt{color:#fff!important}.ms-s{color:#a9b6cc}#pi::placeholder{color:#7fbfa5}
+.hm-m,.hm-v{color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.55)}.fv{color:#8a5a00!important}.ab{background:#0f8a5f}
 </style>
 </head>
 <body>
@@ -175,10 +180,10 @@ input,select,textarea{background-color:#fffdf8;color:#1b2a44}
   </div>
   <div id="morshd"></div>
   <div class="kpis">
-    <div class="kpi"><div class="lb">آخر سعر</div><div class="vl" id="hL" style="color:#34d399">—</div><div class="sb" id="hLD">—</div></div>
+    <div class="kpi"><div class="lb">آخر سعر</div><div class="vl" id="hL" style="color:#147a3c">—</div><div class="sb" id="hLD">—</div></div>
     <div class="kpi"><div class="lb">التغير</div><div class="vl" id="hD">—</div><div class="sb" id="hDP">—</div></div>
-    <div class="kpi"><div class="lb">متوسط 2026</div><div class="vl" id="hA6" style="color:#f59e0b">—</div><div class="sb">جنيه/كجم</div></div>
-    <div class="kpi"><div class="lb">متوسط الكل</div><div class="vl" id="hAA" style="color:#60a5fa">—</div><div class="sb">2023-2026</div></div>
+    <div class="kpi"><div class="lb">متوسط 2026</div><div class="vl" id="hA6" style="color:#8a5a00">—</div><div class="sb">جنيه/كجم</div></div>
+    <div class="kpi"><div class="lb">متوسط الكل</div><div class="vl" id="hAA" style="color:#1b5fae">—</div><div class="sb">2023-2026</div></div>
   </div>
   <div class="card">
     <div class="ct">📈 الرسم البياني</div>
@@ -204,8 +209,8 @@ input,select,textarea{background-color:#fffdf8;color:#1b2a44}
   <div class="kpis">
     <div class="kpi"><div class="lb">آخر سعر</div><div class="vl up" id="eL">—</div><div class="sb" id="eLD">—</div></div>
     <div class="kpi"><div class="lb">التغير المتوقع</div><div class="vl" id="eD">—</div><div class="sb" id="eDP">—</div></div>
-    <div class="kpi"><div class="lb">متوسط الشهر الحالي</div><div class="vl" id="eMa" style="color:#fbbf24">—</div><div class="sb" id="eMaN">—</div></div>
-    <div class="kpi"><div class="lb">إجمالي الأيام</div><div class="vl" id="eTot" style="color:#60a5fa">—</div><div class="sb">يوم</div></div>
+    <div class="kpi"><div class="lb">متوسط الشهر الحالي</div><div class="vl" id="eMa" style="color:#8a5a00">—</div><div class="sb" id="eMaN">—</div></div>
+    <div class="kpi"><div class="lb">إجمالي الأيام</div><div class="vl" id="eTot" style="color:#1b5fae">—</div><div class="sb">يوم</div></div>
   </div>
   <div class="card">
     <div class="ct">📋 آخر 10 إدخالات</div>
@@ -308,7 +313,7 @@ input,select,textarea{background-color:#fffdf8;color:#1b2a44}
         <input type="range" id="dySize" min="1" max="3" value="1" step="1"
           oninput="applyDySize(this.value)"
           style="width:60px;accent-color:#3b82f6;cursor:pointer">
-        <span id="dySizeLbl" style="font-size:10px;color:#94a3b8;width:30px">M</span>
+        <span id="dySizeLbl" style="font-size:10px;color:#4e5a70;width:30px">M</span>
       </div>
     </div>
   </div>
@@ -366,10 +371,10 @@ input,select,textarea{background-color:#fffdf8;color:#1b2a44}
 <!-- ══ ANALYSIS ════════════════════════════════════════════════════ -->
 <div id="pa" class="pg">
   <div class="kpis">
-    <div class="kpi"><div class="lb">أعلى سعر</div><div class="vl" style="color:#ef4444" id="aMax">—</div><div class="sb" id="aMaxD">—</div></div>
-    <div class="kpi"><div class="lb">أقل سعر</div><div class="vl" style="color:#34d399" id="aMin">—</div><div class="sb" id="aMinD">—</div></div>
-    <div class="kpi"><div class="lb">الانحراف المعياري</div><div class="vl" style="color:#f59e0b" id="aStd">—</div><div class="sb">تشتت الأسعار</div></div>
-    <div class="kpi"><div class="lb">معامل التذبذب</div><div class="vl" style="color:#8b5cf6" id="aVol">—</div><div class="sb">%</div></div>
+    <div class="kpi"><div class="lb">أعلى سعر</div><div class="vl" style="color:#c0262d" id="aMax">—</div><div class="sb" id="aMaxD">—</div></div>
+    <div class="kpi"><div class="lb">أقل سعر</div><div class="vl" style="color:#147a3c" id="aMin">—</div><div class="sb" id="aMinD">—</div></div>
+    <div class="kpi"><div class="lb">الانحراف المعياري</div><div class="vl" style="color:#8a5a00" id="aStd">—</div><div class="sb">تشتت الأسعار</div></div>
+    <div class="kpi"><div class="lb">معامل التذبذب</div><div class="vl" style="color:#6d4bc4" id="aVol">—</div><div class="sb">%</div></div>
   </div>
   <div class="card"><div class="ct">📈 الاتجاه + MA-7 + MA-30</div><div class="cw"><canvas id="cTr" height="170"></canvas></div></div>
   <div class="card">
@@ -440,7 +445,7 @@ input,select,textarea{background-color:#fffdf8;color:#1b2a44}
 var DB=null;
 const MON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 const DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
-const YCLR={2023:'#3b82f6',2024:'#10b981',2025:'#f59e0b',2026:'#f87171'};
+const YCLR={2023:'#1b5fae',2024:'#147a3c',2025:'#a86a00',2026:'#c0262d'};
 const SK='pp_v5';
 
 function b64ToArr(b){var s=atob(b),a=new Uint8Array(s.length);for(var i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a;}
@@ -457,7 +462,7 @@ async function loadData(){
     chunks.forEach(function(c){all.set(c,off);off+=c.length;});
     DB=JSON.parse(new TextDecoder().decode(all));
     initApp();
-  }catch(e){document.getElementById('loading').innerHTML='<div style="color:#ef4444;padding:20px;font-size:13px">خطأ: '+e.message+'</div>';}
+  }catch(e){document.getElementById('loading').innerHTML='<div style="color:#c0262d;padding:20px;font-size:13px">خطأ: '+e.message+'</div>';}
 }
 
 function loadNew(){try{return JSON.parse(localStorage.getItem(SK)||'[]');}catch{return[];}}
@@ -660,7 +665,7 @@ function rItems(){
   var W={};allRec().forEach(function(e){W[e.date]=e.price;});
   var fc=itForecast(R,7);
   var mon={};R.forEach(function(r){var k=r.date.slice(0,7);(mon[k]=mon[k]||[]).push(r);});
-  var h='<div class="kpis"><div class="kpi"><div class="lb">آخر سعر</div><div class="vl" style="color:#34d399">'+(last?(last.lo===last.hi?last.lo:last.lo+' – '+last.hi):'—')+'</div><div class="sb">'+(last?last.date:'')+'</div></div>'+
+  var h='<div class="kpis"><div class="kpi"><div class="lb">آخر سعر</div><div class="vl" style="color:#147a3c">'+(last?(last.lo===last.hi?last.lo:last.lo+' – '+last.hi):'—')+'</div><div class="sb">'+(last?last.date:'')+'</div></div>'+
     '<div class="kpi"><div class="lb">تغيّر عن امبارح</div><div class="vl '+(diff>0?'up':diff<0?'dn':'fl')+'">'+(diff==null?'—':(diff>0?'+':'')+diff)+'</div><div class="sb">'+R.length+' يوم مسجّل</div></div>'+
     '<div class="kpi"><div class="lb">متوسط 7 أيام</div><div class="vl">'+avgN(7)+'</div><div class="sb">30 يوم: '+avgN(30)+'</div></div></div>';
   h+='<div class="card"><div class="ct">📈 السعر يوم بيوم</div><div class="cw"><canvas id="cIt" height="170"></canvas></div></div>';
@@ -782,7 +787,7 @@ function renderEntry(){
   var rows=NEW_E.slice().reverse().slice(0,10);
   document.getElementById('eTbl').innerHTML=rows.length?rows.map(function(e){
     var sc=e.diff>0?'bg':e.diff<0?'br':'by',sg=e.diff>0?'+':'';
-    return'<tr><td style="color:#94a3b8;font-size:10px">'+e.date+'</td><td style="color:#64748b;font-size:10px">'+e.dayName+'</td><td style="font-weight:700;color:#34d399">'+e.price+'</td><td><span class="badge '+sc+'">'+sg+e.diff+'</span></td></tr>';
+    return'<tr><td style="color:#4e5a70;font-size:10px">'+e.date+'</td><td style="color:#4e5a70;font-size:10px">'+e.dayName+'</td><td style="font-weight:700;color:#147a3c">'+e.price+'</td><td><span class="badge '+sc+'">'+sg+e.diff+'</span></td></tr>';
   }).join(''):'<tr><td colspan="4" style="color:var(--tx3);padding:14px;text-align:center">لا توجد إدخالات جديدة</td></tr>';
   document.getElementById('eD').textContent='—';document.getElementById('eDP').textContent='أدخل سعراً';
 }
@@ -809,8 +814,8 @@ function rMonth(){
 
   drawBar('cM',data.map(function(d){return d.m;}),data.map(function(d){return d.avg||0;}),null,180,true,data.map(function(d){return d.live;}));
   document.getElementById('mTbl').innerHTML=data.map(function(d,i){
-    if(!d.avg)return'<tr><td style="color:#475569">'+d.m+'</td><td colspan="6" style="color:#475569">—</td></tr>';
-    return'<tr'+(d.live?' style="background:#064e3b22"':'')+'><td style="font-weight:700">'+d.m+(d.live?'<span class="live-badge" style="margin-right:4px">جاري</span>':'')+'</td>'+(yr==='all'?'<td style="color:var(--tx3)">كل</td>':'<td style="color:'+YCLR[parseInt(yr)]+'">'+yr+'</td>')+'<td style="font-weight:800">'+d.avg+'</td><td style="color:#f87171">'+d.max+'</td><td style="color:#34d399">'+d.min+'</td><td style="color:var(--tx3)">'+d.days+'</td><td><span class="badge bb">'+d.vol+'%</span></td></tr>';
+    if(!d.avg)return'<tr><td style="color:#4e5a70">'+d.m+'</td><td colspan="6" style="color:#4e5a70">—</td></tr>';
+    return'<tr'+(d.live?' style="background:#064e3b22"':'')+'><td style="font-weight:700">'+d.m+(d.live?'<span class="live-badge" style="margin-right:4px">جاري</span>':'')+'</td>'+(yr==='all'?'<td style="color:var(--tx3)">كل</td>':'<td style="color:'+YCLR[parseInt(yr)]+'">'+yr+'</td>')+'<td style="font-weight:800">'+d.avg+'</td><td style="color:#c0262d">'+d.max+'</td><td style="color:#147a3c">'+d.min+'</td><td style="color:var(--tx3)">'+d.days+'</td><td><span class="badge bb">'+d.vol+'%</span></td></tr>';
   }).join('');
 }
 
@@ -911,14 +916,14 @@ function rDaily(){
   // ─── بناء الجدول ─────────────────────────────────────────────
   var sz=parseInt(document.getElementById('dySize').value)||2;
   var cellPad=sz===1?'2px 3px':sz===2?'4px 5px':'6px 8px';
-  var fontSize=sz===1?'10px':sz===2?'11px':'13px';
-  var subSize=sz===1?'8px':sz===2?'8px':'10px';
+  var fontSize=sz===1?'12px':sz===2?'15px':'18px';
+  var subSize=sz===1?'9.5px':sz===2?'11px':'13px';
   var minW=sz===1?'44px':sz===2?'58px':'75px';
   var html='<table style="width:100%;border-collapse:collapse;font-size:'+fontSize+';line-height:1">';
   
   // Header
   html+='<thead><tr>';
-  html+='<th style="background:#0f172a;color:#94a3b8;padding:'+cellPad+';text-align:center;font-size:'+subSize+';font-weight:700;position:sticky;top:0;right:0;z-index:3;min-width:'+minW+';border-left:1px solid #334155;border-bottom:2px solid #334155">التاريخ</th>';
+  html+='<th style="background:#0f172a;color:#4e5a70;padding:'+cellPad+';text-align:center;font-size:'+subSize+';font-weight:700;position:sticky;top:0;right:0;z-index:3;min-width:'+minW+';border-left:1px solid #d2c4a6;border-bottom:2px solid #334155">التاريخ</th>';
   YEARS.forEach(function(y){
     var clr=YCLR[y]||'#60a5fa';
     html+='<th style="background:'+clr+'33;color:'+clr+';padding:'+cellPad+';text-align:center;font-size:'+fontSize+';font-weight:800;position:sticky;top:0;z-index:2;min-width:'+minW+';border-bottom:3px solid '+clr+';letter-spacing:.5px">'+y+'</th>';
@@ -927,7 +932,7 @@ function rDaily(){
   
   // Rows
   rowKeys.forEach(function(rk,ri){
-    var rowBg=ri%2===0?'background:#0f172a':'background:#111827';
+    var rowBg='';
     html+='<tr style="'+rowBg+'">';
     
     // عمود التاريخ
@@ -935,18 +940,18 @@ function rDaily(){
     // أضف اسم اليوم
     var dayLabel='';
     YEARS.forEach(function(y){var e=byYear[y][rk];if(e&&e.dayName&&!dayLabel)dayLabel=e.dayName;});
-    html+='<td style="background:#0f172a;position:sticky;right:0;z-index:1;padding:'+cellPad+';text-align:center;font-weight:600;color:#e2e8f0;font-size:'+fontSize+';font-weight:700;border-left:1px solid #334155">';
-    html+=label+'<div style="font-size:'+subSize+';color:#64748b">'+dayLabel+'</div></td>';
+    html+='<td style="background:#efe7d6;position:sticky;right:0;z-index:1;padding:'+cellPad+';text-align:center;font-weight:600;color:#1b2a44;font-size:'+fontSize+';font-weight:700;border-left:1px solid #d2c4a6">';
+    html+=label+'<div style="font-size:'+subSize+';color:#4e5a70">'+dayLabel+'</div></td>';
     
     // أعمدة السنوات
     YEARS.forEach(function(y){
       var e=byYear[y][rk];
-      if(!e){html+='<td style="color:#1e3a5f;text-align:center;padding:'+cellPad+';border-bottom:1px solid #1e293b">—</td>';return;}
-      var clr=e.diff>0?'#34d399':e.diff<0?'#f87171':'#94a3b8';
+      if(!e){html+='<td style="color:#8a8f98;text-align:center;padding:'+cellPad+';border-bottom:1px solid #dfd3bb">—</td>';return;}
+      var clr=e.diff>0?'#147a3c':e.diff<0?'#c0262d':'#4e5a70';
       var sign=e.diff>0?'▲':e.diff<0?'▼':'';
       var signStr=e.diff>0?'+':'';
-      html+='<td style="text-align:center;padding:'+cellPad+';border-bottom:1px solid #1e293b">';
-      html+='<div style="font-weight:900;font-size:'+fontSize+';color:#ffffff;letter-spacing:-.3px">'+e.price+'</div>';
+      html+='<td style="text-align:center;padding:'+cellPad+';border-bottom:1px solid #dfd3bb">';
+      html+='<div style="font-weight:900;font-size:'+fontSize+';color:#1b2a44;letter-spacing:-.3px">'+e.price+'</div>';
       if(e.diff!==0)html+='<div style="font-size:'+subSize+';color:'+clr+';font-weight:700">'+sign+signStr+e.diff+'</div>';
       html+='</td>';
     });
@@ -1051,16 +1056,16 @@ function renderAnalysis(){
   var pk=sd.reduce(function(a,b){return b.v>a.v?b:a;}),tr2=sd.reduce(function(a,b){return b.v<a.v?b:a;});
   document.getElementById('seasTxt').innerHTML=
     '<div class="ab-block"><div class="ab-t">🔺 ذروة: '+pk.m+'</div><div class="ab-b">مؤشر '+pk.v+' — أعلى من المتوسط بـ '+((pk.v-1)*100).toFixed(1)+'%</div></div>'+
-    '<div class="ab-block" style="border-right-color:#10b981"><div class="ab-t" style="color:#10b981">🔻 أدنى: '+tr2.m+'</div><div class="ab-b">مؤشر '+tr2.v+' — أدنى من المتوسط بـ '+((1-tr2.v)*100).toFixed(1)+'%</div></div>';
+    '<div class="ab-block" style="border-right-color:#147a3c"><div class="ab-t" style="color:#147a3c">🔻 أدنى: '+tr2.m+'</div><div class="ab-b">مؤشر '+tr2.v+' — أدنى من المتوسط بـ '+((1-tr2.v)*100).toFixed(1)+'%</div></div>';
   var yr25=DB.yearly[2025],yr26=DB.yearly[2026],tr=DB.trend;
   document.getElementById('insightsDiv').innerHTML=[
-    {t:'📈 الاتجاه',c:tr.direction==='صاعد'?'#10b981':'#ef4444',b:'الاتجاه العام <b style="color:'+(tr.direction==='صاعد'?'#10b981':'#ef4444')+'">'+tr.direction+'</b> بمعدل '+tr.slope+' جنيه/يوم. R²='+tr.r2+'.'},
-    {t:'📊 2025 الأكثر تذبذباً',c:'#f59e0b',b:'انحراف معياري <b>'+yr25.std+'</b> — معامل تذبذب <b>'+yr25.vol+'%</b>'},
+    {t:'📈 الاتجاه',c:tr.direction==='صاعد'?'#147a3c':'#c0262d',b:'الاتجاه العام <b style="color:'+(tr.direction==='صاعد'?'#10b981':'#ef4444')+'">'+tr.direction+'</b> بمعدل '+tr.slope+' جنيه/يوم. R²='+tr.r2+'.'},
+    {t:'📊 2025 الأكثر تذبذباً',c:'#8a5a00',b:'انحراف معياري <b>'+yr25.std+'</b> — معامل تذبذب <b>'+yr25.vol+'%</b>'},
     {t:'🌙 نمط رمضان',c:'#8b5cf6',b:'فبراير ومارس دائماً الأعلى (مؤشر > 1.18). ابدأ الدفعة قبل رمضان بـ 45 يوم.'},
-    {t:'💹 2026 الأعلى',c:'#f87171',b:'متوسط 2026 حتى الآن <b>'+yr26.avg+'</b> جنيه (+'+((yr26.avg-yr25.avg)/yr25.avg*100).toFixed(1)+'% عن 2025)'}
+    {t:'💹 2026 الأعلى',c:'#c0262d',b:'متوسط 2026 حتى الآن <b>'+yr26.avg+'</b> جنيه (+'+((yr26.avg-yr25.avg)/yr25.avg*100).toFixed(1)+'% عن 2025)'}
   ].map(function(x){return'<div class="ab-block" style="border-right-color:'+x.c+';margin-bottom:8px"><div class="ab-t" style="color:'+x.c+'">'+x.t+'</div><div class="ab-b">'+x.b+'</div></div>';}).join('');
-  document.getElementById('t10').innerHTML=DB.top10.map(function(e,i){return'<tr><td style="color:var(--tx3)">'+(i+1)+'</td><td style="color:#94a3b8;font-size:10px">'+e.date+'</td><td style="font-weight:800;color:#ef4444">'+e.price+'</td></tr>';}).join('');
-  document.getElementById('b10').innerHTML=DB.bot10.map(function(e,i){return'<tr><td style="color:var(--tx3)">'+(i+1)+'</td><td style="color:#94a3b8;font-size:10px">'+e.date+'</td><td style="font-weight:800;color:#34d399">'+e.price+'</td></tr>';}).join('');
+  document.getElementById('t10').innerHTML=DB.top10.map(function(e,i){return'<tr><td style="color:var(--tx3)">'+(i+1)+'</td><td style="color:#4e5a70;font-size:10px">'+e.date+'</td><td style="font-weight:800;color:#c0262d">'+e.price+'</td></tr>';}).join('');
+  document.getElementById('b10').innerHTML=DB.bot10.map(function(e,i){return'<tr><td style="color:var(--tx3)">'+(i+1)+'</td><td style="color:#4e5a70;font-size:10px">'+e.date+'</td><td style="font-weight:800;color:#147a3c">'+e.price+'</td></tr>';}).join('');
 }
 
 // ── FORECAST ─────────────────────────────────────────────────────
@@ -1082,12 +1087,12 @@ function renderForecast(){
      {d:fc.map(function(f){return f.pes;}),c:'#ef4444',l:'متشائم'},
      {d:fc.map(function(f){return f.a25;}),c:'#3b82f6',l:'2025'}],180);
   document.getElementById('fcTbl').innerHTML=fc.map(function(f){
-    return'<tr><td style="font-weight:700">'+f.name+'</td><td style="color:#f59e0b;font-weight:700">'+f.central+'</td><td style="color:#34d399">'+f.opt+'</td><td style="color:#f87171">'+f.pes+'</td><td style="color:#60a5fa">'+(f.a25||'—')+'</td></tr>';
+    return'<tr><td style="font-weight:700">'+f.name+'</td><td style="color:#8a5a00;font-weight:700">'+f.central+'</td><td style="color:#147a3c">'+f.opt+'</td><td style="color:#c0262d">'+f.pes+'</td><td style="color:#1b5fae">'+(f.a25||'—')+'</td></tr>';
   }).join('');
   var best=fc.reduce(function(a,b){return b.central>a.central?b:a;}),worst=fc.reduce(function(a,b){return b.central<a.central?b:a;});
   document.getElementById('fcRec').innerHTML=
-    '<div class="ab-block" style="border-right-color:#10b981;margin-bottom:8px"><div class="ab-t" style="color:#10b981">🟢 أفضل وقت للبيع: '+best.name+'</div><div class="ab-b">توقع <b>'+best.central+'</b> جنيه — ابدأ الدفعة قبله بـ 45 يوم.</div></div>'+
-    '<div class="ab-block" style="border-right-color:#ef4444"><div class="ab-t" style="color:#ef4444">🔴 أضعف شهر: '+worst.name+'</div><div class="ab-b">توقع <b>'+worst.central+'</b> جنيه — قلل الكميات.</div></div>';
+    '<div class="ab-block" style="border-right-color:#147a3c;margin-bottom:8px"><div class="ab-t" style="color:#147a3c">🟢 أفضل وقت للبيع: '+best.name+'</div><div class="ab-b">توقع <b>'+best.central+'</b> جنيه — ابدأ الدفعة قبله بـ 45 يوم.</div></div>'+
+    '<div class="ab-block" style="border-right-color:#ef4444"><div class="ab-t" style="color:#c0262d">🔴 أضعف شهر: '+worst.name+'</div><div class="ab-b">توقع <b>'+worst.central+'</b> جنيه — قلل الكميات.</div></div>';
 }
 
 // ── DATA ─────────────────────────────────────────────────────────
@@ -1103,8 +1108,8 @@ function rData(){
     return'<button class="tab'+(dY==y?' on':'')+'" onclick="setDY(\''+y+'\')">'+( y==='all'?'الكل':y)+'</button>';
   }).join('');
   document.getElementById('dTbl').innerHTML=data.map(function(e){
-    var sc=e.diff>0?'bg':e.diff<0?'br':'by',sg=e.diff>0?'+':'',clr=newD[e.date]?'#34d399':'#f1f5f9';
-    return'<tr><td style="color:#94a3b8;font-size:10px">'+e.date+'</td><td style="color:#64748b;font-size:10px">'+e.dayName+'</td><td style="font-weight:700;color:'+clr+'">'+e.price+'</td><td><span class="badge '+sc+'">'+sg+e.diff+'</span></td><td style="font-size:10px;color:'+(e.diffPct>0?'#34d399':e.diffPct<0?'#f87171':'#64748b')+'">'+sg+e.diffPct+'%</td></tr>';
+    var sc=e.diff>0?'bg':e.diff<0?'br':'by',sg=e.diff>0?'+':'',clr=newD[e.date]?'#147a3c':'#1b2a44';
+    return'<tr><td style="color:#4e5a70;font-size:10px">'+e.date+'</td><td style="color:#4e5a70;font-size:10px">'+e.dayName+'</td><td style="font-weight:700;color:'+clr+'">'+e.price+'</td><td><span class="badge '+sc+'">'+sg+e.diff+'</span></td><td style="font-size:10px;color:'+(e.diffPct>0?'#147a3c':e.diffPct<0?'#c0262d':'#4e5a70')+'">'+sg+e.diffPct+'%</td></tr>';
   }).join('');
 }
 function setDY(y){dY=y;rData();}
@@ -1129,8 +1134,8 @@ function drawLine(id,labels,series,H){
   var yP=function(v){return P.t+(1-(v-mn)/(mx-mn||1))*cH;};
   for(var t=0;t<=4;t++){
     var y=P.t+(t/4)*cH;
-    ctx.strokeStyle='#1e293b';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(P.l,y);ctx.lineTo(W-P.r,y);ctx.stroke();
-    ctx.fillStyle='#475569';ctx.font='9px Arial';ctx.textAlign='right';
+    ctx.strokeStyle='#dfd3bb';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(P.l,y);ctx.lineTo(W-P.r,y);ctx.stroke();
+    ctx.fillStyle='#4e5a70';ctx.font='9px Arial';ctx.textAlign='right';
     ctx.fillText((mx-t/4*(mx-mn)).toFixed(0),P.l-2,y+3);
   }
   series.forEach(function(s){
@@ -1148,7 +1153,7 @@ function drawLine(id,labels,series,H){
     vld.forEach(function(p){ctx.lineTo(xP(p.i),yP(p.v));});
     ctx.strokeStyle=s.c;ctx.lineWidth=s.lw||2;ctx.lineJoin='round';ctx.stroke();
   });
-  ctx.fillStyle='#475569';ctx.font='9px Arial';ctx.textAlign='center';
+  ctx.fillStyle='#4e5a70';ctx.font='9px Arial';ctx.textAlign='center';
   var step=Math.max(1,Math.floor(n/5));
   for(var i=0;i<n;i+=step)ctx.fillText(labels[i],xP(i),H-6);
   if(n>1)ctx.fillText(labels[n-1],xP(n-1),H-6);
@@ -1156,7 +1161,7 @@ function drawLine(id,labels,series,H){
     var lx=P.l;
     series.forEach(function(s){
       ctx.fillStyle=s.c;ctx.fillRect(lx,3,10,4);
-      ctx.fillStyle='#94a3b8';ctx.font='9px Arial';ctx.textAlign='right';
+      ctx.fillStyle='#4e5a70';ctx.font='9px Arial';ctx.textAlign='right';
       ctx.fillText(s.l||'',lx+48,10);lx+=58;
     });
   }
@@ -1171,8 +1176,8 @@ function drawBar(id,labels,vals,baseC,H,multi,liveFlags){
   var cls=['#3b82f6','#10b981','#f59e0b','#f87171','#8b5cf6','#14b8a6','#f97316','#ec4899','#64748b','#84cc16','#06b6d4','#a855f7'];
   for(var t=0;t<=4;t++){
     var y=P.t+(t/4)*cH;
-    ctx.strokeStyle='#1e293b';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(P.l,y);ctx.lineTo(W-P.r,y);ctx.stroke();
-    ctx.fillStyle='#475569';ctx.font='9px Arial';ctx.textAlign='right';
+    ctx.strokeStyle='#dfd3bb';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(P.l,y);ctx.lineTo(W-P.r,y);ctx.stroke();
+    ctx.fillStyle='#4e5a70';ctx.font='9px Arial';ctx.textAlign='right';
     ctx.fillText((mx-t/4*mx).toFixed(0),P.l-2,y+3);
   }
   labels.forEach(function(lbl,i){
@@ -1184,9 +1189,9 @@ function drawBar(id,labels,vals,baseC,H,multi,liveFlags){
     ctx.fillStyle=clr+(isLive?'':'aa');ctx.fillRect(x,y,bW,h);
     ctx.fillStyle=clr;ctx.fillRect(x,y,bW,Math.min(3,h));
     if(isLive){ctx.strokeStyle='#34d399';ctx.lineWidth=1.5;ctx.strokeRect(x,y,bW,h);}
-    if(bW>14){ctx.fillStyle='#f1f5f9';ctx.font='bold 9px Arial';ctx.textAlign='center';ctx.fillText(vals[i].toFixed(0),x+bW/2,y-3);}
+    if(bW>14){ctx.fillStyle='#1b2a44';ctx.font='bold 9px Arial';ctx.textAlign='center';ctx.fillText(vals[i].toFixed(0),x+bW/2,y-3);}
   });
-  ctx.fillStyle='#475569';ctx.font='9px Arial';ctx.textAlign='center';
+  ctx.fillStyle='#4e5a70';ctx.font='9px Arial';ctx.textAlign='center';
   var step=Math.max(1,Math.floor(n/6));
   labels.forEach(function(l,i){if(i%step===0||i===n-1)ctx.fillText(l.slice(0,4),P.l+(i/n)*cW+cW/n/2,H-6);});
 }
@@ -1198,15 +1203,15 @@ function drawSeas(id,data){
   var P={t:10,r:6,b:22,l:32},cW=W-P.l-P.r,cH=H-P.t-P.b,n=data.length;
   var yP=function(v){return P.t+(1-(v-mn)/(mx-mn||1))*cH;};
   var y1=yP(1);
-  ctx.strokeStyle='#334155';ctx.lineWidth=1;ctx.setLineDash([3,3]);
+  ctx.strokeStyle='#b9a983';ctx.lineWidth=1;ctx.setLineDash([3,3]);
   ctx.beginPath();ctx.moveTo(P.l,y1);ctx.lineTo(W-P.r,y1);ctx.stroke();ctx.setLineDash([]);
-  ctx.fillStyle='#64748b';ctx.font='9px Arial';ctx.textAlign='right';ctx.fillText('1.0',P.l-2,y1+3);
+  ctx.fillStyle='#4e5a70';ctx.font='9px Arial';ctx.textAlign='right';ctx.fillText('1.0',P.l-2,y1+3);
   var bW=(cW/n)-2;
   data.forEach(function(d,i){
     var x=P.l+(i/n)*cW+1;
     var above=d.v>=1,y=above?yP(d.v):y1,h=Math.abs(yP(d.v)-y1);
     ctx.fillStyle=above?'#10b98177':'#ef444477';ctx.fillRect(x,y,bW,h);
-    ctx.fillStyle='#94a3b8';ctx.font='8px Arial';ctx.textAlign='center';
+    ctx.fillStyle='#4e5a70';ctx.font='8px Arial';ctx.textAlign='center';
     ctx.fillText(d.v.toFixed(2),x+bW/2,above?yP(d.v)-2:yP(d.v)+9);
     ctx.fillText(d.m.slice(0,3),x+bW/2,H-6);
   });
