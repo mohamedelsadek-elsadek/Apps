@@ -146,6 +146,16 @@ input,select,textarea{background-color:#fffdf8;color:#1b2a44}
 tr:hover td{background-color:#eaf6f0}
 .ms-h b,.ms-tt{color:#fff!important}.ms-s{color:#a9b6cc}#pi::placeholder{color:#7fbfa5}
 .hm-m,.hm-v{color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.55)}.fv{color:#8a5a00!important}.ab{background:#0f8a5f}
+/* تسكين وبيع + التكلفة والبيع */
+.xf{display:grid;grid-template-columns:1fr 1fr;gap:9px}.xf label{display:block;font-size:12px;font-weight:700;color:var(--tx2)}
+.xf input,.xf select{width:100%;margin-top:4px;padding:9px 10px;font-size:16px;font-family:inherit;border:1px solid var(--br2);border-radius:9px;background:#fffdf8;color:#1b2a44;min-height:44px}
+.xh{background:linear-gradient(160deg,#173a6b,#0b1f3d);border:1px solid #c9a24a;border-radius:14px;padding:16px;margin-bottom:12px;color:#fff;text-align:center}
+.xh small{display:block;color:#d8e1ef;font-size:12.5px;line-height:1.7}.xh b{display:block;font-size:32px;line-height:1.35}.xh .r{font-size:17px;font-weight:700;color:#f2d78f}
+.xn{font-size:12.5px;line-height:1.75;color:var(--tx2);margin-top:9px}.xp{display:inline-block;border-radius:20px;padding:2px 7px;font-size:11px;font-weight:700;color:#fff;white-space:nowrap}
+.xw{border-right:4px solid #d98b0b;background:#fffdf8;border-radius:8px;padding:8px 11px;font-size:12.5px;line-height:1.7;margin-top:9px;color:#1b2a44}
+.xt td,.xt th{font-size:12px;padding:8px 4px;white-space:nowrap}.xt td:first-child,.xt th:first-child{text-align:right}
+#pk .ct,#pct .ct{font-size:14px;color:#10294d}#pk .tab,#pct .tab{min-height:38px;font-size:12.5px;padding:7px 13px}
+#pk .kpi .lb,#pct .kpi .lb,#pk .kpi .sb,#pct .kpi .sb{font-size:11.5px;color:var(--tx2)}
 </style>
 </head>
 <body>
@@ -164,6 +174,8 @@ tr:hover td{background-color:#eaf6f0}
     <button class="nb"     onclick="go('pdy',this)">📊 يومي مقارن</button>
     <button class="nb"     onclick="go('pc',this)">⚖️ مقارنة</button>
     <button class="nb"     onclick="go('pa',this)">🔬 تحليل</button>
+    <button class="nb"     onclick="go('pk',this)">🧮 تسكين وبيع</button>
+    <button class="nb"     onclick="go('pct',this)">💰 التكلفة والبيع</button>
     <button class="nb"     onclick="go('pf',this)">🔮 توقعات</button>
     <button class="nb"     onclick="go('pd',this)">📋 بيانات</button>
     <button class="nb"     onclick="go('pit',this)">🐣 كل الأصناف</button>
@@ -408,6 +420,11 @@ tr:hover td{background-color:#eaf6f0}
   </div>
   <div class="card"><div class="ct">📌 توصيات</div><div id="fcRec"></div></div>
 </div>
+
+<!-- ══ تسكين وبيع ══ -->
+<div id="pk" class="pg"><div id="xK"></div></div>
+<!-- ══ التكلفة والبيع ══ -->
+<div id="pct" class="pg"><div id="xC"></div></div>
 
 <!-- ══ كل الأصناف ══ -->
 <div id="pit" class="pg">
@@ -699,6 +716,8 @@ function go(id,btn){
     else if(id==='pc'){rCmp1();rCmp2();rCmp3();}
     else if(id==='pa')renderAnalysis();
     else if(id==='pf')renderForecast();
+    else if(id==='pk')rXK();
+    else if(id==='pct')rXC();
     else if(id==='pd')rData();
   },10);
 }
@@ -1238,9 +1257,191 @@ window.addEventListener('resize',function(){
       else if(id==='pc'){rCmp1();rCmp2();rCmp3();}
       else if(id==='pa')renderAnalysis();
       else if(id==='pf')renderForecast();
+    else if(id==='pk')rXK();
+    else if(id==='pct')rXC();
     },50);
   }
 });
+
+/* ═══ تسكين وبيع + التكلفة والبيع ═══
+   br-mas قراية بس (erp2) — مفيش أي كتابة عليه. السنين القديمة من poultry_costs. */
+var X_BM='https://br-mas-default-rtdb.europe-west1.firebasedatabase.app/erp2/',X_AT=0,X_BUSY=false,X_ERR='',X_H=null,X_L=null,X_WAIT=[];
+var XK={date:'',age:38,farm:'',cost:'',qty:'',by:'farm',sf:''},XC={farm:'',year:''};
+var X_OK='#1e9a4f',X_BAD='#c0262d',X_MID='#d98b0b';
+function xE(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';';});}
+function xT(s){return xE(s).replace(/5&#38;6/g,'\u20665&#38;6\u2069');}
+function xN(v,d){return v==null||!isFinite(v)?'—':Number(v).toLocaleString('en-US',{minimumFractionDigits:d||0,maximumFractionDigits:d||0});}
+function xS(v,d){if(v==null||!isFinite(v))return '—';var t=xN(Math.abs(v),d);return +t.replace(/,/g,'')===0?t:'\u2066'+(v>0?'+':'−')+t+'\u2069';}
+function xAdd(s,n){var d=new Date(s+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}
+function xD(s){return s?(+s.slice(8,10))+'/'+(+s.slice(5,7))+'/'+s.slice(0,4):'—';}
+function xDays(a,b){return Math.round((Date.parse(b)-Date.parse(a))/864e5);}
+function xToday(){var d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);}
+function xFarm(n){return String(n||'').replace(/^\s*(ال)?مزرع[ةه]\s+/,'').trim()||'—';}
+function xClr(v){return v>0?'#147a3c':v<0?X_BAD:'#4e5a70';}
+function xPill(t,c){return '<span class="xp" style="background:'+c+'">'+t+'</span>';}
+function xList(o){return o?Object.keys(o).map(function(k){return o[k];}).filter(function(x){return x&&typeof x==='object';}):[];}
+
+/* ── السعر: بسعر التنفيذ في كل السنين (المتسجل من 9/5/2026 معلن = تنفيذ + 1) ── */
+function xMarket(){
+  var p={},est={},ds=[];
+  allRec().forEach(function(e){if(!(e.price>0))return;p[e.date]=e.price-(e.date>='2026-05-09'?1:0);ds.push(e.date);if(String(e.src||'').indexOf('تقدير من بيع')===0)est[e.date]=1;});
+  var last=ds[ds.length-1],y={},c={};ds.forEach(function(d){var k=d.slice(0,4);y[k]=(y[k]||0)+p[d];c[k]=(c[k]||0)+1;});
+  Object.keys(y).forEach(function(k){y[k]/=c[k];});
+  return {p:p,est:est,last:last,ya:y,yc:c,ds:ds};
+}
+function xWk(m,d){var s=0,n=0;for(var i=-3;i<=3;i++){var v=m.p[xAdd(d,i)];if(v!=null){s+=v;n++;}}return n>3?s/n:null;}
+function xBase(m,d){var s=0,n=0;for(var i=0;i<365;i++){var v=m.p[xAdd(d,-i)];if(v!=null){s+=v;n++;}}return n>300?s/n:null;}
+/* متوسط آخر 365 يوم × مؤشر نفس الأسبوع في السنين الكاملة */
+var X_EID={2023:'2023-04-21',2024:'2024-04-10',2025:'2025-03-31',2026:'2026-03-20',2027:'2027-03-10',2028:'2028-02-27'};
+/* أول 45 يوم بعد عيد الفطر بنقارن بنفس البعد عن العيد، لأنه بيقدّم 11 يوم كل سنة */
+function xPred(m,now,tgt,base,maxY){
+  var ed=X_EID[+tgt.slice(0,4)],off=ed?xDays(ed,tgt):-1,byE=off>=0&&off<=45;
+  var r=[];Object.keys(m.ya).forEach(function(y){if(+y>=maxY||m.yc[y]<350)return;if(byE&&!X_EID[y])return;var t=byE?xAdd(X_EID[y],off):y+tgt.slice(4);if(t.slice(5)==='02-29'&&!m.p[t])t=y+'-02-28';var v=xWk(m,t);if(v!=null)r.push({y:y,v:v,i:v/m.ya[y]});});
+  if(!r.length||base==null)return null;
+  return {mid:base*r.reduce(function(a,b){return a+b.i;},0)/r.length,rows:r,eid:byE};
+}
+var X_BTC=null;
+function xBand(m){
+  if(X_BTC&&X_BTC.k===m.ds.length+m.last)return X_BTC;
+  var er=[],d='2025-01-01';
+  while(xAdd(d,38)<=xAdd(m.last,-3)){var b=xBase(m,d),t=xAdd(d,38),q=xPred(m,d,t,b,+d.slice(0,4)),a=xWk(m,t);if(q&&a!=null)er.push(Math.abs(a-q.mid));d=xAdd(d,3);}
+  er.sort(function(a,b){return a-b;});
+  X_BTC={k:m.ds.length+m.last,p80:er.length?er[Math.floor(er.length*.8)]:12,avg:er.length?er.reduce(function(a,b){return a+b;},0)/er.length:null};
+  return X_BTC;
+}
+function xForecast(m,sell){
+  var now=m.last,curY=+now.slice(0,4)+(now.slice(5)>='12-20'?1:0);
+  return xPred(m,now,sell,xBase(m,now),curY);
+}
+function xHijri(d){
+  try{var p={};new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric',timeZone:'UTC'}).formatToParts(new Date(d+'T12:00:00Z')).forEach(function(x){p[x.type]=+x.value;});
+    var ed=X_EID[+d.slice(0,4)],o=ed?xDays(ed,d):99;
+    if(o>=-29&&o<0)return {t:'رمضان',n:'البيع جوه رمضان. الطلب بيبقى قوي، بس حاول تخلّص قبل العيد.'};
+    if(o>=0&&o<=14)return {t:'بعد عيد الفطر',n:'البيع بعد عيد الفطر على طول. السعر نزل في الأسبوع ده في 2023 و2024 و2025 و2026.'};
+    if(p.month===12&&p.day>=8&&p.day<=14)return {t:'عيد الأضحى',n:'البيع في أيام عيد الأضحى، والبورصة بتقف أو بتهدى.'};
+  }catch(e){}return null;
+}
+
+/* ── تحميل br-mas ── */
+function xGet(u){return fetch(u,{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();});}
+function xLoad(cb){
+  if(X_L&&X_H&&Date.now()-X_AT<5*60e3){cb();return;}
+  X_WAIT.push(cb);if(X_BUSY)return;X_BUSY=true;X_ERR='';
+  var hist=window.X_HIST_LOCAL?Promise.resolve(window.X_HIST_LOCAL):xGet(PS_FB.databaseURL+'/poultry_costs/cycles.json');
+  Promise.all([hist.then(function(v){X_H=xList(v);}).catch(function(){X_ERR+='تكاليف السنين القديمة ماتحملتش. ';X_H=X_H||[];}),
+    Promise.all(['farms','cycles','sales','feedMoves','medMoves'].map(function(c){return xGet(X_BM+c+'.json').then(xList);})).then(function(a){X_L=xBuild(a);X_AT=Date.now();}).catch(function(){X_ERR+='br-mas مش متاح دلوقتي. ';X_L=X_L||{cyc:[],sales:[],noCost:[]};})
+  ]).then(function(){X_BUSY=false;var w=X_WAIT;X_WAIT=[];w.forEach(function(f){f();});});
+}
+function xBuild(a){
+  var fn={},feed={},med={},S={};
+  a[0].forEach(function(f){fn[f.id]=xFarm(f.name);});
+  a[3].forEach(function(x){var q=+x.qty||0;feed[x.cycleId]=(feed[x.cycleId]||0)+(x.type==='in'?q:x.type==='return'?-q:0);});
+  a[4].forEach(function(x){med[x.cycleId]=(med[x.cycleId]||0)+(+x.total||0);});
+  var sales=a[2].filter(function(s){return /^\d{4}-/.test(s.date||'')&&+s.weight>0;});
+  sales.forEach(function(s){(S[s.cycleId]=S[s.cycleId]||[]).push(s);});
+  var cyc=[],no=[],code={};
+  a[1].forEach(function(c){
+    if(!c.startDate||!fn[c.farmId])return;code[c.id]=c.code;
+    var v=S[c.id]||[];if(!v.length||c.status!=='مغلقة')return;
+    var co=c.costs||{},q=0;Object.keys(c.placedByHouse||{}).forEach(function(h){q+=+c.placedByHouse[h]||0;});
+    if(!(co.feedKg>0)||!(feed[c.id]>0)||!(co.chick>0)){no.push(c.code);return;}
+    var w=0,pw=0,rv=0,e='';v.forEach(function(s){w+=+s.weight;if(+s.price>0){pw+=+s.weight;rv+=s.weight*s.price;}if(s.date>e)e=s.date;});
+    var x={ht:0,md:0,ot:0};xList(c.expenses).forEach(function(z){var m=+z.amount||0,l=z.label||'';if(/أدوية|ادوية/.test(l))x.md+=m;else if(/ديزل|سولار|تدفئة|غاز/.test(l))x.ht+=m;else x.ot+=m;});
+    x.md+=med[c.id]||0;x.ot+=(+co.other||0);
+    cyc.push({f:fn[c.farmId],c:c.code,y:+e.slice(0,4),s:c.startDate,e:e,q:q,m:w,p:pw?rv/pw:null,ck:q*co.chick,fd:feed[c.id]*co.feedKg,md:x.md,ht:x.ht,ot:x.ot});
+  });
+  return {cyc:cyc,noCost:no,sales:sales.filter(function(s){return +s.price>0&&fn[s.farmId];}).map(function(s){return {d:s.date,f:fn[s.farmId],t:s.trader||'',w:+s.weight,p:+s.price,c:code[s.cycleId]||'—'};})};
+}
+function xAll(){
+  return (X_H||[]).concat((X_L||{cyc:[]}).cyc).map(function(c){var t=c.ck+c.fd+c.md+c.ht+c.ot;return Object.assign({},c,{t:t,kg:t/c.m,gn:c.p==null?null:c.p-t/c.m,mc:c.m/c.q,c:c.c||('دورة '+c.n+' / '+c.y)});}).sort(function(a,b){return a.e<b.e?-1:1;});
+}
+function xFarms(L){var o={};L.forEach(function(c){o[c.f]=1;});return Object.keys(o);}
+function xSum(L){var r={n:L.length,m:0,t:0,rv:0,pm:0,q:0,ck:0,fd:0,md:0,ht:0,ot:0};L.forEach(function(c){r.m+=c.m;r.t+=c.t;r.q+=c.q;if(c.p!=null){r.rv+=c.p*c.m;r.pm+=c.m;}['ck','fd','md','ht','ot'].forEach(function(k){r[k]+=c[k];});});r.kg=r.t/r.m;r.p=r.rv/r.pm;r.gn=r.p-r.kg;return r;}
+function xOpts(L,v,all){return '<option value="">'+all+'</option>'+L.map(function(f){return '<option value="'+xE(f)+'"'+(f===v?' selected':'')+'>'+xT(f)+'</option>';}).join('');}
+function xErr(){return X_ERR?'<div class="xw" style="margin:0 0 12px;border-color:#c0262d">'+X_ERR+'اتأكد من النت وافتح التبويب تاني.</div>':'';}
+
+/* ── أداء البيع ── */
+function xTr(t){return String(t||'').replace(/[\[\]]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ').trim();}
+function xPerf(m){
+  var ok=[],odd=[],est=0;
+  X_L.sales.forEach(function(s){if(s.w<500)return;var k=m.p[s.d];if(k==null)return;if(m.est[s.d]){est++;return;}var r=Object.assign({k:k,g:s.p-k},s);(Math.abs(r.g)>=10?odd:ok).push(r);});
+  return {ok:ok,odd:odd,est:est};
+}
+function xGap(ok,f){var w=0,g=0;ok.forEach(function(r){if(f&&r.f!==f)return;w+=r.w;g+=r.g*r.w;});return w?g/w:0;}
+
+/* ═══ تبويب 1 ═══ */
+function xSetK(k,v){XK[k]=v;if(k==='farm'){XK.cost='';XK.qty='';}rXK();}
+function rXK(){
+  var el=document.getElementById('xK');
+  if(!X_L||!X_H||Date.now()-X_AT>5*60e3){if(!X_L)el.innerHTML='<div class="card" style="text-align:center">بيحمّل من br-mas…</div>';if(!X_ERR||!X_L){xLoad(function(){xDrawK();});return;}}
+  xDrawK();
+}
+function xDrawK(){
+  var el=document.getElementById('xK'),m=xMarket(),A=xAll(),P=xPerf(m),bt=xBand(m);
+  if(!XK.date)XK.date=xToday();
+  var age=Math.min(60,Math.max(25,+XK.age||38)),L=A.filter(function(c){return !XK.farm||c.f===XK.farm;}),rec=L.slice(-(XK.farm?4:12)),rs=rec.length?xSum(rec):null;
+  var cost=XK.cost!==''?+XK.cost:(rs?+rs.kg.toFixed(1):0),lastC=L[L.length-1],qty=XK.qty!==''?+XK.qty:(XK.farm&&lastC?lastC.q:0),gap=xGap(P.ok,XK.farm),mc=rs?rs.m/rs.q:2;
+  var sell=xAdd(XK.date,age),F=xForecast(m,sell),h='';
+  h+=xErr()+'<div class="card"><div class="ct">🧮 حاسبة التسكين</div><div class="xf">'+
+    '<label>تاريخ التسكين<input type="date" value="'+XK.date+'" onchange="if(this.value)xSetK(\'date\',this.value)"></label>'+
+    '<label>عمر البيع (يوم)<input type="number" inputmode="numeric" value="'+age+'" onchange="xSetK(\'age\',this.value)"></label>'+
+    '<label>المزرعة<select onchange="xSetK(\'farm\',this.value)">'+xOpts(xFarms(A),XK.farm,'كل المزارع')+'</select></label>'+
+    '<label>تكلفة الكيلو (ج)<input type="number" inputmode="decimal" step="0.1" value="'+cost+'" onchange="xSetK(\'cost\',this.value)"></label>'+
+    '<label style="grid-column:1/-1">عدد الكتاكيت (اختياري)<input type="number" inputmode="numeric" value="'+(qty||'')+'" onchange="xSetK(\'qty\',this.value)"></label></div>'+
+    '<div class="xn">التكلفة المقترحة متوسط آخر '+rec.length+(rec.length>10?' دورة':' دورات')+(XK.farm?' في '+xT(XK.farm):'')+'، وتقدر تغيّرها.</div></div>';
+  if(!F){el.innerHTML=h+'<div class="card">مفيش أسعار كفاية للتوقع.</div>';return;}
+  var mid=F.mid+gap,lo=mid-bt.p80,hi=mid+bt.p80,g=mid-cost,hj=xHijri(sell);
+  h+='<div class="xh"><small>سعر بيعك المتوقع حوالي '+xD(sell)+'</small><b>'+xN(mid,1)+' ج</b><div class="r">من '+xN(lo,0)+' لـ '+xN(hi,0)+' جنيه</div><small>في 8 من كل 10 مرات السعر الحقيقي طلع جوه المدى ده (تجربة على 2025 و2026)</small></div>';
+  h+='<div class="kpis"><div class="kpi"><div class="lb">ربح الكيلو المتوقع</div><div class="vl" style="color:'+xClr(g)+'">'+xS(g,1)+'</div><div class="sb">من '+xS(lo-cost,0)+' لـ '+xS(hi-cost,0)+'</div></div>'+
+    '<div class="kpi"><div class="lb">'+(qty?'ربح الدورة المتوقع':'سعر التعادل')+'</div><div class="vl" style="color:'+(qty?xClr(g):'#10294d')+'">'+(qty?xS(g*qty*mc/1000,0)+' ألف':xN(cost,1))+'</div><div class="sb">'+(qty?'على '+xN(mc,2)+' كجم لحم للكتكوت':'أقل من كده خسارة')+'</div></div></div>';
+  if(hj)h+='<div class="xw" style="margin:0 0 12px"><b>'+hj.t+':</b> '+hj.n+'</div>';
+  h+='<div class="card"><div class="ct">'+(F.eid?'السعر كل سنة بنفس البعد عن عيد الفطر':'السعر في نفس الأسبوع كل سنة')+'</div><div class="tbl-wrap"><table class="xt"><thead><tr><th>السنة</th><th>سعر التنفيذ</th><th>عن متوسط سنته</th></tr></thead><tbody>'+F.rows.map(function(r){var q=(r.i-1)*100;return '<tr><td>'+r.y+'</td><td>'+xN(r.v,1)+'</td><td style="color:'+xClr(q)+'">'+xS(q,0)+'%</td></tr>';}).join('')+'</tbody></table></div></div>';
+  /* جدول المواعيد */
+  var t='',b0=xBase(m,m.last),st=XK.date;
+  for(var i=0;i<24;i++){var d=xAdd(st,i*15),s=xAdd(d,age),f=xForecast(m,s);if(!f)continue;var v=f.mid+gap,k=v-cost,hh=xHijri(s),q=k>bt.avg?xPill('كسبان غالبًا',X_OK):k<-bt.avg?xPill('خسران غالبًا',X_BAD):k>0?xPill('كسبان بسيط',X_MID):xPill('خسارة بسيطة',X_MID);
+    t+='<tr><td>'+xD(d).replace('/20','/')+'</td><td>'+xD(s).replace('/20','/')+(hh?'<br><small>'+hh.t+'</small>':'')+'</td><td><b>'+xN(v,0)+'</b></td><td style="color:'+xClr(k)+'">'+xS(k,1)+'</td><td>'+q+'</td></tr>';}
+  h+='<div class="card"><div class="ct">أنهي ميعاد تسكين بيكسب؟</div><div class="tbl-wrap"><table class="xt"><thead><tr><th>التسكين</th><th>البيع</th><th>السعر</th><th>ربح الكيلو</th><th>الحكم</th></tr></thead><tbody>'+t+'</tbody></table></div><div class="xn">«غالبًا» معناها الربح أو الخسارة أكبر من متوسط خطأ التوقع ('+xN(bt.avg,1)+' ج). السعر مخصوم منه فرق بيعك عن التنفيذ ('+xS(gap,1)+' ج).</div></div>';
+  /* أداء البيع */
+  var fs=xFarms(X_L.sales),O=P.ok.filter(function(r){return !XK.sf||r.f===XK.sf;}),G={};
+  O.forEach(function(r){var k=XK.by==='farm'?r.f:XK.by==='trader'?(xTr(r.t)||'من غير اسم'):XK.by==='cycle'?r.c:r.d.slice(0,7);var z=G[k]=G[k]||{k:k,n:0,w:0,p:0,m:0,nm:{}};if(XK.by==='trader'&&r.t){var o=r.t.replace(/[\[\]]/g,'').trim();z.nm[o]=(z.nm[o]||0)+1;}z.n++;z.w+=r.w;z.p+=r.p*r.w;z.m+=r.k*r.w;});
+  var gs=Object.keys(G).map(function(k){var z=G[k],b=Object.keys(z.nm).sort(function(a,c){return z.nm[c]-z.nm[a];})[0];z.l=b||z.k;z.g=(z.p-z.m)/z.w;return z;}).sort(function(a,b){return XK.by==='month'?(a.k<b.k?-1:1):b.w-a.w;});
+  var W=0,V=0;O.forEach(function(r){W+=r.w;V+=r.g*r.w;});
+  h+='<div class="card"><div class="ct">🤝 أداء بيعك مقارنة بالبورصة</div><div class="tabs">'+[['farm','مزرعة'],['trader','تاجر'],['cycle','دورة'],['month','شهر']].map(function(x){return '<button class="tab'+(XK.by===x[0]?' on':'')+'" onclick="xSetK(\'by\',\''+x[0]+'\')">'+x[1]+'</button>';}).join('')+'</div>'+
+    '<div class="xf" style="margin-bottom:10px"><label style="grid-column:1/-1">المزرعة<select onchange="xSetK(\'sf\',this.value)">'+xOpts(fs,XK.sf,'كل المزارع')+'</select></label></div>'+
+    '<div class="kpis"><div class="kpi"><div class="lb">الفرق عن التنفيذ</div><div class="vl" style="color:'+xClr(V)+'">'+xS(W?V/W:null,2)+'</div><div class="sb">جنيه للكيلو</div></div><div class="kpi"><div class="lb">قيمة الفرق</div><div class="vl" style="color:'+xClr(V)+'">'+xS(V/1000,0)+' ألف</div><div class="sb">على '+xN(W/1000,0)+' طن</div></div></div>'+
+    '<div class="tbl-wrap"><table class="xt"><thead><tr><th>'+({farm:'المزرعة',trader:'التاجر',cycle:'الدورة',month:'الشهر'})[XK.by]+'</th><th>بيعات</th><th>طن</th><th>بيعك</th><th>التنفيذ</th><th>الفرق</th></tr></thead><tbody>'+
+    gs.map(function(z){return '<tr><td>'+xT(z.l)+'</td><td>'+z.n+'</td><td>'+xN(z.w/1000,1)+'</td><td>'+xN(z.p/z.w,1)+'</td><td>'+xN(z.m/z.w,1)+'</td><td style="font-weight:700;color:'+xClr(z.g)+'">'+xS(z.g,2)+'</td></tr>';}).join('')+'</tbody></table></div>'+
+    '<div class="xn">بيع الجملة بس (500 كجم أو أكتر). '+(P.est?P.est+' بيعة مش محسوبين لأن سعر البورصة في يومهم متقدر من بيعك. ':'')+'</div>'+
+    (P.odd.length?'<div class="xw"><b>'+P.odd.length+' بيعات سعرها بعيد عن السوق، ومش محسوبين. راجعهم في br-mas:</b>'+P.odd.map(function(r){return '<br>'+xD(r.d)+'، '+xT(r.f)+'، '+xN(r.w)+' كجم بـ'+xN(r.p,1)+' والسوق '+xN(r.k,0);}).join('')+'</div>':'')+'</div>';
+  el.innerHTML=h;
+}
+
+/* ═══ تبويب 2 ═══ */
+function xSetC(k,v){XC[k]=v;xDrawC();}
+function rXC(){var el=document.getElementById('xC');if(!X_L)el.innerHTML='<div class="card" style="text-align:center">بيحمّل من br-mas…</div>';xLoad(xDrawC);}
+function xDrawC(){
+  var el=document.getElementById('xC'),A=xAll(),fs=xFarms(A),ys=[];A.forEach(function(c){if(ys.indexOf(c.y)<0)ys.push(c.y);});ys.sort();
+  var L=A.filter(function(c){return (!XC.farm||c.f===XC.farm)&&(!XC.year||c.y===+XC.year);});
+  var h=xErr()+'<div class="card"><div class="xf"><label>المزرعة<select onchange="xSetC(\'farm\',this.value)">'+xOpts(fs,XC.farm,'كل المزارع')+'</select></label><label>السنة<select onchange="xSetC(\'year\',this.value)">'+xOpts(ys.map(String),String(XC.year),'كل السنين')+'</select></label></div></div>';
+  if(!L.length){el.innerHTML=h+'<div class="card">مفيش دورات بتكلفة كاملة في الاختيار ده.</div>';return;}
+  var T=xSum(L),win=L.filter(function(c){return c.gn>0;}).length;
+  h+='<div class="xh"><small>صافي '+L.length+' دورة</small><b style="color:'+(T.gn>0?'#8fe0b0':'#ffb3b0')+'">'+xS(T.gn*T.m/1e6,2)+' مليون ج</b><div class="r">'+win+' كسبت و'+(L.length-win)+' خسرت</div></div>';
+  h+='<div class="kpis"><div class="kpi"><div class="lb">تكلفة الكيلو</div><div class="vl" style="color:'+X_BAD+'">'+xN(T.kg,1)+'</div></div><div class="kpi"><div class="lb">سعر بيعك</div><div class="vl" style="color:#1f7a57">'+xN(T.p,1)+'</div></div><div class="kpi"><div class="lb">ربح الكيلو</div><div class="vl" style="color:'+xClr(T.gn)+'">'+xS(T.gn,1)+'</div></div><div class="kpi"><div class="lb">لحم لكل كتكوت</div><div class="vl" style="color:#10294d">'+xN(T.m/T.q,2)+'</div><div class="sb">كجم</div></div></div>';
+  h+='<div class="card"><div class="ct">خط التكلفة وخط البيع</div><div class="cw"><canvas id="cXC" height="230"></canvas></div><div class="xn">الأخضر سعر بيعك والأحمر تكلفة الكيلو. لما الأخضر يبقى فوق، الدورة كسبت. '+(L.length>26?'كل نقطة ربع سنة (ر1 = أول 3 شهور)':'كل نقطة دورة')+' بميعاد نهاية البيع.</div></div>';
+  var Y={};L.forEach(function(c){(Y[c.y]=Y[c.y]||[]).push(c);});var yk=Object.keys(Y).sort(),YS=yk.map(function(y){return xSum(Y[y]);});
+  function row(l,f,cl){return '<tr><td>'+l+'</td>'+YS.map(function(s){var v=f(s);return '<td'+(cl?' style="font-weight:700;color:'+xClr(v)+'"':'')+'>'+(cl?xS(v,1):xN(v,1))+'</td>';}).join('')+'</tr>';}
+  h+='<div class="card"><div class="ct">بنود تكلفة الكيلو (ج)</div><div class="tbl-wrap"><table class="xt"><thead><tr><th>البند</th>'+yk.map(function(y){return '<th>'+y+'<br><small>'+Y[y].length+' دورة</small></th>';}).join('')+'</tr></thead><tbody>'+
+    row('علف',function(s){return s.fd/s.m;})+row('كتاكيت',function(s){return s.ck/s.m;})+row('أدوية',function(s){return s.md/s.m;})+row('تدفئة',function(s){return s.ht/s.m;})+row('باقي المصاريف',function(s){return s.ot/s.m;})+row('<b>التكلفة</b>',function(s){return s.kg;})+row('<b>سعر بيعك</b>',function(s){return s.p;})+row('<b>ربح الكيلو</b>',function(s){return s.gn;},1)+'</tbody></table></div></div>';
+  var B=[[0,1.7,'أقل من 1.7'],[1.7,2,'1.7 لـ 2'],[2,2.2,'2 لـ 2.2'],[2.2,99,'2.2 أو أكتر']].map(function(b){var z=L.filter(function(c){return c.mc>=b[0]&&c.mc<b[1];});if(!z.length)return '';var s=xSum(z);return '<tr><td>'+b[2]+'</td><td>'+z.length+'</td><td>'+z.filter(function(c){return c.gn<0;}).length+'</td><td>'+xN(s.kg,1)+'</td><td style="font-weight:700;color:'+xClr(s.gn)+'">'+xS(s.gn,1)+'</td></tr>';}).join('');
+  h+='<div class="card"><div class="ct">اللحم من كل كتكوت بيفرق قد إيه؟</div><div class="tbl-wrap"><table class="xt"><thead><tr><th>كجم للكتكوت</th><th>دورات</th><th>خسرت</th><th>التكلفة</th><th>ربح الكيلو</th></tr></thead><tbody>'+B+'</tbody></table></div><div class="xn">الرقم ده بيجمع أثر النافق والوزن: اللحم المباع على عدد الكتاكيت اللي اتسكنت.</div></div>';
+  h+='<div class="card"><div class="ct">كل الدورات</div><div class="tbl-wrap"><table class="xt"><thead><tr><th>الدورة</th><th>نهاية البيع</th><th>كجم/كتكوت</th><th>التكلفة</th><th>البيع</th><th>ربح الكيلو</th><th>الصافي (ألف)</th></tr></thead><tbody>'+L.slice().reverse().map(function(c){return '<tr><td>'+xT(c.f)+'<br><small>'+xT(c.c)+'</small></td><td>'+xD(c.e)+'</td><td>'+xN(c.mc,2)+'</td><td>'+xN(c.kg,1)+'</td><td>'+xN(c.p,1)+'</td><td style="font-weight:700;color:'+xClr(c.gn)+'">'+xS(c.gn,1)+'</td><td style="color:'+xClr(c.gn)+'">'+xS(c.gn*c.m/1000,0)+'</td></tr>';}).join('')+'</tbody></table></div>'+
+    (X_L.noCost.length?'<div class="xw">دورات مقفولة ومش داخلة لأن تكلفتها ماتسجلتش في br-mas: <b>'+X_L.noCost.map(xT).join('، ')+'</b></div>':'')+'</div>';
+  el.innerHTML=h;
+  var lb,a,b;
+  if(L.length>26){var Q={};L.forEach(function(c){var k=c.e.slice(0,4)+'-'+Math.ceil(+c.e.slice(5,7)/3);(Q[k]=Q[k]||[]).push(c);});var qk=Object.keys(Q).sort(),qs=qk.map(function(k){return xSum(Q[k]);});lb=qk.map(function(k){return 'ر'+k.slice(5)+'/'+k.slice(2,4);});a=qs.map(function(s){return s.kg;});b=qs.map(function(s){return s.p;});}
+  else{lb=L.map(function(c){return +c.e.slice(5,7)+'/'+c.e.slice(2,4);});a=L.map(function(c){return c.kg;});b=L.map(function(c){return c.p;});}
+  drawLine('cXC',lb,[{d:a,c:X_BAD,l:'التكلفة',lw:2.5},{d:b,c:'#1f7a57',l:'البيع',lw:2.5}],230);
+}
 </script>
 </body>
 </html>
