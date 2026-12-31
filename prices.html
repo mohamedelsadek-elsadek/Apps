@@ -156,6 +156,13 @@ tr:hover td{background-color:#eaf6f0}
 .xt td,.xt th{font-size:12px;padding:8px 4px;white-space:nowrap}.xt td:first-child,.xt th:first-child{text-align:right}
 #pk .ct,#pct .ct{font-size:14px;color:#10294d}#pk .tab,#pct .tab{min-height:38px;font-size:12.5px;padding:7px 13px}
 #pk .kpi .lb,#pct .kpi .lb,#pk .kpi .sb,#pct .kpi .sb{font-size:11.5px;color:var(--tx2)}
+/* كتكوت وعلف (الدقهلية) */
+#pkf .ct{font-size:14px;color:#10294d}#pkf .tab{min-height:38px;font-size:12.5px;padding:7px 13px}
+.dg{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:12px}.dg .kpi .lb,.dg .kpi .sb{font-size:11.5px;color:var(--tx2)}.dg .kpi .vl{font-size:17px}
+.xg td{padding:0!important}.xg td.dkd{padding:7px 5px!important;white-space:nowrap;text-align:right;font-size:12px}.xg small{color:var(--tx2)}
+.xl{width:100%;min-width:58px;height:40px;border:2px solid transparent;border-radius:0;background:transparent;color:#1b2a44;font-family:inherit;font-size:16px;text-align:center;padding:0 2px;outline:none}
+.xl:focus{border-color:#1f7a57;background:#fff}.xl.sv{background:#cfeedd}.xg tr.hot td{background:#eaf3ea}
+.dk-r{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:9px;align-items:center}.dk-r select,.dk-r input{font-size:16px;font-family:inherit;border:1px solid var(--br2);border-radius:9px;background:#fffdf8;color:#1b2a44;min-height:44px;padding:4px 10px}
 </style>
 </head>
 <body>
@@ -176,6 +183,7 @@ tr:hover td{background-color:#eaf6f0}
     <button class="nb"     onclick="go('pa',this)">🔬 تحليل</button>
     <button class="nb"     onclick="go('pk',this)">🧮 تسكين وبيع</button>
     <button class="nb"     onclick="go('pct',this)">💰 التكلفة والبيع</button>
+    <button class="nb"     onclick="go('pkf',this)">🐥 كتكوت وعلف</button>
     <button class="nb"     onclick="go('pf',this)">🔮 توقعات</button>
     <button class="nb"     onclick="go('pd',this)">📋 بيانات</button>
     <button class="nb"     onclick="go('pit',this)">🐣 كل الأصناف</button>
@@ -426,6 +434,9 @@ tr:hover td{background-color:#eaf6f0}
 <!-- ══ التكلفة والبيع ══ -->
 <div id="pct" class="pg"><div id="xC"></div></div>
 
+<!-- ══ كتكوت وعلف ══ -->
+<div id="pkf" class="pg"><div id="dkB"></div></div>
+
 <!-- ══ كل الأصناف ══ -->
 <div id="pit" class="pg">
   <div class="card" style="padding:12px"><div class="ct">🐣 سجلات كل الأصناف</div>
@@ -570,7 +581,7 @@ function psMerge(v){
     if(!l||x.u>(l.u||0)){m[n][d]=x;mc=true;}});});
   if(changed){NEW_E.sort(function(a,b){return a.date.localeCompare(b.date);});try{localStorage.setItem(SK,JSON.stringify(NEW_E));}catch(e){}}
   if(mc){try{localStorage.setItem(IT_KEY,JSON.stringify(m));}catch(e){}}
-  psReady=true;psPush();
+  psReady=true;psPush();dkMerge(v.dk);
   if(changed||mc)psRerender();
 }
 function psPush(){
@@ -718,6 +729,7 @@ function go(id,btn){
     else if(id==='pf')renderForecast();
     else if(id==='pk')rXK();
     else if(id==='pct')rXC();
+    else if(id==='pkf')rDK();
     else if(id==='pd')rData();
   },10);
 }
@@ -1259,6 +1271,7 @@ window.addEventListener('resize',function(){
       else if(id==='pf')renderForecast();
     else if(id==='pk')rXK();
     else if(id==='pct')rXC();
+    else if(id==='pkf')dkResize();
     },50);
   }
 });
@@ -1441,6 +1454,72 @@ function xDrawC(){
   if(L.length>26){var Q={};L.forEach(function(c){var k=c.e.slice(0,4)+'-'+Math.ceil(+c.e.slice(5,7)/3);(Q[k]=Q[k]||[]).push(c);});var qk=Object.keys(Q).sort(),qs=qk.map(function(k){return xSum(Q[k]);});lb=qk.map(function(k){return 'ر'+k.slice(5)+'/'+k.slice(2,4);});a=qs.map(function(s){return s.kg;});b=qs.map(function(s){return s.p;});}
   else{lb=L.map(function(c){return +c.e.slice(5,7)+'/'+c.e.slice(2,4);});a=L.map(function(c){return c.kg;});b=L.map(function(c){return c.p;});}
   drawLine('cXC',lb,[{d:a,c:X_BAD,l:'التكلفة',lw:2.5},{d:b,c:'#1f7a57',l:'البيع',lw:2.5}],230);
+}
+
+
+/* ═══ كتكوت وعلف: أسعار الدقهلية من جروب واتساب ═══
+   المسار poultry_prices/dk/<تاريخ> = {ck,bd,nm,nh,src,u}. العلف ج/طن. الأحدث (u) يكسب، والختم بيتحط وقت التعديل بس. */
+var DK_K='pp_dk',DK=null,DKS={m:'',r:180};
+var DK_F=[['ck','كتكوت'],['bd','بادي'],['nm','نامي'],['nh','ناهي']];
+function dkLoad(){if(!DK){try{DK=JSON.parse(localStorage.getItem(DK_K))||{};}catch(e){DK={};}}return DK;}
+function dkStore(){try{localStorage.setItem(DK_K,JSON.stringify(DK));}catch(e){}}
+function dkOk(x){return x&&typeof x==='object'&&typeof x.u==='number'&&(x.del||DK_F.some(function(f){return x[f[0]]>0;}));}
+function dkMerge(c){
+  dkLoad();c=c||{};var ch=false,up={};
+  Object.keys(c).forEach(function(d){if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||!dkOk(c[d]))return;var l=DK[d];if(!l||c[d].u>(l.u||0)){DK[d]=c[d];ch=true;}});
+  Object.keys(DK).forEach(function(d){if(dkOk(DK[d])&&(!c[d]||DK[d].u>(c[d].u||0)))up['dk/'+d]=DK[d];});
+  if(ch)dkStore();
+  if(psRoot&&Object.keys(up).length)psRoot.update(up).catch(function(){psUI('err','الحفظ على السحابة فشل');});
+  if(ch){var p=document.getElementById('pkf');if(p&&p.classList.contains('on')&&!dkBusy())rDK();}
+}
+function dkPut(d,o){dkLoad();DK[d]=o;dkStore();if(psRoot&&psReady){var up={};up['dk/'+d]=o;psRoot.update(up).catch(function(){psUI('err','الحفظ على السحابة فشل');});}}
+function dkRows(){dkLoad();return Object.keys(DK).filter(function(d){return dkOk(DK[d])&&!DK[d].del;}).sort().map(function(d){var o={d:d};DK_F.forEach(function(f){o[f[0]]=DK[d][f[0]]>0?+DK[d][f[0]]:null;});o.src=DK[d].src||'';return o;});}
+function dkNum(s){s=String(s).replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-1632;}).replace(/٫/g,'.').replace(/[,٬\s]/g,'');return s===''?null:/^\d+(\.\d+)?$/.test(s)?+s:NaN;}
+function dkLast(L,k,d){for(var i=L.length-1;i>=0;i--)if(L[i][k]!=null&&(!d||L[i].d<=d))return L[i];return null;}
+function dkBusy(){var a=document.activeElement,p=document.getElementById('dkB');return !!(a&&p&&p.contains(a)&&a.tagName==='INPUT');}
+var DK_W=0;
+function dkResize(){if(!dkBusy()&&window.innerWidth!==DK_W)rDK();}
+function rDK(){
+  var el=document.getElementById('dkB');if(!el)return;DK_W=window.innerWidth;var L=dkRows();
+  if(!L.length){el.innerHTML='<div class="card">'+(psReady?'مفيش أسعار متسجلة لسه.':'بيحمّل الأسعار…')+'</div>';return;}
+  var ms=[];L.forEach(function(r){var m=r.d.slice(0,7);if(ms[ms.length-1]!==m)ms.push(m);});if(ms.indexOf(DKS.m)<0)DKS.m=ms[ms.length-1];
+  var M=['يناير','فبراير','مارس','أبريل','مايو','يونيه','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'],mn=function(m){return M[+m.slice(5)-1]+' '+m.slice(0,4);};
+  var c=dkLast(L,'ck'),w=c&&dkLast(L,'ck',xAdd(c.d,-7)),mo=c&&dkLast(L,'ck',xAdd(c.d,-30));
+  var dv=function(a,b,k){return a&&b?'<span style="color:'+xClr(b[k]-a[k])+'">'+xS(a[k]-b[k],0)+'</span>':'—';};
+  var h='';
+  if(c)h+='<div class="xh"><small>كتكوت الدقهلية يوم '+xD(c.d)+'</small><b>'+xN(c.ck,c.ck%1?1:0)+' ج</b><small>عن أسبوع: '+(w?xS(c.ck-w.ck,0):'—')+' ج · عن شهر: '+(mo?xS(c.ck-mo.ck,0):'—')+' ج</small></div>';
+  h+='<div class="dg">'+DK_F.slice(1).map(function(f){var a=dkLast(L,f[0]),b=a&&dkLast(L,f[0],xAdd(a.d,-30));return '<div class="kpi"><div class="lb">'+f[1]+' (ج/طن)</div><div class="vl">'+(a?xN(a[f[0]]):'—')+'</div><div class="sb">عن شهر '+dv(a,b,f[0])+'</div></div>';}).join('')+'</div>';
+  h+='<div class="card"><div class="ct">🐥 سعر الكتكوت (ج)</div><div class="tabs">'+[[60,'60 يوم'],[180,'6 شهور'],[365,'سنة'],[0,'الكل']].map(function(x){return '<button class="tab'+(DKS.r===x[0]?' on':'')+'" onclick="DKS.r='+x[0]+';rDK()">'+x[1]+'</button>';}).join('')+'</div><div><canvas id="cDK1"></canvas></div></div>';
+  h+='<div class="card"><div class="ct">🌾 سعر العلف الناهي (ألف ج/طن)</div><div><canvas id="cDK2"></canvas></div></div>';
+  var R=L.filter(function(r){return r.d.slice(0,7)===DKS.m;}).reverse();
+  h+='<div class="card"><div class="ct">✏️ السعر يوم بيوم</div><div class="dk-r"><select aria-label="الشهر" onchange="DKS.m=this.value;rDK()">'+ms.slice().reverse().map(function(m){return '<option value="'+m+'"'+(m===DKS.m?' selected':'')+'>'+mn(m)+'</option>';}).join('')+'</select><input type="date" id="dkD" aria-label="تاريخ يوم جديد" value="'+xToday()+'"><button class="tab" onclick="dkAdd()">➕ يوم</button></div>'+
+    '<div class="tbl-wrap"><table class="xt xg" id="dkT"><thead><tr><th>اليوم</th>'+DK_F.map(function(f){return '<th>'+f[1]+'</th>';}).join('')+'</tr></thead><tbody>'+R.map(function(r,i){return '<tr><td class="dkd">'+DAYS[new Date(r.d+'T12:00:00').getDay()]+'<br><small>'+xD(r.d)+'</small></td>'+DK_F.map(function(f,j){return '<td><input class="xl" inputmode="decimal" autocomplete="off" aria-label="'+f[1]+' '+xD(r.d)+'" data-r="'+i+'" data-c="'+j+'" data-id="'+r.d+'" data-f="'+f[0]+'" value="'+(r[f[0]]==null?'':r[f[0]])+'"></td>';}).join('')+'</tr>';}).join('')+'</tbody></table></div><div class="xn">دوس على أي رقم وعدّله، وهيتحفظ لوحده. الأيام اللي مانزلش فيها سعر في الجروب مش ظاهرة.</div></div>';
+  h+='<div class="card"><div class="ct">📅 المتوسط الشهري</div><div class="tbl-wrap"><table class="xt"><thead><tr><th>الشهر</th><th>أيام</th>'+DK_F.map(function(f){return '<th>'+f[1]+'</th>';}).join('')+'</tr></thead><tbody>'+ms.slice().reverse().map(function(m){var A=L.filter(function(r){return r.d.slice(0,7)===m;});return '<tr><td>'+mn(m)+'</td><td>'+A.length+'</td>'+DK_F.map(function(f){var v=A.filter(function(r){return r[f[0]]!=null;});return '<td>'+(v.length?xN(v.reduce(function(s,r){return s+r[f[0]];},0)/v.length,f[0]==='ck'?1:0):'—')+'</td>';}).join('')+'</tr>';}).join('')+'</tbody></table></div></div>';
+  var G=[],p=null;L.forEach(function(r){if(r.nh==null)return;if(p&&r.nh!==p.nh)G.push([r,r.nh-p.nh]);p=r;});
+  h+='<div class="card"><div class="ct">🔁 تغييرات سعر العلف</div><div class="tbl-wrap"><table class="xt"><thead><tr><th>أول يوم بالسعر</th><th>بادي</th><th>نامي</th><th>ناهي</th><th>التغيير</th></tr></thead><tbody>'+G.reverse().slice(0,20).map(function(g){return '<tr><td>'+xD(g[0].d)+'</td><td>'+xN(g[0].bd)+'</td><td>'+xN(g[0].nm)+'</td><td>'+xN(g[0].nh)+'</td><td style="font-weight:700;color:'+xClr(-g[1])+'">'+xS(g[1],0)+'</td></tr>';}).join('')+'</tbody></table></div><div class="xn">آخر 20 تغيير. الأسعار أرض المصنع، من جروب «اسعار شركة الدقهليه للدواجن».</div></div>';
+  el.innerHTML=h;
+  var lst=L[L.length-1].d,Q=DKS.r?L.filter(function(r){return r.d>=xAdd(lst,-DKS.r);}):L,by={};Q.forEach(function(r){by[r.d]=r;});var lb=[],a=[],b=[],pv=null;
+  for(var d=Q[0].d;d<=lst;d=xAdd(d,1)){lb.push(+d.slice(8)+'/'+ +d.slice(5,7)+(DKS.r===60?'':'/'+d.slice(2,4)));a.push(by[d]?by[d].ck:null);if(by[d]&&by[d].nh!=null)pv=by[d].nh/1000;b.push(pv);}
+  drawLine('cDK1',lb,[{d:a,c:'#10294d',lw:2.5}],210);drawLine('cDK2',lb,[{d:b,c:'#b07d1a',lw:2.5}],170);
+  xlGridAttach('dkT',dkSave);
+}
+function dkAdd(){var d=document.getElementById('dkD').value;if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||d>xToday()){toast('❌ اختار تاريخ صح',1);return;}
+  dkLoad();if(!DK[d]||DK[d].del){var p=dkLast(dkRows(),'nh',d)||{},o={src:'يدوي',u:psNow()};DK_F.forEach(function(f){if(p[f[0]]!=null)o[f[0]]=p[f[0]];});if(!dkOk(o)){toast('❌ مفيش سعر قبله',1);return;}dkPut(d,o);toast('اتضاف '+xD(d)+' بآخر سعر، عدّله');}
+  DKS.m=d.slice(0,7);rDK();var i=document.querySelector('#dkT input[data-id="'+d+'"]');if(i)i.focus();}
+function dkSave(el){
+  var d=el.dataset.id,k=el.dataset.f,v=dkNum(el.value),r=DK[d];if(!r)return false;
+  if(isNaN(v)||v===0||(v!=null&&(k==='ck'?v>150:(v<5000||v>100000)))){toast('❌ رقم مش منطقي',1);return false;}
+  var o={};Object.keys(r).forEach(function(x){o[x]=r[x];});if(v==null)delete o[k];else o[k]=v;
+  if(!DK_F.some(function(f){return o[f[0]]>0;})){toast('❌ لازم يفضل سعر واحد على الأقل',1);return false;}
+  o.u=psNow();o.src='يدوي';dkPut(d,o);el.value=v==null?'':v;return true;}
+/* جدول زي الإكسيل: أسهم وEnter وحفظ لكل خانة */
+function xlGridAttach(id,onSave){
+  var t=document.getElementById(id);if(!t)return;
+  var commit=function(e){if(e.value===e._last)return;if(onSave(e)){e._last=e.value;e.classList.add('sv');setTimeout(function(){e.classList.remove('sv');},700);}else e.value=e._last;};
+  t.addEventListener('focusin',function(ev){var e=ev.target;if(!e.classList.contains('xl'))return;e._last=e.value;e.closest('tr').classList.add('hot');setTimeout(function(){if(document.activeElement===e)e.select();},0);});
+  t.addEventListener('focusout',function(ev){var e=ev.target;if(!e.classList.contains('xl'))return;commit(e);e.closest('tr').classList.remove('hot');});
+  t.addEventListener('keydown',function(ev){var e=ev.target;if(!e.classList.contains('xl'))return;var m={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowRight:[0,-1],ArrowLeft:[0,1],Enter:[ev.shiftKey?-1:1,0]}[ev.key];if(ev.key==='Escape'){e.value=e._last;return;}if(!m)return;ev.preventDefault();
+    var n=t.querySelector('.xl[data-r="'+(+e.dataset.r+m[0])+'"][data-c="'+(+e.dataset.c+m[1])+'"]');if(n)n.focus();else commit(e);});
 }
 </script>
 </body>
