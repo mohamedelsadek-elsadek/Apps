@@ -249,7 +249,7 @@ function attachKid(id){ if(REST) return restPull(); if(!DB) return; if(REF) REF.
 async function useKid(id){ KID=id; for(const k in LCACHE) delete LCACHE[k]; try{M=await loadCur(kidCur(KIDS[id]))}catch(e){}; try{localStorage.setItem("yw-kid",id)}catch(e){} S=loadKidLocal(id); save(true); attachKid(id); $("kidPill").textContent=kid().emoji+" "+kid().name; if(!openEpisodeLink())route("home"); }
 function setCloud(){const c=$("cloud");if(c)c.textContent=SYNC==="on"?"☁️":SYNC==="err"?"⚠️":"⏳"}
 setInterval(setCloud,1500);
-const HASH_SUBJECTS={"#arab-scientists-episodes":"ar","#so-desert-lesson":"so"};
+const HASH_SUBJECTS={"#arab-scientists-episodes":"ar","#so-desert-lesson":"so","#fr":"fr","#french":"fr"};
 let pendingEpisodeLink=HASH_SUBJECTS[location.hash]||"";
 function openEpisodeLink(){const sid=pendingEpisodeLink; if(!sid||!KID||!M)return false;
   if(!M.subjects.some(x=>x.id===sid))return false;
