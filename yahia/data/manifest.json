@@ -132,146 +132,146 @@
      "id": "b3",
      "title": "البلوك الثالث",
      "units": [
-     {
-      "id": "nahw",
-      "title": "النحو — قواعد الصف الثالث",
-      "ico": "✏️",
-      "lessons": [
-       {
-        "id": "ar-b3-nahw-01-ism-walfe3l",
-        "title": "الاسم والفعل",
-        "ico": "✏️",
-        "file": "lessons/ar-b3-nahw-01-ism-walfe3l.json",
-        "episode": true
-       },
-       {
-        "id": "ar-b3-nahw-02-tahweel-jumla",
-        "title": "تحويل الجملة",
-        "ico": "🔁",
-        "file": "lessons/ar-b3-nahw-02-tahweel-jumla.json",
-        "episode": true
-       },
-       {
-        "id": "ar-b3-nahw-03-mufrad-muthanna",
-        "title": "المفرد والمثنى",
-        "ico": "👥",
-        "file": "lessons/ar-b3-nahw-03-mufrad-muthanna.json",
-        "episode": true
-       },
-       {
-        "id": "ar-b3-nahw-04-anwa3-jam3",
-        "title": "أنواع الجمع",
-        "ico": "🔢",
-        "file": "lessons/ar-b3-nahw-04-anwa3-jam3.json",
-        "episode": true
-       },
-       {
-        "id": "ar-b3-nahw-05-damaer-munfasila",
-        "title": "الضمائر المنفصلة",
-        "ico": "🙋",
-        "file": "lessons/ar-b3-nahw-05-damaer-munfasila.json",
-        "episode": true
-       },
-       {
-        "id": "ar-b3-nahw-06-asmaa-ishara",
-        "title": "أسماء الإشارة",
-        "ico": "👉",
-        "file": "lessons/ar-b3-nahw-06-asmaa-ishara.json",
-        "episode": true
-       },
-       {
-        "id": "ar-b3-nahw-07-asmaa-mawsula",
-        "title": "الأسماء الموصولة",
-        "ico": "🔗",
-        "file": "lessons/ar-b3-nahw-07-asmaa-mawsula.json",
-        "episode": true
-       },
-       {
-        "id": "ar-b3-nahw-08-sifa-mawsuf",
-        "title": "الصفة والموصوف",
-        "ico": "🎨",
-        "file": "lessons/ar-b3-nahw-08-sifa-mawsuf.json",
-        "episode": true
-       },
-       {
-        "id": "ar-b3-nahw-09-mudaf-mudaf-ilayh",
-        "title": "المضاف والمضاف إليه",
-        "ico": "🧩",
-        "file": "lessons/ar-b3-nahw-09-mudaf-mudaf-ilayh.json",
-        "episode": true
-       },
-       {
-        "id": "ar-b3-nahw-10-nakra-marefa",
-        "title": "النكرة والمعرفة",
-        "ico": "🔎",
-        "file": "lessons/ar-b3-nahw-10-nakra-marefa.json",
-        "episode": true
-       },
-       {
-        "id": "ar-b3-nahw-11-adawat-rabt",
-        "title": "أدوات الربط",
-        "ico": "➕",
-        "file": "lessons/ar-b3-nahw-11-adawat-rabt.json",
-        "episode": true
-       },
-       {
-        "id": "ar-b3-nahw-12-adawat-istifham",
-        "title": "أدوات الاستفهام",
-        "ico": "❓",
-        "file": "lessons/ar-b3-nahw-12-adawat-istifham.json",
-        "episode": true
-       },
-       {
-        "id": "ar-b3-nahw-13-sin-sawfa",
-        "title": "السين وسوف",
-        "ico": "⏭️",
-        "file": "lessons/ar-b3-nahw-13-sin-sawfa.json",
-        "episode": true
-       },
-       {
-        "id": "ar-b3-nahw-14-sahih-mu3tall",
-        "title": "الصحيح والمعتل",
-        "ico": "🔤",
-        "file": "lessons/ar-b3-nahw-14-sahih-mu3tall.json",
-        "episode": true
-       },
-       {
-        "id": "ar-b3-nahw-15-qiyas-wazn",
-        "title": "القياس على الوزن",
-        "ico": "⚖️",
-        "file": "lessons/ar-b3-nahw-15-qiyas-wazn.json",
-        "episode": true
-       },
-       {
-        "id": "ar-b3-nahw-16-tanween",
-        "title": "التنوين",
-        "ico": "🎯",
-        "file": "lessons/ar-b3-nahw-16-tanween.json",
-        "episode": true
-       },
-       {
-        "id": "ar-b3-nahw-17-lam-shamsiyya-qamariyya",
-        "title": "اللام الشمسية والقمرية",
-        "ico": "🌞",
-        "file": "lessons/ar-b3-nahw-17-lam-shamsiyya-qamariyya.json",
-        "episode": true
-       },
-       {
-        "id": "ar-b3-nahw-18-taa-marbuta-maftuha",
-        "title": "التاء المربوطة والمفتوحة",
-        "ico": "🅣",
-        "file": "lessons/ar-b3-nahw-18-taa-marbuta-maftuha.json",
-        "episode": true
-       },
-       {
-        "id": "ar-b3-nahw-19-muraja3a-khitamiyya",
-        "title": "المراجعة الختامية",
-        "ico": "🏁",
-        "file": "lessons/ar-b3-nahw-19-muraja3a-khitamiyya.json",
-        "episode": true
-       }
-      ]
-     },
+      {
+       "id": "nahw",
+       "title": "النحو — قواعد الصف الثالث",
+       "ico": "✏️",
+       "lessons": [
+        {
+         "id": "ar-b3-nahw-01-ism-walfe3l",
+         "title": "الاسم والفعل",
+         "ico": "✏️",
+         "file": "lessons/ar-b3-nahw-01-ism-walfe3l.json",
+         "episode": true
+        },
+        {
+         "id": "ar-b3-nahw-02-tahweel-jumla",
+         "title": "تحويل الجملة",
+         "ico": "🔁",
+         "file": "lessons/ar-b3-nahw-02-tahweel-jumla.json",
+         "episode": true
+        },
+        {
+         "id": "ar-b3-nahw-03-mufrad-muthanna",
+         "title": "المفرد والمثنى",
+         "ico": "👥",
+         "file": "lessons/ar-b3-nahw-03-mufrad-muthanna.json",
+         "episode": true
+        },
+        {
+         "id": "ar-b3-nahw-04-anwa3-jam3",
+         "title": "أنواع الجمع",
+         "ico": "🔢",
+         "file": "lessons/ar-b3-nahw-04-anwa3-jam3.json",
+         "episode": true
+        },
+        {
+         "id": "ar-b3-nahw-05-damaer-munfasila",
+         "title": "الضمائر المنفصلة",
+         "ico": "🙋",
+         "file": "lessons/ar-b3-nahw-05-damaer-munfasila.json",
+         "episode": true
+        },
+        {
+         "id": "ar-b3-nahw-06-asmaa-ishara",
+         "title": "أسماء الإشارة",
+         "ico": "👉",
+         "file": "lessons/ar-b3-nahw-06-asmaa-ishara.json",
+         "episode": true
+        },
+        {
+         "id": "ar-b3-nahw-07-asmaa-mawsula",
+         "title": "الأسماء الموصولة",
+         "ico": "🔗",
+         "file": "lessons/ar-b3-nahw-07-asmaa-mawsula.json",
+         "episode": true
+        },
+        {
+         "id": "ar-b3-nahw-08-sifa-mawsuf",
+         "title": "الصفة والموصوف",
+         "ico": "🎨",
+         "file": "lessons/ar-b3-nahw-08-sifa-mawsuf.json",
+         "episode": true
+        },
+        {
+         "id": "ar-b3-nahw-09-mudaf-mudaf-ilayh",
+         "title": "المضاف والمضاف إليه",
+         "ico": "🧩",
+         "file": "lessons/ar-b3-nahw-09-mudaf-mudaf-ilayh.json",
+         "episode": true
+        },
+        {
+         "id": "ar-b3-nahw-10-nakra-marefa",
+         "title": "النكرة والمعرفة",
+         "ico": "🔎",
+         "file": "lessons/ar-b3-nahw-10-nakra-marefa.json",
+         "episode": true
+        },
+        {
+         "id": "ar-b3-nahw-11-adawat-rabt",
+         "title": "أدوات الربط",
+         "ico": "➕",
+         "file": "lessons/ar-b3-nahw-11-adawat-rabt.json",
+         "episode": true
+        },
+        {
+         "id": "ar-b3-nahw-12-adawat-istifham",
+         "title": "أدوات الاستفهام",
+         "ico": "❓",
+         "file": "lessons/ar-b3-nahw-12-adawat-istifham.json",
+         "episode": true
+        },
+        {
+         "id": "ar-b3-nahw-13-sin-sawfa",
+         "title": "السين وسوف",
+         "ico": "⏭️",
+         "file": "lessons/ar-b3-nahw-13-sin-sawfa.json",
+         "episode": true
+        },
+        {
+         "id": "ar-b3-nahw-14-sahih-mu3tall",
+         "title": "الصحيح والمعتل",
+         "ico": "🔤",
+         "file": "lessons/ar-b3-nahw-14-sahih-mu3tall.json",
+         "episode": true
+        },
+        {
+         "id": "ar-b3-nahw-15-qiyas-wazn",
+         "title": "القياس على الوزن",
+         "ico": "⚖️",
+         "file": "lessons/ar-b3-nahw-15-qiyas-wazn.json",
+         "episode": true
+        },
+        {
+         "id": "ar-b3-nahw-16-tanween",
+         "title": "التنوين",
+         "ico": "🎯",
+         "file": "lessons/ar-b3-nahw-16-tanween.json",
+         "episode": true
+        },
+        {
+         "id": "ar-b3-nahw-17-lam-shamsiyya-qamariyya",
+         "title": "اللام الشمسية والقمرية",
+         "ico": "🌞",
+         "file": "lessons/ar-b3-nahw-17-lam-shamsiyya-qamariyya.json",
+         "episode": true
+        },
+        {
+         "id": "ar-b3-nahw-18-taa-marbuta-maftuha",
+         "title": "التاء المربوطة والمفتوحة",
+         "ico": "🅣",
+         "file": "lessons/ar-b3-nahw-18-taa-marbuta-maftuha.json",
+         "episode": true
+        },
+        {
+         "id": "ar-b3-nahw-19-muraja3a-khitamiyya",
+         "title": "المراجعة الختامية",
+         "ico": "🏁",
+         "file": "lessons/ar-b3-nahw-19-muraja3a-khitamiyya.json",
+         "episode": true
+        }
+       ]
+      },
       {
        "id": "u3-videos",
        "title": "حلقات العلماء العرب",
@@ -971,6 +971,12 @@
          "title": "Révision de la période 3",
          "ico": "📝",
          "file": "lessons/fr-b3-ex-1.json"
+        },
+        {
+         "id": "fr-b3-ex-2",
+         "title": "Le texte, le formulaire et le dialogue",
+         "ico": "📖",
+         "file": "lessons/fr-b3-ex-2.json"
         }
        ]
       }

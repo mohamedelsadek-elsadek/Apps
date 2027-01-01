@@ -1,0 +1,126 @@
+{
+ "id": "fr-b3-ex-2",
+ "title": "Le texte, le formulaire et le dialogue",
+ "lang": "fr",
+ "source": "Français 3e période, Révision · lire un texte, remplir un formulaire, compléter un dialogue",
+ "videos": [
+  {
+   "provider": "drive",
+   "id": "1vLDuX7OI3HZSE8qNewSPhxggDFBoS_rO",
+   "t": "عرضي",
+   "portrait": false
+  },
+  {
+   "provider": "drive",
+   "id": "1SlQTuld4JkPu7lRzl9Ka6IwAdhxymMne",
+   "t": "رأسي للموبايل",
+   "portrait": true
+  }
+ ],
+ "papers": [
+  {
+   "ico": "📘",
+   "title": "شرح الدرس للطباعة",
+   "sub": "صفحتين · PDF",
+   "driveId": "1673P6o16IouPmHBr00O6vlgP315QQ6O_"
+  },
+  {
+   "ico": "✏️",
+   "title": "ورقة التمارين",
+   "sub": "صفحتين · PDF",
+   "driveId": "1f3sPvt8sV56OMtqdKoIa5vU2O35nvSCX"
+  },
+  {
+   "ico": "✅",
+   "title": "الإجابات النموذجية",
+   "sub": "صفحة · PDF",
+   "driveId": "1m_hrp7mKSR_sfEqYTs60zU4t8haQzpc9"
+  }
+ ],
+ "activities": [
+  {
+   "type": "match",
+   "title": "Mémoire : les mots de l'examen",
+   "ico": "🧠",
+   "prompt": "Relie les paires !",
+   "pairs": [
+    [
+     "un texte",
+     "نص نقراه"
+    ],
+    [
+     "un formulaire",
+     "ورقة نكمّلها"
+    ],
+    [
+     "un dialogue",
+     "حوار بين اتنين"
+    ],
+    [
+     "Nom",
+     "اسم العيلة"
+    ],
+    [
+     "Prénom",
+     "الاسم الأول"
+    ],
+    [
+     "la nationalité",
+     "الجنسية"
+    ]
+   ]
+  },
+  {
+   "type": "quiz",
+   "title": "Quiz : lis, remplis, complète",
+   "ico": "📖",
+   "items": [
+    {
+     "q": "Tu as quel âge ? — …",
+     "o": [
+      "J'ai neuf ans.",
+      "Je m'appelle Lina.",
+      "Je suis égyptienne."
+     ],
+     "a": 0
+    },
+    {
+     "q": "Comment tu t'appelles ? — …",
+     "o": [
+      "J'habite au Caire.",
+      "Je m'appelle Juliette.",
+      "Je vais à l'école."
+     ],
+     "a": 1
+    },
+    {
+     "q": "Sur un formulaire, « Nom » c'est …",
+     "o": [
+      "اسم العيلة",
+      "الاسم الأول",
+      "السن"
+     ],
+     "a": 0
+    },
+    {
+     "q": "Quelle est ta nationalité ? — …",
+     "o": [
+      "J'ai neuf ans.",
+      "Je veux être vétérinaire.",
+      "Je suis française."
+     ],
+     "a": 2
+    },
+    {
+     "q": "Dans un dialogue, chaque réponse …",
+     "o": [
+      "بتتكرر عادي",
+      "بتتكتب مرة واحدة بس",
+      "مش مهمة"
+     ],
+     "a": 1
+    }
+   ]
+  }
+ ]
+}
